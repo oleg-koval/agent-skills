@@ -1456,6 +1456,14 @@
           ]
         },
         {
+          "name": "marketplace-relist",
+          "lookupName": "olko:marketplace-relist",
+          "path": "plugins/olko-creative/skills/marketplace-relist",
+          "description": "Back up Vinted and Marktplaats listing data and photos, then restore, renew, or recreate eligible unsold adverts through the signed-in browser.",
+          "tags": ["vinted", "marktplaats", "marketplace", "relisting", "backup"],
+          "adapters": ["codex", "claude", "cursor", "copilot", "grok", "hermes"]
+        },
+        {
           "name": "wikipedia-uk-editor",
           "lookupName": "olko:wikipedia-uk-editor",
           "path": "plugins/olko-creative/skills/wikipedia-uk-editor",
