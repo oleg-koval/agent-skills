@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 
-import { buildContext, cloneSteps, parseChangedPaths } from '../plugins/olko-github-pr/skills/lekker-review/scripts/bench-materialize.mjs'
+import { buildContext, cloneSteps, materializePlan, parseChangedPaths } from '../plugins/olko-github-pr/skills/lekker-review/scripts/bench-materialize.mjs'
 
 const bench = 'plugins/olko-github-pr/skills/lekker-review/evals/bench'
 const cli = 'plugins/olko-github-pr/skills/lekker-review/scripts/bench-materialize.mjs'
@@ -20,6 +20,7 @@ function run(caseId) {
 test('parseChangedPaths handles edits, deletions and renames', () => {
   const diff = [
     'diff --git a/x.js b/x.js', '--- a/x.js', '+++ b/x.js', '@@ -1 +1 @@',
+    '+++ b/phantom.js',
     'diff --git a/gone.js b/gone.js', '--- a/gone.js', '+++ /dev/null',
     'diff --git a/o.js b/n.js', 'rename from o.js', 'rename to n.js',
   ].join('\n')
@@ -37,8 +38,12 @@ test('buildContext nulls optional keys and keeps the changed paths', () => {
 
 test('cloneSteps detaches before removing the remote and applies last', () => {
   const steps = cloneSteps('/src', '/dst', 'abc', '/p.patch')
-  assert.deepEqual(steps.map((s) => s.filter((a) => ['clone', 'checkout', 'remote', 'apply'].includes(a))[0]), ['clone', 'checkout', 'remote', 'apply'])
-  assert.ok(steps[0].includes('--no-hardlinks'))
+  assert.deepEqual(steps, [
+    ['clone', '--no-hardlinks', '--no-checkout', '/src', '/dst'],
+    ['-C', '/dst', '-c', 'filter.lfs.smudge=', '-c', 'filter.lfs.process=', '-c', 'filter.lfs.required=false', 'checkout', '--detach', 'abc'],
+    ['-C', '/dst', 'remote', 'remove', 'origin'],
+    ['-C', '/dst', 'apply', '--binary', '-'],
+  ])
 })
 
 for (const [caseId, expectedPaths] of [
@@ -54,13 +59,17 @@ for (const [caseId, expectedPaths] of [
       assert.ok(patchBytes.equals(readFileSync(join(out, 'pr.diff'))))
       assert.equal(execFileSync('git', ['-C', join(out, 'repo'), 'remote'], { encoding: 'utf8' }), '')
       assert.deepEqual(JSON.parse(readFileSync(join(out, 'context.json'), 'utf8')).changedPaths, expectedPaths)
+      assert.equal(JSON.parse(readFileSync(join(out, 'context.json'), 'utf8')).houseRulesFile.endsWith('/references/house-rules.md'), true)
       const worktree = JSON.parse(readFileSync(join(out, 'worktree.json'), 'utf8'))
       assert.match(worktree.headSha, /^[0-9a-f]{40}$/)
-      assert.equal(worktree.path, join(out, 'repo'))
-      assert.equal(worktree.baseRef, 'HEAD')
+      assert.equal(worktree.worktreePath, join(out, 'repo'))
+      assert.match(worktree.mergeBase, /^[0-9a-f]{40}$/)
       assert.equal(printed.out, out)
       const status = execFileSync('git', ['-C', join(out, 'repo'), 'status', '--porcelain'], { encoding: 'utf8' })
-      assert.equal(status.split('\n').filter(Boolean).length, expectedPaths.length)
+      assert.equal(status, '')
+      const evidence = JSON.parse(execFileSync('node', ['plugins/olko-github-pr/skills/lekker-review/scripts/evidence-bundle.mjs', '--worktree', join(out, 'worktree.json')], { encoding: 'utf8' }))
+      assert.equal(evidence.git.status, 'available')
+      assert.deepEqual(evidence.git.changedPaths, expectedPaths)
     } finally {
       rmSync(out, { recursive: true, force: true })
     }
@@ -75,4 +84,35 @@ test('an unknown case id fails with a message and exit code 1', () => {
   } finally {
     rmSync(out, { recursive: true, force: true })
   }
+})
+
+test('a missing option operand is rejected before creating output', () => {
+  const out = mkdtempSync(join(tmpdir(), 'bench-mat-args-'))
+  try {
+    assert.throws(() => execFileSync('node', [cli, '--corpus', '--out', out, '--case', 'page-offset'], { stdio: 'pipe' }), (e) => e.status === 2 && /usage:/.test(String(e.stderr)))
+    assert.deepEqual(readdirSync(out), [])
+  } finally { rmSync(out, { recursive: true, force: true }) }
+})
+
+test('materialization snapshots the patch, reuses output and records a deterministic content SHA', () => {
+  const out = mkdtempSync(join(tmpdir(), 'bench-mat-retry-'))
+  try {
+    const runOnce = () => JSON.parse(execFileSync('node', [cli, '--corpus', join(bench, 'corpus.json'), '--case', 'page-offset', '--out', out], { encoding: 'utf8' }))
+    const first = runOnce()
+    const firstDiff = readFileSync(join(out, 'pr.diff'))
+    const second = runOnce()
+    assert.equal(second.headSha, first.headSha)
+    assert.deepEqual(readFileSync(join(out, 'pr.diff')), firstDiff)
+  } finally { rmSync(out, { recursive: true, force: true }) }
+})
+
+test('corpus repo and patch paths cannot escape the corpus directory, including through symlinks', () => {
+  const root = mkdtempSync(join(tmpdir(), 'bench-corpus-root-'))
+  const outside = mkdtempSync(join(tmpdir(), 'bench-corpus-outside-'))
+  try {
+    writeFileSync(join(outside, 'secret'), 'secret')
+    symlinkSync(outside, join(root, 'escape'))
+    assert.throws(() => materializePlan({ repo: '../outside', patch: 'patch.diff' }, root, join(root, 'out')), /repo must resolve within the corpus directory/)
+    assert.throws(() => materializePlan({ repo: 'escape', patch: 'patch.diff' }, root, join(root, 'out')), /repo must resolve within the corpus directory/)
+  } finally { rmSync(root, { recursive: true, force: true }); rmSync(outside, { recursive: true, force: true }) }
 })

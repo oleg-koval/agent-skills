@@ -42,6 +42,7 @@ test('toLegacyManifest passes validateManifest and keeps the id as the case key'
   const corpus = JSON.parse(readFileSync(corpusPath, 'utf8'))
   const manifest = toLegacyManifest(corpus)
   const prs = validateManifest(manifest)
+  assert.deepEqual(prs.map((p) => p.expect), corpus.cases.map((c) => c.expect))
   assert.deepEqual(prs.map(caseKey), corpus.cases.map((c) => c.id))
   assert.deepEqual(prs.map((p) => p.pr), [1, 2, 3, 4])
   assert.ok(prs.every((p) => p.repo === 'project'))

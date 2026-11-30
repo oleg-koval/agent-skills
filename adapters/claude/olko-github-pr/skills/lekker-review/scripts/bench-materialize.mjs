@@ -6,19 +6,26 @@
 // Writes into <dir>: repo/ (a clone with no remote, detached at baseRef, patch applied),
 // pr.diff (the patch bytes), context.json and worktree.json. Prints { out, ... } as JSON.
 
-import { copyFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
-import { dirname, join, resolve } from 'node:path'
+import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { validateCorpus } from './bench-corpus.mjs'
 
 export function parseChangedPaths(diffText) {
   const lines = String(diffText).split('\n')
-  const paths = lines.flatMap((line, i) => {
-    if (line.startsWith('+++ b/')) return [line.slice(6)]
-    if (line.startsWith('--- a/') && lines[i + 1] === '+++ /dev/null') return [line.slice(6)]
-    return line.startsWith('rename to ') ? [line.slice(10)] : []
-  })
+  let inFile = false
+  let inHunk = false
+  const paths = []
+  for (const [i, line] of lines.entries()) {
+    if (line.startsWith('diff --git ')) { inFile = true; inHunk = false; continue }
+    if (!inFile) continue
+    if (line.startsWith('@@')) { inHunk = true; continue }
+    if (inHunk) continue
+    if (line.startsWith('+++ b/')) paths.push(line.slice(6))
+    if (line.startsWith('--- a/') && lines[i + 1] === '+++ /dev/null') paths.push(line.slice(6))
+    if (line.startsWith('rename to ')) paths.push(line.slice(10))
+  }
   return [...new Set(paths)]
 }
 
@@ -26,6 +33,7 @@ export function parseChangedPaths(diffText) {
 export function buildContext(changedPaths, reviewTarget) {
   return {
     acList: '', projectRules: null, baseProjectRules: null, changedPaths,
+    houseRulesFile: join(dirname(fileURLToPath(import.meta.url)), '../references/house-rules.md'),
     sentrySignals: null, ciStatus: null, existingReviews: null, deltaFile: null,
     reviewTarget, prePush: false, preflightFile: null, botPatternsFile: null,
     evidenceBundleFile: null, staticEvidenceFile: null, depsReport: null, depsInstall: null,
@@ -34,9 +42,23 @@ export function buildContext(changedPaths, reviewTarget) {
 }
 
 export function materializePlan(c, corpusDir, outDir) {
+  const corpusRoot = realpathSync(corpusDir)
+  const corpusPath = (value, label) => {
+    const candidate = resolve(isAbsolute(value) ? value : join(corpusRoot, value))
+    const checkWithinRoot = (actual) => {
+      const fromRoot = relative(corpusRoot, actual)
+      if (fromRoot === '..' || fromRoot.startsWith(`..${sep}`) || isAbsolute(fromRoot)) {
+        throw new Error(`${label} must resolve within the corpus directory`)
+      }
+    }
+    checkWithinRoot(candidate)
+    const actual = realpathSync(candidate)
+    checkWithinRoot(actual)
+    return actual
+  }
   return {
-    source: resolve(corpusDir, c.repo),
-    patch: resolve(corpusDir, c.patch),
+    source: corpusPath(c.repo, 'repo'),
+    patch: corpusPath(c.patch, 'patch'),
     clone: join(outDir, 'repo'),
     prDiff: join(outDir, 'pr.diff'),
     contextFile: join(outDir, 'context.json'),
@@ -44,16 +66,20 @@ export function materializePlan(c, corpusDir, outDir) {
   }
 }
 
-export function cloneSteps(source, clone, baseSha, patch) {
+export function cloneSteps(source, clone, baseSha) {
   return [
     ['clone', '--no-hardlinks', '--no-checkout', source, clone],
-    ['-C', clone, 'checkout', '--detach', baseSha],
+    ['-C', clone, '-c', 'filter.lfs.smudge=', '-c', 'filter.lfs.process=', '-c', 'filter.lfs.required=false', 'checkout', '--detach', baseSha],
     ['-C', clone, 'remote', 'remove', 'origin'],
-    ['-C', clone, 'apply', patch],
+    ['-C', clone, 'apply', '--binary', '-'],
   ]
 }
 
-const git = (...args) => execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim()
+const gitEnv = {
+  ...Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('GIT_CONFIG_'))),
+  GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null', GIT_LFS_SKIP_SMUDGE: '1', GIT_TERMINAL_PROMPT: '0',
+}
+const git = (...args) => execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: gitEnv }).trim()
 
 function isGitRoot(dir) {
   try {
@@ -73,7 +99,9 @@ export function ensureGitSource(source, scratchDir) {
   const quiet = ['-c', 'user.name=bench', '-c', 'user.email=bench@example.invalid', '-c', 'commit.gpgsign=false']
   git('-C', copy, 'init', '-q')
   git('-C', copy, 'add', '-A')
-  git('-C', copy, ...quiet, 'commit', '-q', '-m', 'bench base')
+  execFileSync('git', ['-C', copy, ...quiet, 'commit', '-q', '-m', 'bench base', '--date=2000-01-01T00:00:00Z'], {
+    encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: { ...gitEnv, GIT_AUTHOR_DATE: '2000-01-01T00:00:00Z', GIT_COMMITTER_DATE: '2000-01-01T00:00:00Z' },
+  })
   return copy
 }
 
@@ -85,13 +113,32 @@ function materialize(corpusPath, caseId, out) {
   const outDir = resolve(out)
   mkdirSync(outDir, { recursive: true })
   const plan = materializePlan(c, dirname(corpusFile), outDir)
+  const pathsOverlap = (a, b) => {
+    const fromA = relative(a, b)
+    const fromB = relative(b, a)
+    return (!fromA.startsWith(`..${sep}`) && fromA !== '..' && !isAbsolute(fromA))
+      || (!fromB.startsWith(`..${sep}`) && fromB !== '..' && !isAbsolute(fromB))
+  }
+  if (pathsOverlap(plan.source, plan.clone)) throw new Error('output repo must not overlap the corpus repo source')
+  const patchBytes = readFileSync(plan.patch)
+  const plainSource = !isGitRoot(plan.source)
+  if (plainSource && c.baseRef !== 'HEAD') throw new Error('plain-directory repo sources require baseRef "HEAD"')
   const source = ensureGitSource(plan.source, outDir)
   const baseSha = git('-C', source, 'rev-parse', '--verify', `${c.baseRef}^{commit}`)
-  cloneSteps(source, plan.clone, baseSha, plan.patch).forEach((args) => git(...args))
-  copyFileSync(plan.patch, plan.prDiff)
-  const changedPaths = parseChangedPaths(readFileSync(plan.prDiff, 'utf8'))
+  for (const artifact of [plan.clone, plan.prDiff, plan.contextFile, plan.worktreeFile]) rmSync(artifact, { recursive: true, force: true })
+  const steps = cloneSteps(source, plan.clone, baseSha)
+  steps.slice(0, 3).forEach((args) => git(...args))
+  execFileSync('git', steps[3], { input: patchBytes, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'], env: gitEnv })
+  const quiet = ['-c', 'user.name=bench', '-c', 'user.email=bench@example.invalid', '-c', 'commit.gpgsign=false']
+  git('-C', plan.clone, 'add', '-A')
+  execFileSync('git', ['-C', plan.clone, ...quiet, 'commit', '-q', '-m', 'bench case', '--date=2000-01-01T00:00:00Z'], {
+    encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: { ...gitEnv, GIT_AUTHOR_DATE: '2000-01-01T00:00:00Z', GIT_COMMITTER_DATE: '2000-01-01T00:00:00Z' },
+  })
+  writeFileSync(plan.prDiff, patchBytes)
+  const changedPaths = execFileSync('git', ['-C', plan.clone, 'diff', '--name-only', '-z', baseSha, 'HEAD', '--'], { env: gitEnv })
+    .toString('utf8').split('\0').filter(Boolean)
   writeFileSync(plan.contextFile, `${JSON.stringify(buildContext(changedPaths, `bench case ${c.id}`), null, 2)}\n`)
-  const worktree = { path: plan.clone, baseRef: c.baseRef, headSha: git('-C', plan.clone, 'rev-parse', 'HEAD') }
+  const worktree = { worktreePath: plan.clone, mergeBase: baseSha, headSha: git('-C', plan.clone, 'rev-parse', 'HEAD') }
   writeFileSync(plan.worktreeFile, `${JSON.stringify(worktree, null, 2)}\n`)
   return { out: outDir, case: c.id, ...worktree }
 }
@@ -99,7 +146,8 @@ function materialize(corpusPath, caseId, out) {
 if (process.argv[1] && fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) {
   const arg = (name) => {
     const i = process.argv.indexOf(name)
-    return i > 0 ? process.argv[i + 1] : undefined
+    const value = i > 0 ? process.argv[i + 1] : undefined
+    return value && !value.startsWith('--') ? value : undefined
   }
   const [corpus, id, out] = [arg('--corpus'), arg('--case'), arg('--out')]
   if (!corpus || !id || !out) {
