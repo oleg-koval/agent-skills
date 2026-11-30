@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import test, { after } from 'node:test'
 
 import { buildRows, mulberry32, parseArgs, sanitizeRef, shuffle } from '../plugins/olko-github-pr/skills/lekker-review/scripts/bench-plan.mjs'
@@ -60,26 +60,31 @@ test('sanitizeRef and colliding arm names', () => {
 
 const tmp = mkdtempSync(join(tmpdir(), 'bench-plan-'))
 const state = join(tmp, 'state')
-const worktrees = []
-after(() => {
-  worktrees.forEach((dir) => execFileSync('git', ['worktree', 'remove', '--force', dir]))
-  rmSync(tmp, { recursive: true, force: true })
-})
+const repo = join(tmp, 'repo')
+after(() => rmSync(tmp, { recursive: true, force: true }))
 
-test('CLI records each arm workflow.js hash from a real tag', () => {
+test('CLI records each arm workflow.js hash from local fixture tags', () => {
+  mkdirSync(join(repo, skill), { recursive: true })
+  const git = (...args) => execFileSync('git', ['-C', repo, ...args], { encoding: 'utf8' }).trim()
+  git('init', '-q')
+  for (const ref of ['v1', 'v2']) {
+    writeFileSync(join(repo, skill, 'workflow.js'), `// ${ref}\n`)
+    git('add', '--', skill)
+    git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', '-c', 'commit.gpgsign=false', 'commit', '-qm', ref)
+    git('tag', '--no-sign', ref)
+  }
   const out = join(tmp, 'out')
-  const stdout = execFileSync('node', [cli, '--arms', 'v1.83.0,v1.84.0', '--corpus', corpusFile, '--repeats', '2', '--seed', '3', '--out', out], {
-    encoding: 'utf8', env: { ...process.env, LEKKER_STATE_DIR: state },
+  const stdout = execFileSync(process.execPath, [resolve(cli), '--arms', 'v1,v2', '--corpus', resolve(corpusFile), '--repeats', '2', '--seed', '3', '--out', out], {
+    cwd: repo, encoding: 'utf8', env: { ...process.env, LEKKER_STATE_DIR: state },
   })
   const plan = JSON.parse(readFileSync(join(out, 'plan.json'), 'utf8'))
-  plan.arms.forEach((arm) => worktrees.push(join(state, 'bench', 'arms', arm.sha)))
   assert.match(stdout, /^plan\.json: \d+ runs \(2 arms x \d+ cases x 2 repeats\)\n$/)
   assert.equal(plan.rows.length, plan.arms.length * plan.cases.length * 2)
   assert.ok(plan.cases.every((c) => c.materialize.includes(c.id)))
   plan.arms.forEach((arm) => {
-    const bytes = execFileSync('git', ['show', `${arm.ref}:${skill}/workflow.js`], { maxBuffer: 1 << 26 })
+    const bytes = execFileSync('git', ['-C', repo, 'show', `${arm.ref}:${skill}/workflow.js`])
     assert.equal(arm.workflowSha256, createHash('sha256').update(bytes).digest('hex'))
-    assert.equal(arm.sha, execFileSync('git', ['rev-parse', `${arm.ref}^{commit}`], { encoding: 'utf8' }).trim())
+    assert.equal(arm.sha, git('rev-parse', `${arm.ref}^{commit}`))
   })
   assert.ok(plan.rows.every((r) => r.scriptPath.startsWith(join(state, 'bench', 'arms', r.sha))))
 })

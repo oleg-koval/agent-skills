@@ -30,10 +30,12 @@
 //
 // `finish` may be called more than once for one run (after the review, again
 // after fix mode); every call appends a fresh row and the newest one wins.
+// New runs capture `skillVersion` at start; legacy backfilled records may omit it.
 
 import { readFileSync, writeFileSync, appendFileSync, existsSync, mkdirSync, mkdtempSync, copyFileSync, readdirSync, statSync, rmSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { basename, join } from 'node:path';
+import { readSkillVersion } from './skill-version.mjs';
 import { frame, STAGES } from './lekker-progress.mjs';
 
 const STATE_DIR = process.env.LEKKER_STATE_DIR || join(homedir(), '.local', 'state', 'lekker-review');
@@ -41,6 +43,16 @@ const RUNS_DIR = join(STATE_DIR, 'runs');
 const LEDGER = join(STATE_DIR, 'runs.jsonl');
 const PROJECTS_DIR = process.env.LEKKER_CLAUDE_PROJECTS || join(homedir(), '.claude', 'projects');
 const REVMUX_TASKS = process.env.LEKKER_REVMUX_TASKS_DIR || join(homedir(), 'code-reviews', 'revmux-tasks');
+
+const PLUGIN_JSON = new URL('../../../.claude-plugin/plugin.json', import.meta.url);
+const ADAPTER_PLUGIN_JSON = new URL('../../../plugin.json', import.meta.url);
+
+function currentSkillVersion() {
+  const paths = process.env.LEKKER_PLUGIN_JSON
+    ? [process.env.LEKKER_PLUGIN_JSON]
+    : [PLUGIN_JSON, ADAPTER_PLUGIN_JSON];
+  return paths.reduce((version, path) => version ?? readSkillVersion(() => readFileSync(path, 'utf8')), null);
+}
 
 const DECISION_KINDS = ['depth', 'tier', 'route', 'finding', 'fix', 'post'];
 // Run-log phase -> progress stage. `synthesis` is "review saved", so it shares the `post` slot.
@@ -179,6 +191,7 @@ if (cmd === 'start') {
     schema: 1, runId, startedAt, repo, target,
     mode: flag('mode', 'pr'), depth: flag('depth'), engine: flag('engine', 'workflow'),
     fix: has('fix'), host: flag('host', 'claude'),
+    skillVersion: currentSkillVersion(),
   };
   writeFileSync(join(dir, 'run.json'), JSON.stringify(meta, null, 2) + '\n');
   appendFileSync(join(dir, 'timeline.jsonl'), JSON.stringify({ phase: 'start', at: startedAt }) + '\n');
