@@ -20,6 +20,8 @@ Use the marketplace and signed-in browser the user requested. Resolve references
 
 ## Vinted workflow
 
+For multiple listings, keyword research or relisting requests, use the wardrobe workflow in `references/vinted-wardrobe.md` before opening the selling form. Edit active adverts by ID for copy changes.
+
 1. Confirm the browser is signed in and open Vinted’s selling form. Stop if Vinted requests login, identity verification, payment details, CAPTCHA, or 2FA.
 2. Inspect the product name and every user-owned photo before asking questions. Use visible labels, model numbers, accessories, colours, wear, and defects to generate a first-pass listing proposal.
 3. Automatically suggest the title, description, category, brand, condition, colour, included items, and parcel size. Label uncertain inferences and never turn an unseen or unverified feature into a factual claim. Price may be suggested from user direction or current comparable research, but must not be inferred from appearance alone.
