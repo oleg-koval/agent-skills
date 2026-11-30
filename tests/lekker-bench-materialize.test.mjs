@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -42,7 +42,7 @@ test('cloneSteps detaches before removing the remote and applies last', () => {
     ['clone', '--no-hardlinks', '--no-checkout', '/src', '/dst'],
     ['-C', '/dst', '-c', 'filter.lfs.smudge=', '-c', 'filter.lfs.process=', '-c', 'filter.lfs.required=false', 'checkout', '--detach', 'abc'],
     ['-C', '/dst', 'remote', 'remove', 'origin'],
-    ['-C', '/dst', 'apply', '--binary', '-'],
+    ['-C', '/dst', 'apply', '--binary', '--index', '-'],
   ])
 })
 
@@ -62,9 +62,10 @@ for (const [caseId, expectedPaths] of [
       assert.equal(JSON.parse(readFileSync(join(out, 'context.json'), 'utf8')).houseRulesFile.endsWith('/references/house-rules.md'), true)
       const worktree = JSON.parse(readFileSync(join(out, 'worktree.json'), 'utf8'))
       assert.match(worktree.headSha, /^[0-9a-f]{40}$/)
-      assert.equal(worktree.worktreePath, join(out, 'repo'))
+      assert.equal(worktree.worktreePath, realpathSync(join(out, 'repo')))
       assert.match(worktree.mergeBase, /^[0-9a-f]{40}$/)
-      assert.equal(printed.out, out)
+      assert.deepEqual(readdirSync(out).sort(), ['context.json', 'pr.diff', 'repo', 'worktree.json'])
+      assert.equal(printed.out, realpathSync(out))
       const status = execFileSync('git', ['-C', join(out, 'repo'), 'status', '--porcelain'], { encoding: 'utf8' })
       assert.equal(status, '')
       const evidence = JSON.parse(execFileSync('node', ['plugins/olko-github-pr/skills/lekker-review/scripts/evidence-bundle.mjs', '--worktree', join(out, 'worktree.json')], { encoding: 'utf8' }))
@@ -115,4 +116,37 @@ test('corpus repo and patch paths cannot escape the corpus directory, including 
     assert.throws(() => materializePlan({ repo: '../outside', patch: 'patch.diff' }, root, join(root, 'out')), /repo must resolve within the corpus directory/)
     assert.throws(() => materializePlan({ repo: 'escape', patch: 'patch.diff' }, root, join(root, 'out')), /repo must resolve within the corpus directory/)
   } finally { rmSync(root, { recursive: true, force: true }); rmSync(outside, { recursive: true, force: true }) }
+})
+
+test('canonical output paths cannot overlap a Git source, and ignored patch additions are staged', () => {
+  const root = mkdtempSync(join(tmpdir(), 'bench-corpus-git-'))
+  const repo = join(root, 'repo')
+  mkdirSync(repo)
+  const git = (...args) => execFileSync('git', ['-C', repo, ...args], { stdio: 'ignore', env: { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1' } })
+  try {
+    writeFileSync(join(repo, '.gitignore'), '*.log\n')
+    writeFileSync(join(repo, 'base.txt'), 'base\n')
+    git('init', '-q')
+    git('add', '-A')
+    git('-c', 'user.name=test', '-c', 'user.email=test@example.invalid', 'commit', '-qm', 'base')
+    writeFileSync(join(root, 'add.patch'), [
+      'diff --git a/fixture.log b/fixture.log', 'new file mode 100644',
+      '--- /dev/null', '+++ b/fixture.log', '@@ -0,0 +1 @@', '+fixture', '',
+    ].join('\n'))
+    writeFileSync(join(root, 'corpus.json'), JSON.stringify({ cases: [{ id: 'add-file', expect: 'clean', repo: 'repo', baseRef: 'HEAD', patch: 'add.patch' }] }))
+    const out = join(root, 'output')
+    const foreign = join(root, 'foreign')
+    mkdirSync(foreign)
+    execFileSync('git', ['-C', foreign, 'init', '-q'])
+    execFileSync('node', [cli, '--corpus', join(root, 'corpus.json'), '--case', 'add-file', '--out', out], {
+      encoding: 'utf8', env: { ...process.env, GIT_DIR: join(foreign, '.git'), GIT_WORK_TREE: foreign,
+        GIT_COMMON_DIR: join(foreign, '.git'), GIT_INDEX_FILE: join(foreign, '.git/index'),
+        GIT_OBJECT_DIRECTORY: join(foreign, '.git/objects'), GIT_ALTERNATE_OBJECT_DIRECTORIES: join(foreign, '.git/objects'), GIT_PREFIX: 'wrong/' },
+    })
+    assert.equal(execFileSync('git', ['-C', join(out, 'repo'), 'show', 'HEAD:fixture.log'], { encoding: 'utf8' }), 'fixture\n')
+    assert.deepEqual(JSON.parse(readFileSync(join(out, 'context.json'), 'utf8')).changedPaths, ['fixture.log'])
+    symlinkSync(root, join(root, 'alias'))
+    assert.throws(() => execFileSync('node', [cli, '--corpus', join(root, 'corpus.json'), '--case', 'add-file', '--out', join(root, 'alias')], { stdio: 'pipe' }), (e) => e.status === 1 && /overlap/.test(String(e.stderr)))
+    assert.equal(readFileSync(join(repo, 'base.txt'), 'utf8'), 'base\n')
+  } finally { rmSync(root, { recursive: true, force: true }) }
 })

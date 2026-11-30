@@ -71,12 +71,16 @@ export function cloneSteps(source, clone, baseSha) {
     ['clone', '--no-hardlinks', '--no-checkout', source, clone],
     ['-C', clone, '-c', 'filter.lfs.smudge=', '-c', 'filter.lfs.process=', '-c', 'filter.lfs.required=false', 'checkout', '--detach', baseSha],
     ['-C', clone, 'remote', 'remove', 'origin'],
-    ['-C', clone, 'apply', '--binary', '-'],
+    ['-C', clone, 'apply', '--binary', '--index', '-'],
   ]
 }
 
+const repositoryEnvironment = new Set([
+  'GIT_DIR', 'GIT_WORK_TREE', 'GIT_COMMON_DIR', 'GIT_INDEX_FILE', 'GIT_OBJECT_DIRECTORY',
+  'GIT_ALTERNATE_OBJECT_DIRECTORIES', 'GIT_PREFIX',
+])
 const gitEnv = {
-  ...Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('GIT_CONFIG_'))),
+  ...Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('GIT_CONFIG_') && !repositoryEnvironment.has(name))),
   GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null', GIT_LFS_SKIP_SMUDGE: '1', GIT_TERMINAL_PROMPT: '0',
 }
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: gitEnv }).trim()
@@ -93,7 +97,7 @@ function isGitRoot(dir) {
 // enclosing repo would carry unrelated history. So a source that is not a git root is copied
 // into a fresh one-commit repo; baseRef then has to be HEAD.
 export function ensureGitSource(source, scratchDir) {
-  if (isGitRoot(source)) return source
+  if (isGitRoot(source)) return { source, temporarySource: null }
   const copy = mkdtempSync(join(scratchDir, 'source-'))
   cpSync(source, copy, { recursive: true })
   const quiet = ['-c', 'user.name=bench', '-c', 'user.email=bench@example.invalid', '-c', 'commit.gpgsign=false']
@@ -102,7 +106,7 @@ export function ensureGitSource(source, scratchDir) {
   execFileSync('git', ['-C', copy, ...quiet, 'commit', '-q', '-m', 'bench base', '--date=2000-01-01T00:00:00Z'], {
     encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: { ...gitEnv, GIT_AUTHOR_DATE: '2000-01-01T00:00:00Z', GIT_COMMITTER_DATE: '2000-01-01T00:00:00Z' },
   })
-  return copy
+  return { source: copy, temporarySource: copy }
 }
 
 function materialize(corpusPath, caseId, out) {
@@ -110,8 +114,9 @@ function materialize(corpusPath, caseId, out) {
   const cases = validateCorpus(JSON.parse(readFileSync(corpusFile, 'utf8')))
   const c = cases.find((x) => x.id === caseId)
   if (!c) throw new Error(`no case ${caseId} in ${corpusFile}`)
-  const outDir = resolve(out)
-  mkdirSync(outDir, { recursive: true })
+  const requestedOutDir = resolve(out)
+  mkdirSync(requestedOutDir, { recursive: true })
+  const outDir = realpathSync(requestedOutDir)
   const plan = materializePlan(c, dirname(corpusFile), outDir)
   const pathsOverlap = (a, b) => {
     const fromA = relative(a, b)
@@ -123,24 +128,28 @@ function materialize(corpusPath, caseId, out) {
   const patchBytes = readFileSync(plan.patch)
   const plainSource = !isGitRoot(plan.source)
   if (plainSource && c.baseRef !== 'HEAD') throw new Error('plain-directory repo sources require baseRef "HEAD"')
-  const source = ensureGitSource(plan.source, outDir)
-  const baseSha = git('-C', source, 'rev-parse', '--verify', `${c.baseRef}^{commit}`)
-  for (const artifact of [plan.clone, plan.prDiff, plan.contextFile, plan.worktreeFile]) rmSync(artifact, { recursive: true, force: true })
-  const steps = cloneSteps(source, plan.clone, baseSha)
-  steps.slice(0, 3).forEach((args) => git(...args))
-  execFileSync('git', steps[3], { input: patchBytes, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'], env: gitEnv })
-  const quiet = ['-c', 'user.name=bench', '-c', 'user.email=bench@example.invalid', '-c', 'commit.gpgsign=false']
-  git('-C', plan.clone, 'add', '-A')
-  execFileSync('git', ['-C', plan.clone, ...quiet, 'commit', '-q', '-m', 'bench case', '--date=2000-01-01T00:00:00Z'], {
-    encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: { ...gitEnv, GIT_AUTHOR_DATE: '2000-01-01T00:00:00Z', GIT_COMMITTER_DATE: '2000-01-01T00:00:00Z' },
-  })
-  writeFileSync(plan.prDiff, patchBytes)
-  const changedPaths = execFileSync('git', ['-C', plan.clone, 'diff', '--name-only', '-z', baseSha, 'HEAD', '--'], { env: gitEnv })
-    .toString('utf8').split('\0').filter(Boolean)
-  writeFileSync(plan.contextFile, `${JSON.stringify(buildContext(changedPaths, `bench case ${c.id}`), null, 2)}\n`)
-  const worktree = { worktreePath: plan.clone, mergeBase: baseSha, headSha: git('-C', plan.clone, 'rev-parse', 'HEAD') }
-  writeFileSync(plan.worktreeFile, `${JSON.stringify(worktree, null, 2)}\n`)
-  return { out: outDir, case: c.id, ...worktree }
+  const sourcePlan = ensureGitSource(plan.source, outDir)
+  try {
+    const baseSha = git('-C', sourcePlan.source, 'rev-parse', '--verify', `${c.baseRef}^{commit}`)
+    for (const artifact of [plan.clone, plan.prDiff, plan.contextFile, plan.worktreeFile]) rmSync(artifact, { recursive: true, force: true })
+    const steps = cloneSteps(sourcePlan.source, plan.clone, baseSha)
+    steps.slice(0, 3).forEach((args) => git(...args))
+    execFileSync('git', steps[3], { input: patchBytes, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'], env: gitEnv })
+    const quiet = ['-c', 'user.name=bench', '-c', 'user.email=bench@example.invalid', '-c', 'commit.gpgsign=false']
+    git('-C', plan.clone, 'add', '-A')
+    execFileSync('git', ['-C', plan.clone, ...quiet, 'commit', '-q', '-m', 'bench case', '--date=2000-01-01T00:00:00Z'], {
+      encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: { ...gitEnv, GIT_AUTHOR_DATE: '2000-01-01T00:00:00Z', GIT_COMMITTER_DATE: '2000-01-01T00:00:00Z' },
+    })
+    writeFileSync(plan.prDiff, patchBytes)
+    const changedPaths = execFileSync('git', ['-C', plan.clone, 'diff', '--name-only', '-z', baseSha, 'HEAD', '--'], { env: gitEnv })
+      .toString('utf8').split('\0').filter(Boolean)
+    writeFileSync(plan.contextFile, `${JSON.stringify(buildContext(changedPaths, `bench case ${c.id}`), null, 2)}\n`)
+    const worktree = { worktreePath: plan.clone, mergeBase: baseSha, headSha: git('-C', plan.clone, 'rev-parse', 'HEAD') }
+    writeFileSync(plan.worktreeFile, `${JSON.stringify(worktree, null, 2)}\n`)
+    return { out: outDir, case: c.id, ...worktree }
+  } finally {
+    if (sourcePlan.temporarySource) rmSync(sourcePlan.temporarySource, { recursive: true, force: true })
+  }
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) {
