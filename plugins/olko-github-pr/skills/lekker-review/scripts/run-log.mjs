@@ -26,7 +26,7 @@
 //
 // `finish` may be called more than once for one run (after the review, again
 // after fix mode); every call appends a fresh row and the newest one wins.
-// Each run.json and row carries `skillVersion` (plugin.json version, null if unreadable).
+// New runs capture `skillVersion` at start; legacy backfilled records may omit it.
 
 import { readFileSync, writeFileSync, appendFileSync, existsSync, mkdirSync, mkdtempSync, copyFileSync, readdirSync, statSync, rmSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -40,6 +40,14 @@ const PROJECTS_DIR = process.env.LEKKER_CLAUDE_PROJECTS || join(homedir(), '.cla
 const REVMUX_TASKS = process.env.LEKKER_REVMUX_TASKS_DIR || join(homedir(), 'code-reviews', 'revmux-tasks');
 
 const PLUGIN_JSON = new URL('../../../.claude-plugin/plugin.json', import.meta.url);
+const ADAPTER_PLUGIN_JSON = new URL('../../../plugin.json', import.meta.url);
+
+function currentSkillVersion() {
+  const paths = process.env.LEKKER_PLUGIN_JSON
+    ? [process.env.LEKKER_PLUGIN_JSON]
+    : [PLUGIN_JSON, ADAPTER_PLUGIN_JSON];
+  return paths.reduce((version, path) => version ?? readSkillVersion(() => readFileSync(path, 'utf8')), null);
+}
 
 const argv = process.argv.slice(2);
 const cmd = argv[0];
@@ -164,7 +172,7 @@ if (cmd === 'start') {
     schema: 1, runId, startedAt, repo, target,
     mode: flag('mode', 'pr'), depth: flag('depth'), engine: flag('engine', 'workflow'),
     fix: has('fix'), host: flag('host', 'claude'),
-    skillVersion: readSkillVersion(() => readFileSync(PLUGIN_JSON, 'utf8')),
+    skillVersion: currentSkillVersion(),
   };
   writeFileSync(join(dir, 'run.json'), JSON.stringify(meta, null, 2) + '\n');
   appendFileSync(join(dir, 'timeline.jsonl'), JSON.stringify({ phase: 'start', at: startedAt }) + '\n');

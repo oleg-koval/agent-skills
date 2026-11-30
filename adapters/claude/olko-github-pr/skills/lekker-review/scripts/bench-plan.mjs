@@ -103,7 +103,9 @@ function main(argv) {
   const opts = parseArgs(argv)
   const corpusFile = resolve(opts.corpus)
   const out = resolve(opts.out)
-  const cases = validateCorpus(JSON.parse(readFileSync(corpusFile, 'utf8')))
+  const corpusBytes = readFileSync(corpusFile)
+  const cases = validateCorpus(JSON.parse(corpusBytes.toString('utf8')))
+  const corpusSha256 = createHash('sha256').update(corpusBytes).digest('hex')
   const repoRoot = git(process.cwd(), 'rev-parse', '--show-toplevel')
   const stateDir = process.env.LEKKER_STATE_DIR || join(homedir(), '.local', 'state', 'lekker-review')
   const arms = opts.arms.map((ref) => resolveArm(ref, repoRoot, stateDir))
@@ -117,6 +119,7 @@ function main(argv) {
     repeats: opts.repeats,
     depth: opts.depth,
     corpus: corpusFile,
+    corpusSha256,
     arms: arms.map(({ ref, sha, workflowSha256 }) => ({ ref, sha, workflowSha256 })),
     cases: planned.map((c) => ({
       id: c.id,

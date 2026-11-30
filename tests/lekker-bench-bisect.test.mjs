@@ -47,8 +47,14 @@ test('nextRef does not mutate its inputs', () => {
 
 test('verdict and ordered-ref parsing', () => {
   assert.deepEqual(parseVerdicts('v2=good, v3=bad'), { v2: 'good', v3: 'bad' })
-  assert.deepEqual(parseVerdicts(undefined), {})
+  assert.throws(() => parseVerdicts(undefined), /needs ref=good/)
+  assert.throws(() => parseVerdicts('v2=good=bad'), /invalid verdict pair/)
+  assert.throws(() => parseVerdicts('=good'), /invalid verdict pair/)
+  assert.throws(() => parseVerdicts('v2=good,v2=bad'), /repeat a ref/)
   assert.deepEqual(orderedRefsFrom(['v2', 'v3', 'v4'], 'v1', 'v4'), ['v1', 'v2', 'v3', 'v4'])
+  assert.deepEqual(orderedRefsFrom(['v1', 'v2', 'v3', 'v4', 'v5'], 'v2', 'v4'), ['v2', 'v3', 'v4'])
+  assert.deepEqual(orderedRefsFrom(['v3', 'v4', 'v5'], 'v2', 'v4'), ['v2', 'v3', 'v4'])
+  assert.throws(() => orderedRefsFrom(['v3', 'v4'], 'v4', 'v3'), /must precede/)
 })
 
 test('cli prints the next ref and exits 1 on inconsistent verdicts', () => {
@@ -58,4 +64,40 @@ test('cli prints the next ref and exits 1 on inconsistent verdicts', () => {
   const bad = spawnSync('node', [cli, '--tags', 'v2,v3,v4', '--good', 'v1', '--bad', 'v4', '--verdicts', 'v2=bad,v3=good'], { encoding: 'utf8' })
   assert.equal(bad.status, 1)
   assert.match(bad.stderr, /inconsistent/)
+  const missing = spawnSync('node', [cli, '--tags', 'v2,v3,v4', '--good', 'v1', '--bad', 'v4', '--verdicts'], { encoding: 'utf8' })
+  assert.equal(missing.status, 1)
+  assert.match(missing.stderr, /needs an operand/)
+})
+
+test('--list returns only skill-touching tags in oldest-first order', async () => {
+  const { mkdtempSync, mkdirSync, rmSync, writeFileSync } = await import('node:fs')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const repo = mkdtempSync(join(tmpdir(), 'bench-bisect-tags-'))
+  try {
+    const git = (...args) => spawnSync('git', args, { cwd: repo, encoding: 'utf8' })
+    git('init', '-q')
+    git('config', 'user.email', 'test@example.invalid')
+    git('config', 'user.name', 'Test')
+    mkdirSync(join(repo, 'plugins/olko-github-pr/skills/lekker-review'), { recursive: true })
+    writeFileSync(join(repo, 'plugins/olko-github-pr/skills/lekker-review/workflow.js'), 'one')
+    git('add', '.')
+    git('commit', '-qm', 'one')
+    git('tag', 'v1')
+    writeFileSync(join(repo, 'plugins/olko-github-pr/skills/lekker-review/workflow.js'), 'two')
+    git('commit', '-qam', 'two')
+    git('tag', 'v2')
+    writeFileSync(join(repo, 'README.md'), 'unrelated')
+    git('add', '.')
+    git('commit', '-qm', 'unrelated')
+    git('tag', 'v3')
+    writeFileSync(join(repo, 'plugins/olko-github-pr/skills/lekker-review/workflow.js'), 'four')
+    git('commit', '-qam', 'four')
+    git('tag', 'v4')
+    const run = spawnSync('node', [join(process.cwd(), cli), '--list'], { cwd: repo, encoding: 'utf8' })
+    assert.equal(run.status, 0, run.stderr)
+    assert.deepEqual(run.stdout.trim().split('\n'), ['v2', 'v4'])
+  } finally {
+    rmSync(repo, { recursive: true, force: true })
+  }
 })

@@ -14,8 +14,9 @@ node "${SKILL_ROOT}/scripts/bench-plan.mjs" --arms v1.63.0,v1.67.0 --corpus <cor
 
 Writes `<dir>/plan.json` and prints the run count (arms x cases x repeats). The first arm is the
 baseline. Each arm is a detached worktree under `${LEKKER_STATE_DIR}/bench/arms/<sha>`.
-`plan.json` has `cases[].materialize` (an argv) and `rows[]` in shuffled run order, each with
-`arm`, `sha`, `caseId`, `repeat`, `depth`, `scriptPath`, `args`, `resultPath`.
+`plan.json` has the corpus SHA-256, `cases[].materialize` (an argv) and `rows[]` in shuffled run
+order, each with `arm`, `sha`, `caseId`, `repeat`, `depth`, `scriptPath`, `args`,
+`resultPath`. Do not edit the corpus after planning; comparison rejects a changed corpus.
 
 ## Executor procedure (one session)
 
@@ -52,13 +53,17 @@ repeats at `medium` is 96 runs).
    --bad <ref> [--verdicts <ref>=good,<ref>=bad]`. It prints `{"next": ref}`, `{"culprit": ref}`
    or an error (exit 1) for inconsistent verdicts.
 3. Plan that ref against the baseline on the flipped cases only (a corpus file holding just those), run, compare, record the
-   verdict, repeat step 2 until it prints a culprit (the first bad release).
+   verdict, repeat step 2 until it prints a culprit. This identifies the first bad release only
+   under the assumption of one regression followed by consistently bad releases. If a midpoint is
+   inconclusive, gather more evidence and retry; if it remains indistinguishable, stop and report
+   the culprit as inconclusive instead of forcing a verdict.
 
 ## Control: the old version today
 
-Re-run the old release now, next to the new one. If the old release also scores low today, the
-cause is the model behind the alias, not a release, and the bisect is moot. Only a drop that the
-old release does not show today points at a release.
+Re-run the old release next to the new one. A low baseline recall limits how much regression this
+corpus can detect; it does not establish the cause or rule out a regression. Compare both arms in
+the same session, and treat a significant drop in the newer arm as a possible regression even when
+the baseline recall is low.
 
 ## Not covered
 

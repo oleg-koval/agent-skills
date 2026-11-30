@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// Pick the next ref to benchmark when bisecting which release made detection worse.
+// Pick the next ref under the single-regression (monotonic) release-history assumption.
 //
 // Usage: node bench-bisect.mjs --tags v1.64.0,v1.65.0,v1.66.0,v1.67.0 --good v1.63.0 --bad v1.67.0
 //          [--verdicts v1.65.0=good,v1.66.0=bad]
 //        node bench-bisect.mjs --list     (tags that touch the skill path, oldest first)
 //
-// Prints { next } (test this ref), { culprit } (first bad ref) or { error }. Exit 1 on error.
+// A culprit is the first bad ref only under that assumption. Exit 1 on invalid input.
 
 import { realpathSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
@@ -34,12 +34,26 @@ export function nextRef(orderedRefs, verdicts) {
 }
 
 export function parseVerdicts(text) {
-  const pairs = (text || '').split(',').map((s) => s.trim()).filter(Boolean).map((s) => s.split('='))
+  if (typeof text !== 'string' || !text.trim()) throw new Error('--verdicts needs ref=good|bad pairs')
+  const pairs = text.split(',').map((value) => value.trim()).map((pair) => {
+    const parts = pair.split('=')
+    if (parts.length !== 2 || !parts[0] || !['good', 'bad'].includes(parts[1])) {
+      throw new Error(`invalid verdict pair ${pair}; expected ref=good or ref=bad`)
+    }
+    return parts
+  })
+  if (new Set(pairs.map(([ref]) => ref)).size !== pairs.length) throw new Error('--verdicts cannot repeat a ref')
   return Object.fromEntries(pairs)
 }
 
 export function orderedRefsFrom(tags, good, bad) {
-  return [good, ...tags.filter((t) => t !== good && t !== bad), bad]
+  const goodAt = tags.indexOf(good)
+  const badAt = tags.indexOf(bad)
+  if (goodAt >= 0 && badAt >= 0 && goodAt >= badAt) throw new Error('--good must precede --bad in --tags')
+  if (goodAt >= 0 && badAt >= 0) return [good, ...tags.slice(goodAt + 1, badAt), bad]
+  if (goodAt >= 0) return [good, ...tags.slice(goodAt + 1).filter((tag) => tag !== bad), bad]
+  if (badAt >= 0) return [good, ...tags.slice(0, badAt).filter((tag) => tag !== good), bad]
+  return [good, ...tags.filter((tag) => tag !== good && tag !== bad), bad]
 }
 
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim()
@@ -53,8 +67,10 @@ function main(argv) {
   if (argv.includes('--list')) return listTouchingTags().join('\n')
   const [tags, good, bad] = [flag(argv, '--tags'), flag(argv, '--good'), flag(argv, '--bad')]
   if (!tags || !good || !bad) throw new Error('--tags, --good and --bad are required')
+  if (argv.includes('--verdicts') && !flag(argv, '--verdicts')) throw new Error('--verdicts needs an operand')
   const ordered = orderedRefsFrom(tags.split(',').map((s) => s.trim()).filter(Boolean), good, bad)
-  const result = nextRef(ordered, parseVerdicts(flag(argv, '--verdicts')))
+  const verdicts = flag(argv, '--verdicts')
+  const result = nextRef(ordered, verdicts === undefined ? {} : parseVerdicts(verdicts))
   if (result.error) throw new Error(result.error)
   return JSON.stringify(result)
 }

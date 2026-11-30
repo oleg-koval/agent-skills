@@ -10,16 +10,19 @@
 // A result file is the object the Workflow returned; its `findings` array is scored.
 
 import { readFileSync, realpathSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { BLOCKING, LINE_WINDOW, score } from './eval-runner.mjs'
 import { toLegacyManifest } from './bench-corpus.mjs'
 import { sanitizeRef } from './bench-plan.mjs'
 
 export const defaultWindow = (smallFiles) => (smallFiles ? 3 : LINE_WINDOW)
+const findingSeverities = new Set(['critical', 'important', 'observation', 'idiomatic'])
 
 export function extractFindings(result) {
-  if (Array.isArray(result)) return result
-  return result && Array.isArray(result.findings) ? result.findings : null
+  const findings = Array.isArray(result) ? result : result && Array.isArray(result.findings) ? result.findings : null
+  return findings && findings.every((finding) => finding && typeof finding.file === 'string' && finding.file.trim()
+    && Number.isInteger(finding.line) && finding.line > 0 && findingSeverities.has(finding.severity)) ? findings : null
 }
 
 /** One results map per arm (caseId -> runs in repeat order) plus every planned run with no usable result. */
@@ -34,8 +37,10 @@ export function loadMatrix(plan, readResult) {
   const byRepeat = loaded.filter((l) => l.findings !== null).toSorted((a, b) => a.row.repeat - b.row.repeat)
   const arms = names.map((name) => ({
     name,
-    results: byRepeat.filter((l) => l.row.arm === name).reduce(
-      (acc, { row, findings }) => ({ ...acc, [row.caseId]: [...(acc[row.caseId] || []), findings] }), {}),
+    results: byRepeat.filter((l) => l.row.arm === name).reduce((acc, { row, findings }) => {
+      const runs = Object.hasOwn(acc, row.caseId) ? acc[row.caseId] : []
+      return { ...acc, [row.caseId]: [...runs, findings] }
+    }, Object.create(null)),
   }))
   return { arms, missing }
 }
@@ -63,11 +68,11 @@ export function pairedTable(scoredA, scoredB) {
 
 export const flips = (table) => table.filter((r) => (r.a >= 0.5) !== (r.b >= 0.5) || (r.hitsA > 0) !== (r.hitsB > 0)).length
 
-/** Hits gained and lost by B against A, per case, pairing runs to minimise discordance. */
+/** Cases with a higher or lower hit rate in B than A; each case is one unit. */
 export function winsLosses(table) {
   return table.reduce((acc, r) => ({
-    wins: acc.wins + Math.max(0, r.hitsB - r.hitsA),
-    losses: acc.losses + Math.max(0, r.hitsA - r.hitsB),
+    wins: acc.wins + Number(r.b > r.a),
+    losses: acc.losses + Number(r.b < r.a),
   }), { wins: 0, losses: 0 })
 }
 
@@ -75,15 +80,22 @@ export function winsLosses(table) {
 export function signTest(wins, losses) {
   const n = wins + losses
   if (n === 0) return 1
-  const choose = (k) => Array.from({ length: k }, (_, i) => (n - i) / (i + 1)).reduce((a, b) => a * b, 1)
-  const tail = Array.from({ length: Math.min(wins, losses) + 1 }, (_, k) => choose(k)).reduce((a, b) => a + b, 0)
-  return Math.min(1, (2 * tail) / 2 ** n)
+  const kMax = Math.min(wins, losses)
+  const logs = Array.from({ length: kMax + 1 }, (_, k) => {
+    const logChoose = Array.from({ length: k }, (_, i) => Math.log(n - i) - Math.log(i + 1)).reduce((sum, value) => sum + value, 0)
+    return logChoose - n * Math.LN2
+  })
+  const largest = logs.reduce((current, value) => Math.max(current, value), Number.NEGATIVE_INFINITY)
+  const logTail = largest + Math.log(logs.reduce((sum, value) => sum + Math.exp(value - largest), 0))
+  return Math.min(1, 2 * Math.exp(logTail))
 }
 
-export const P_NOTE = 'p counts runs as independent, so it is optimistic; confirm on the flipped cases'
+export const P_NOTE = 'exact sign test treats cases as independent; confirm on the flipped cases'
 
-export function verdict(summaryA, summaryB, p, repeats = 1) {
+export function verdict(summaryA, summaryB, p, repeats = 1, complete = true) {
   const [a, b] = [summaryA.recall, summaryB.recall]
+  if (!complete) return 'incomplete results; no directional verdict'
+  if (!Number.isFinite(p)) return 'not distinguishable: invalid statistical result'
   if (a === null || b === null || p >= 0.05 || a === b) return `not distinguishable at ${repeats} repeats`
   return b < a ? 'worse' : 'better'
 }
@@ -91,7 +103,9 @@ export function verdict(summaryA, summaryB, p, repeats = 1) {
 export function warnings(summaryA) {
   const r = summaryA.recall
   if (r === null) return ['baseline has no scored buggy runs: corpus cannot show a change']
-  return r > 0.9 || r < 0.2 ? [`baseline recall ${pct(r)}: corpus cannot show a change`] : []
+  if (r > 0.9) return [`baseline recall ${pct(r)}: corpus has limited room to detect improvement`]
+  if (r < 0.2) return [`baseline recall ${pct(r)}: corpus has limited room to detect regression`]
+  return []
 }
 
 export function compare({ plan, manifest, readResult, window = LINE_WINDOW }) {
@@ -102,7 +116,7 @@ export function compare({ plan, manifest, readResult, window = LINE_WINDOW }) {
     const table = pairedTable(scored[0], scored[i + 1])
     const { wins, losses } = winsLosses(table)
     const p = signTest(wins, losses)
-    return { arm: arm.name, table, flips: flips(table), wins, losses, p, pNote: P_NOTE, verdict: verdict(summaries[0], summaries[i + 1], p, plan.repeats) }
+    return { arm: arm.name, table, flips: flips(table), wins, losses, p, pNote: P_NOTE, verdict: verdict(summaries[0], summaries[i + 1], p, plan.repeats, missing.length === 0) }
   })
   return {
     window, repeats: plan.repeats, missing, complete: missing.length === 0,
@@ -148,10 +162,14 @@ function main(argv) {
   if (!planPath) throw new Error('--plan is required')
   const plan = JSON.parse(readFileSync(planPath, 'utf8'))
   const raw = flag(argv, '--window')
+  if (argv.includes('--window') && (raw === undefined || raw === '')) throw new Error('--window needs a value')
   const window = raw === undefined ? defaultWindow(argv.includes('--small-files')) : Number(raw)
   if (!Number.isInteger(window) || window < 0) throw new Error('--window must be a non-negative integer')
+  const corpusBytes = readFileSync(plan.corpus)
+  const corpusSha256 = createHash('sha256').update(corpusBytes).digest('hex')
+  if (plan.corpusSha256 !== corpusSha256) throw new Error('corpus changed since plan creation; regenerate the plan')
   const planned = new Set(plan.cases.map((c) => c.id))
-  const all = toLegacyManifest(JSON.parse(readFileSync(plan.corpus, 'utf8')))
+  const all = toLegacyManifest(JSON.parse(corpusBytes.toString('utf8')))
   const manifest = { prs: all.prs.filter((e) => planned.has(e.id)) }
   const report = compare({ plan, manifest, readResult: readJson, window })
   process.stdout.write(`${argv.includes('--json') ? JSON.stringify(report, null, 2) : renderReport(report)}\n`)
