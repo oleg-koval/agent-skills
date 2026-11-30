@@ -1436,9 +1436,10 @@
           "name": "vinted-listing",
           "lookupName": "olko:vinted-listing",
           "path": "plugins/olko-creative/skills/vinted-listing",
-          "description": "Create, edit, and safely publish Vinted listings through the signed-in browser, using verified item details and the owner\u2019s original photos.",
+          "description": "Create, edit, and safely publish Vinted or Marktplaats listings, check Marktplaats search positions, and work through the signed-in browser, using verified item details and the owner\u2019s original photos.",
           "tags": [
             "vinted",
+            "marktplaats",
             "marketplace",
             "selling",
             "browser",
