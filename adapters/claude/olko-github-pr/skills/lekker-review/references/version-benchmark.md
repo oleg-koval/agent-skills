@@ -13,17 +13,21 @@ node "${SKILL_ROOT}/scripts/bench-plan.mjs" --arms v1.63.0,v1.67.0 --corpus <cor
 ```
 
 Writes `<dir>/plan.json` and prints the run count (arms x cases x repeats). The first arm is the
-baseline. Each arm is a detached worktree under `${LEKKER_STATE_DIR}/bench/arms/<sha>`.
-`plan.json` has the corpus SHA-256, `cases[].materialize` (an argv) and `rows[]` in shuffled run
-order, each with `arm`, `sha`, `caseId`, `repeat`, `depth`, `scriptPath`, `args`,
-`resultPath`. Do not edit the corpus after planning; comparison rejects a changed corpus.
+baseline. Each successful plan stages pinned workflows, prompts, case snapshots and per-run inputs
+in its own directory under `<dir>`. Planning needs disk space for one repository copy per
+medium or deep row. The planner atomically publishes `<dir>/plan.json`; older
+plans' result paths remain separate. The plan records its execution directory as `cwd` and
+comparison reads the staged corpus. Keep the plan directory until comparison is complete.
 
 ## Executor procedure (one session)
 
-1. Run every case's `materialize` argv once. It creates the case input under `<dir>/cases/<id>/`.
+1. Start the Workflow session in `plan.cwd` so the staged scripts are inside its working
+   directory. The planner has already prepared each row's inputs. `cases[].materialize` can
+   rebuild a standalone case from the snapshot for inspection.
 2. For each row in `plan.json` order, make ONE Workflow tool call with `scriptPath=row.scriptPath`
-   and `args=row.args`. Save the returned object as JSON to `row.resultPath` (create the
-   directories). Do not edit, filter or retry-until-good a result.
+   and `args=row.args`. Scan rows pass a null worktree path. Medium and deep rows have separate
+   repositories and report which test runners are usable there. Save the returned object as JSON
+   to `row.resultPath` (create the directories). Do not edit, filter or retry-until-good a result.
 3. Run `node "${SKILL_ROOT}/scripts/bench-compare.mjs" --plan <dir>/plan.json [--small-files]
    [--window N] [--json]`. It prints per-arm recall, a paired per-case table, a sign test and a
    verdict (`worse`, `better`, or `not distinguishable at N repeats`). Exit 1 means some planned

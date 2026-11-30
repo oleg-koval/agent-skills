@@ -4,17 +4,15 @@
 // Usage: node bench-plan.mjs --arms v1.63.0,v1.67.0 --corpus <corpus.json> --repeats 3
 //          --depth medium --seed 1 --out <dir>
 //
-// Checks each arm out as a detached worktree under ${LEKKER_STATE_DIR}/bench/arms/<sha>
-// and records its workflow.js hash. Inputs are not materialized here: plan.json lists the
-// `materialize` argv per case and the executor runs it.
+// Each plan has its own inputs, workflow copies and result paths.
 
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
-import { homedir } from 'node:os'
-import { dirname, join, resolve } from 'node:path'
+import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { caseDepths, validateCorpus } from './bench-corpus.mjs'
+import { materializeCase } from './bench-materialize.mjs'
 
 const SKILL = 'plugins/olko-github-pr/skills/lekker-review'
 const flag = (argv, name) => (argv.includes(name) ? argv[argv.indexOf(name) + 1] : undefined)
@@ -54,82 +52,150 @@ export function shuffle(items, seed) {
 export const sanitizeRef = (ref) => ref.replace(/[^A-Za-z0-9._-]+/g, '_')
 
 function rowsFor(arm, c, repeats, depth, outDir) {
-  const caseDir = join(outDir, 'cases', c.id)
   const name = sanitizeRef(arm.ref)
-  return Array.from({ length: repeats }, (_, i) => ({
-    arm: name,
-    sha: arm.sha,
-    caseId: c.id,
-    repeat: i + 1,
-    depth,
-    scriptPath: arm.scriptPath,
-    // repoSlug and targetLabel are required by the workflow's own arg check
-    args: {
-      diffFile: join(caseDir, 'pr.diff'),
-      contextFile: join(caseDir, 'context.json'),
-      promptDir: arm.promptDir,
-      worktreePath: join(caseDir, 'repo'),
+  return Array.from({ length: repeats }, (_, i) => {
+    const caseDir = join(outDir, 'runs', name, c.id, String(i + 1))
+    return {
+      arm: name,
+      sha: arm.sha,
+      caseId: c.id,
+      repeat: i + 1,
       depth,
-      repoSlug: 'bench/bench',
-      targetLabel: `bench case ${c.id}`,
-    },
-    resultPath: join(outDir, 'results', name, c.id, `${i + 1}.json`),
-  }))
+      scriptPath: arm.scriptPath,
+      // repoSlug and targetLabel are required by the workflow's own arg check
+      args: {
+        diffFile: join(caseDir, 'pr.diff'),
+        contextFile: join(caseDir, 'context.json'),
+        promptDir: arm.promptDir,
+        worktreePath: depth === 'scan' ? null : join(caseDir, 'repo'),
+        depth,
+        repoSlug: 'bench/bench',
+        targetLabel: `bench case ${c.id}`,
+      },
+      resultPath: join(outDir, 'results', name, c.id, `${i + 1}.json`),
+    }
+  })
 }
 
 export function buildRows(arms, cases, repeats, depth, seed, outDir) {
-  const names = arms.map((a) => sanitizeRef(a.ref))
-  if (new Set(names).size !== names.length) throw new Error('arm names collide after sanitizing')
   const eligible = cases.filter((c) => caseDepths(c).includes(depth))
+  rejectCollisions(arms.map((a) => sanitizeRef(a.ref)), 'arm names')
+  rejectCollisions(eligible.map((c) => c.id), 'case IDs')
   const rows = arms.flatMap((arm) => eligible.flatMap((c) => rowsFor(arm, c, repeats, depth, outDir)))
   return shuffle(rows, seed)
 }
 
-const git = (cwd, ...args) => execFileSync('git', ['-C', cwd, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim()
-
-function resolveArm(ref, repoRoot, stateDir) {
-  const sha = git(repoRoot, 'rev-parse', '--verify', `${ref}^{commit}`)
-  const dir = join(stateDir, 'bench', 'arms', sha)
-  if (!existsSync(dir)) {
-    mkdirSync(dirname(dir), { recursive: true })
-    git(repoRoot, 'worktree', 'add', '--detach', dir, sha)
+function rejectCollisions(names, label) {
+  const keys = names.map((name) => name.toLowerCase().replace(/\.+$/, ''))
+  if (keys.includes('') || new Set(keys).size !== names.length) {
+    throw new Error(`${label} collide or produce an invalid path`)
   }
-  const scriptPath = join(dir, SKILL, 'workflow.js')
-  const workflowSha256 = createHash('sha256').update(readFileSync(scriptPath)).digest('hex')
-  return { ref, sha, workflowSha256, scriptPath, promptDir: join(dir, SKILL, 'references', 'agents') }
 }
 
-function main(argv) {
-  const opts = parseArgs(argv)
-  const corpusFile = resolve(opts.corpus)
-  const out = resolve(opts.out)
-  const corpusBytes = readFileSync(corpusFile)
-  const cases = validateCorpus(JSON.parse(corpusBytes.toString('utf8')))
-  const corpusSha256 = createHash('sha256').update(corpusBytes).digest('hex')
-  const repoRoot = git(process.cwd(), 'rev-parse', '--show-toplevel')
-  const stateDir = process.env.LEKKER_STATE_DIR || join(homedir(), '.local', 'state', 'lekker-review')
-  const arms = opts.arms.map((ref) => resolveArm(ref, repoRoot, stateDir))
-  const materializer = join(dirname(fileURLToPath(import.meta.url)), 'bench-materialize.mjs')
-  const rows = buildRows(arms, cases, opts.repeats, opts.depth, opts.seed, out)
+const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex')
+const git = (cwd, ...args) => execFileSync('git', ['-C', cwd, ...args], { maxBuffer: 64 * 1024 * 1024 })
+
+function stageArm(ref, repoRoot, runDir) {
+  const sha = git(repoRoot, 'rev-parse', '--verify', '--end-of-options', `${ref}^{commit}`).toString().trim()
+  const dir = join(runDir, 'arms', sanitizeRef(ref))
+  mkdirSync(dir, { recursive: true })
+  // Archive the commit itself so a dirty checkout or another planner cannot change the inputs.
+  execFileSync('tar', ['-xf', '-', '-C', dir], { input: git(repoRoot, 'archive', sha, SKILL) })
+  const scriptPath = join(dir, SKILL, 'workflow.js')
+  return {
+    ref, sha, scriptPath,
+    workflowSha256: sha256(readFileSync(scriptPath)),
+    promptDir: join(dir, SKILL, 'references', 'agents'),
+  }
+}
+
+const script = (name) => fileURLToPath(new URL(name, import.meta.url))
+
+function stageMaterializer(runDir) {
+  const scripts = join(runDir, 'scripts')
+  mkdirSync(scripts)
+  for (const file of ['bench-materialize.mjs', 'bench-corpus.mjs', 'eval-runner.mjs', 'defect-scoring.mjs', 'defect-policy.mjs']) {
+    cpSync(script(file), join(scripts, file))
+  }
+  mkdirSync(join(runDir, 'references'))
+  cpSync(script('../references/house-rules.md'), join(runDir, 'references', 'house-rules.md'))
+  return join(scripts, 'bench-materialize.mjs')
+}
+
+function snapshotCases(cases, corpus, runDir) {
+  return cases.map((c) => {
+    const dir = join(runDir, 'inputs', c.id)
+    const { mergeBase } = materializeCase(c, dirname(corpus), dir)
+    return { ...c, repo: relative(runDir, join(dir, 'repo')), patch: relative(runDir, join(dir, 'pr.diff')), baseRef: mergeBase }
+  })
+}
+
+function prepareRow(row, runDir) {
+  const source = join(runDir, 'inputs', row.caseId)
+  const dir = dirname(row.args.diffFile)
+  mkdirSync(dir, { recursive: true })
+  cpSync(join(source, 'pr.diff'), row.args.diffFile)
+  const context = JSON.parse(readFileSync(join(source, 'context.json'), 'utf8'))
+  writeFileSync(row.args.contextFile, JSON.stringify({ ...context, houseRulesFile: join(runDir, 'references', 'house-rules.md') }))
+  const { worktreePath } = row.args
+  if (!worktreePath) return row
+  cpSync(join(source, 'repo'), worktreePath, { recursive: true, verbatimSymlinks: true })
+  const testRunner = JSON.parse(execFileSync(process.execPath, [script('test-runner.mjs'), worktreePath], { encoding: 'utf8' }))
+  return { ...row, args: { ...row.args, testRunner } }
+}
+
+function writePlan(opts, repoRoot, corpus, cases, out, runDir) {
+  const refs = opts.arms.map((ref) => ({ ref }))
   const planned = cases.filter((c) => caseDepths(c).includes(opts.depth))
+  rejectCollisions(refs.map(({ ref }) => sanitizeRef(ref)), 'arm names')
+  rejectCollisions(planned.map(({ id }) => id), 'case IDs')
+  const cwd = join(runDir, 'executor')
+  const arms = refs.map(({ ref }) => stageArm(ref, repoRoot, cwd))
+  const materializer = stageMaterializer(runDir)
+  const snapshots = snapshotCases(planned, corpus, runDir)
+  const manifest = join(runDir, 'corpus.json')
+  const bytes = JSON.stringify({ cases: snapshots }, null, 2) + '\n'
+  writeFileSync(manifest, bytes)
+  const rows = buildRows(arms, cases, opts.repeats, opts.depth, opts.seed, cwd)
+    .map((row) => prepareRow(row, runDir))
   const plan = {
     schema: 1,
     createdAt: new Date().toISOString(),
     seed: opts.seed,
     repeats: opts.repeats,
     depth: opts.depth,
-    corpus: corpusFile,
-    corpusSha256,
+    cwd,
+    corpus: manifest,
+    corpusSha256: sha256(bytes),
     arms: arms.map(({ ref, sha, workflowSha256 }) => ({ ref, sha, workflowSha256 })),
-    cases: planned.map((c) => ({
-      id: c.id,
-      materialize: ['node', materializer, '--corpus', corpusFile, '--case', c.id, '--out', join(out, 'cases', c.id)],
+    cases: snapshots.map(({ id }) => ({
+      id,
+      materialize: ['node', materializer, '--corpus', manifest, '--case', id, '--out', join(runDir, 'cases', id)],
     })),
     rows,
   }
-  mkdirSync(out, { recursive: true })
-  writeFileSync(join(out, 'plan.json'), `${JSON.stringify(plan, null, 2)}\n`)
-  process.stdout.write(`plan.json: ${rows.length} runs (${arms.length} arms x ${planned.length} cases x ${opts.repeats} repeats)\n`)
+  const pending = join(runDir, 'plan.json.tmp')
+  writeFileSync(pending, `${JSON.stringify(plan, null, 2)}\n`)
+  renameSync(pending, join(out, 'plan.json'))
+  return `plan.json: ${rows.length} runs (${arms.length} arms x ${planned.length} cases x ${opts.repeats} repeats)\n`
+}
+
+function main(argv) {
+  const opts = parseArgs(argv)
+  const corpus = resolve(opts.corpus)
+  const cases = validateCorpus(JSON.parse(readFileSync(corpus, 'utf8')))
+  const repoRoot = git(process.cwd(), 'rev-parse', '--show-toplevel').toString().trim()
+  mkdirSync(resolve(opts.out), { recursive: true })
+  const out = realpathSync(resolve(opts.out))
+  const runDir = mkdtempSync(join(out, 'plan-'))
+  let message
+  try {
+    message = writePlan(opts, repoRoot, corpus, cases, out, runDir)
+  } catch (error) {
+    rmSync(runDir, { recursive: true, force: true })
+    throw error
+  }
+  process.stdout.write(message)
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) {

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import test, { after } from 'node:test'
@@ -41,25 +41,28 @@ test('buildRows makes arm x case x repeat rows and honours the depth filter', ()
   const rows = buildRows(arms, cases, 3, 'medium', 1, '/out')
   assert.equal(rows.length, 2 * 2 * 3)
   assert.ok(rows.every((r) => r.caseId !== 'two'))
-  assert.equal(buildRows(arms, cases, 2, 'scan', 1, '/out').length, 2 * 2 * 2)
+  const scan = buildRows(arms, cases, 2, 'scan', 1, '/out')
+  assert.equal(scan.length, 2 * 2 * 2)
+  assert.ok(scan.every((r) => r.args.worktreePath === null))
   assert.deepEqual(rows, buildRows(arms, cases, 3, 'medium', 1, '/out'))
   const row = rows.find((r) => r.arm === 'feat_x' && r.caseId === 'one' && r.repeat === 2)
   assert.equal(row.resultPath, '/out/results/feat_x/one/2.json')
   assert.equal(row.sha, 'b')
   assert.equal(row.scriptPath, '/b/workflow.js')
   assert.deepEqual(row.args, {
-    diffFile: '/out/cases/one/pr.diff', contextFile: '/out/cases/one/context.json', promptDir: '/b/agents',
-    worktreePath: '/out/cases/one/repo', depth: 'medium', repoSlug: 'bench/bench', targetLabel: 'bench case one',
+    diffFile: '/out/runs/feat_x/one/2/pr.diff', contextFile: '/out/runs/feat_x/one/2/context.json', promptDir: '/b/agents',
+    worktreePath: '/out/runs/feat_x/one/2/repo', depth: 'medium', repoSlug: 'bench/bench', targetLabel: 'bench case one',
   })
 })
 
 test('sanitizeRef and colliding arm names', () => {
   assert.equal(sanitizeRef('origin/feat x'), 'origin_feat_x')
   assert.throws(() => buildRows([{ ref: 'a/b' }, { ref: 'a_b' }], cases, 1, 'medium', 1, '/o'), /collide/)
+  assert.throws(() => buildRows([{ ref: 'V1' }, { ref: 'v1' }], cases, 1, 'medium', 1, '/o'), /collide/)
+  assert.throws(() => buildRows(arms, [{ id: 'A' }, { id: 'a' }], 1, 'medium', 1, '/o'), /collide/)
 })
 
 const tmp = mkdtempSync(join(tmpdir(), 'bench-plan-'))
-const state = join(tmp, 'state')
 const repo = join(tmp, 'repo')
 after(() => rmSync(tmp, { recursive: true, force: true }))
 
@@ -74,9 +77,14 @@ test('CLI records each arm workflow.js hash from local fixture tags', () => {
     git('tag', '--no-sign', ref)
   }
   const out = join(tmp, 'out')
-  const stdout = execFileSync(process.execPath, [resolve(cli), '--arms', 'v1,v2', '--corpus', resolve(corpusFile), '--repeats', '2', '--seed', '3', '--out', out], {
-    cwd: repo, encoding: 'utf8', env: { ...process.env, LEKKER_STATE_DIR: state },
-  })
+  const corpus = join(tmp, 'corpus', 'corpus.json')
+  cpSync(resolve(corpusFile, '..'), join(tmp, 'corpus'), { recursive: true })
+  writeFileSync(join(tmp, 'corpus', 'project', 'package.json'), JSON.stringify({ scripts: { test: 'node --test' } }))
+  const run = (refs) => execFileSync(process.execPath, [
+    resolve(cli), '--arms', refs, '--corpus', corpus, '--repeats', '2', '--seed', '3', '--out', out,
+  ], { cwd: join(repo, skill), encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
+  writeFileSync(join(repo, skill, 'workflow.js'), '// dirty checkout\n')
+  const stdout = run('v1,v2')
   const plan = JSON.parse(readFileSync(join(out, 'plan.json'), 'utf8'))
   assert.match(stdout, /^plan\.json: \d+ runs \(2 arms x \d+ cases x 2 repeats\)\n$/)
   assert.equal(plan.rows.length, plan.arms.length * plan.cases.length * 2)
@@ -86,5 +94,22 @@ test('CLI records each arm workflow.js hash from local fixture tags', () => {
     assert.equal(arm.workflowSha256, createHash('sha256').update(bytes).digest('hex'))
     assert.equal(arm.sha, git('rev-parse', `${arm.ref}^{commit}`))
   })
-  assert.ok(plan.rows.every((r) => r.scriptPath.startsWith(join(state, 'bench', 'arms', r.sha))))
+  assert.ok(plan.rows.every((r) => r.scriptPath.startsWith(join(plan.cwd, 'arms'))))
+  assert.equal(new Set(plan.rows.map((r) => r.args.worktreePath)).size, plan.rows.length)
+  assert.ok(plan.rows.every((r) => existsSync(r.args.diffFile) && 'runner' in r.args.testRunner))
+  assert.ok(plan.rows.some((r) => r.args.testRunner.runner === 'node-test'))
+
+  assert.throws(() => run('missing-tag'), /bench-plan/)
+  assert.deepEqual(JSON.parse(readFileSync(join(out, 'plan.json'), 'utf8')), plan)
+  run('v1,v2')
+  const second = JSON.parse(readFileSync(join(out, 'plan.json'), 'utf8'))
+  assert.notEqual(second.rows[0].resultPath, plan.rows[0].resultPath)
+
+  rmSync(join(tmp, 'corpus'), { recursive: true })
+  const [node, ...argv] = plan.cases[0].materialize
+  assert.ok(argv[0].startsWith(join(plan.cwd, '..', 'scripts')))
+  for (const repeat of [1, 2]) {
+    const result = JSON.parse(execFileSync(node, argv, { encoding: 'utf8' }))
+    assert.equal(result.case, plan.cases[0].id, `snapshot materialization attempt ${repeat}`)
+  }
 })
