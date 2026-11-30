@@ -24,7 +24,11 @@ Use the marketplace and signed-in browser the user requested. Resolve references
 
 ## Vinted workflow
 
-For multiple listings, keyword research or relisting requests, use the wardrobe workflow in `references/vinted-wardrobe.md` before opening the selling form. Edit active adverts by ID for copy changes.
+For wardrobe, keyword or relisting requests, follow `references/vinted-wardrobe.md`. Inventory active adverts by ID and research each exact model and local product type. Use Dutch terms for Vinted NL. Report the sources and terms per item, and label buyer search volume as unavailable unless measured. Finish research-only requests with that report. For authorized edits, compare saved copy to the baseline before editing, skip any concurrent edit, and verify the result on the same ID. Preserve price and photos. Report Processing separately from active visibility.
+
+### New listings
+
+Use the selling form only for authorized new listings. For relisting, check Vinted’s cancellation or return eligibility first.
 
 1. Confirm the browser is signed in and open Vinted’s selling form. Stop if Vinted requests login, identity verification, payment details, CAPTCHA, or 2FA.
 2. Inspect the product name and every user-owned photo before asking questions. Use visible labels, model numbers, accessories, colours, wear, and defects to generate a first-pass listing proposal.
@@ -64,4 +68,4 @@ Use screenshots only to inspect visual condition or confirm the rendered form; n
 
 ## Vinted completion states
 
-Report one of these states precisely: `draft saved`, `published`, `blocked at login/verification`, `blocked by missing original photos`, or `blocked by moderation/duplicate`. A successful form fill is not a published listing.
+For new listings, report `draft saved`, `published`, `blocked at login/verification`, `blocked by missing original photos`, or `blocked by moderation/duplicate`. For wardrobe work, report each item as `researched`, `copy verified`, `processing`, or `skipped` with its observed status and reason where applicable.
