@@ -1,3 +1,10 @@
+## [1.95.1](https://github.com/oleg-koval/agent-skills/compare/v1.95.0...v1.95.1) (2026-11-30)
+
+
+### 🐛 Bug Fixes
+
+* **lekker-review:** isolate benchmark plans and pin replay inputs ([#240](https://github.com/oleg-koval/agent-skills/issues/240)) ([dad8634](https://github.com/oleg-koval/agent-skills/commit/dad863490cbeff25ba5facdbf9e4f1745cf2ce98))
+
 # [1.95.0](https://github.com/oleg-koval/agent-skills/compare/v1.94.4...v1.95.0) (2026-11-30)
 
 
