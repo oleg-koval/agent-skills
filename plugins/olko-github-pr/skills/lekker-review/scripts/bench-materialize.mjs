@@ -114,10 +114,14 @@ function materialize(corpusPath, caseId, out) {
   const cases = validateCorpus(JSON.parse(readFileSync(corpusFile, 'utf8')))
   const c = cases.find((x) => x.id === caseId)
   if (!c) throw new Error(`no case ${caseId} in ${corpusFile}`)
+  return materializeCase(c, dirname(corpusFile), out)
+}
+
+export function materializeCase(c, corpusDir, out) {
   const requestedOutDir = resolve(out)
   mkdirSync(requestedOutDir, { recursive: true })
   const outDir = realpathSync(requestedOutDir)
-  const plan = materializePlan(c, dirname(corpusFile), outDir)
+  const plan = materializePlan(c, corpusDir, outDir)
   const pathsOverlap = (a, b) => {
     const fromA = relative(a, b)
     const fromB = relative(b, a)
