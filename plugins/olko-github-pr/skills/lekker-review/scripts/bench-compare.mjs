@@ -92,12 +92,11 @@ export function signTest(wins, losses) {
 
 export const P_NOTE = 'exact sign test treats cases as independent; confirm on the flipped cases'
 
-export function verdict(summaryA, summaryB, p, repeats = 1, complete = true) {
-  const [a, b] = [summaryA.recall, summaryB.recall]
+export function verdict(wins, losses, p, repeats = 1, complete = true) {
   if (!complete) return 'incomplete results; no directional verdict'
   if (!Number.isFinite(p)) return 'not distinguishable: invalid statistical result'
-  if (a === null || b === null || p >= 0.05 || a === b) return `not distinguishable at ${repeats} repeats`
-  return b < a ? 'worse' : 'better'
+  if (p >= 0.05 || wins === losses) return `not distinguishable at ${repeats} repeats`
+  return wins > losses ? 'better' : 'worse'
 }
 
 export function warnings(summaryA) {
@@ -116,7 +115,7 @@ export function compare({ plan, manifest, readResult, window = LINE_WINDOW }) {
     const table = pairedTable(scored[0], scored[i + 1])
     const { wins, losses } = winsLosses(table)
     const p = signTest(wins, losses)
-    return { arm: arm.name, table, flips: flips(table), wins, losses, p, pNote: P_NOTE, verdict: verdict(summaries[0], summaries[i + 1], p, plan.repeats, missing.length === 0) }
+    return { arm: arm.name, table, flips: flips(table), wins, losses, p, pNote: P_NOTE, verdict: verdict(wins, losses, p, plan.repeats, missing.length === 0) }
   })
   return {
     window, repeats: plan.repeats, missing, complete: missing.length === 0,

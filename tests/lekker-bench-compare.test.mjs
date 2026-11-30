@@ -114,10 +114,13 @@ test('identical arms are not distinguishable and flip nothing', () => {
   assert.equal(report.comparisons[0].flips, 0)
 })
 
-test('verdict reports better only when recall rose and p is small', () => {
-  assert.equal(verdict({ recall: 0.2 }, { recall: 0.9 }, 0.01), 'better')
-  assert.equal(verdict({ recall: 0.9 }, { recall: 0.2 }, 0.2, 3), 'not distinguishable at 3 repeats')
-  assert.equal(verdict({ recall: null }, { recall: 0.2 }, 0.01), 'not distinguishable at 1 repeats')
+test('verdict direction uses the same per-case wins and losses as the sign test', () => {
+  assert.equal(verdict(5, 1, 0.01), 'better')
+  assert.equal(verdict(1, 5, 0.01), 'worse')
+  assert.equal(verdict(4, 4, 0.01), 'not distinguishable at 1 repeats')
+  assert.equal(verdict(1, 0, 0.2, 3), 'not distinguishable at 3 repeats')
+  assert.equal(verdict(1, 0, Number.NaN), 'not distinguishable: invalid statistical result')
+  assert.equal(verdict(1, 0, 0.01, 1, false), 'incomplete results; no directional verdict')
 })
 
 test('warnings fire when baseline recall is above 90% or below 20%', () => {
