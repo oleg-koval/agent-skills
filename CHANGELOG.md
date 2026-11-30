@@ -1,3 +1,92 @@
+## [1.94.4](https://github.com/oleg-koval/agent-skills/compare/v1.94.3...v1.94.4) (2026-11-24)
+
+
+### ⚙️ Continuous Integrations
+
+* add a dedicated skill validator job ([#239](https://github.com/oleg-koval/agent-skills/issues/239)) ([2ef8a86](https://github.com/oleg-koval/agent-skills/commit/2ef8a86c7e4dc031dc1715abb4966d471d93657d))
+
+## [1.94.3](https://github.com/oleg-koval/agent-skills/compare/v1.94.2...v1.94.3) (2026-11-24)
+
+
+### ⚙️ Continuous Integrations
+
+* add a dedicated skill audit job ([#238](https://github.com/oleg-koval/agent-skills/issues/238)) ([73151c5](https://github.com/oleg-koval/agent-skills/commit/73151c56dcede7c230cf3c41809c41b919390d45))
+
+## [1.94.2](https://github.com/oleg-koval/agent-skills/compare/v1.94.1...v1.94.2) (2026-11-24)
+
+
+### 📚 Documentation
+
+* preserve reusable offline promptctl templates ([#237](https://github.com/oleg-koval/agent-skills/issues/237)) ([27e54ee](https://github.com/oleg-koval/agent-skills/commit/27e54ee750a31430a3fa6169764f7731d685e6c3))
+
+## [1.94.1](https://github.com/oleg-koval/agent-skills/compare/v1.94.0...v1.94.1) (2026-11-21)
+
+
+### 🐛 Bug Fixes
+
+* **lekker-review:** refresh bundled review prompts ([4bf369c](https://github.com/oleg-koval/agent-skills/commit/4bf369c07b8c61a813958ee4ce5315e7b12563c8))
+
+# [1.94.0](https://github.com/oleg-koval/agent-skills/compare/v1.93.0...v1.94.0) (2026-11-20)
+
+
+### ✨ Features
+
+* **reflection:** wrap-up checks for a skill worth creating ([#233](https://github.com/oleg-koval/agent-skills/issues/233)) ([62ce3eb](https://github.com/oleg-koval/agent-skills/commit/62ce3eb4040fd6f7b6717a8102d347c3e1cdf7bf))
+
+# [1.93.0](https://github.com/oleg-koval/agent-skills/compare/v1.92.0...v1.93.0) (2026-11-20)
+
+
+### ✨ Features
+
+* **lekker-review:** large tier, specialist tool budget and cross-lens dedup ([#235](https://github.com/oleg-koval/agent-skills/issues/235)) ([6961015](https://github.com/oleg-koval/agent-skills/commit/6961015f38bca6d1740a7498c93370b9a585d807))
+
+
+### 🐛 Bug Fixes
+
+* **lekker-review:** print the progress line from the run log and stop pinning the main loop to Sonnet ([#234](https://github.com/oleg-koval/agent-skills/issues/234)) ([6cdc0d3](https://github.com/oleg-koval/agent-skills/commit/6cdc0d3a2ef799134755481c7cdd1a2397814f76))
+
+# [1.92.0](https://github.com/oleg-koval/agent-skills/compare/v1.91.0...v1.92.0) (2026-11-19)
+
+
+### ✨ Features
+
+* **self-critique:** harden ledger integrity, stop rule and run storage ([#232](https://github.com/oleg-koval/agent-skills/issues/232)) ([9076c73](https://github.com/oleg-koval/agent-skills/commit/9076c73dded13d23e3f7cd2690ee84db9f0d1c69))
+
+# [1.91.0](https://github.com/oleg-koval/agent-skills/compare/v1.90.0...v1.91.0) (2026-11-19)
+
+
+### ✨ Features
+
+* **lekker-review:** --crossvendor runs the verifier and critic on the other vendor ([#231](https://github.com/oleg-koval/agent-skills/issues/231)) ([b26fa52](https://github.com/oleg-koval/agent-skills/commit/b26fa52367108cfb88b5c53bd6a178fbfbf44bad))
+
+# [1.90.0](https://github.com/oleg-koval/agent-skills/compare/v1.89.0...v1.90.0) (2026-11-19)
+
+
+### ✨ Features
+
+* **lekker-review:** progress line and a live decision log ([#230](https://github.com/oleg-koval/agent-skills/issues/230)) ([0aa0e5e](https://github.com/oleg-koval/agent-skills/commit/0aa0e5eef163bcbab7763dd70fc49da55078345a))
+
+# [1.89.0](https://github.com/oleg-koval/agent-skills/compare/v1.88.0...v1.89.0) (2026-11-19)
+
+
+### ✨ Features
+
+* **lekker-review:** risk-tiered model and effort per agent ([#229](https://github.com/oleg-koval/agent-skills/issues/229)) ([8255dae](https://github.com/oleg-koval/agent-skills/commit/8255dae678b569bb19cf7de1ed7339728167d06a))
+
+# [1.88.0](https://github.com/oleg-koval/agent-skills/compare/v1.87.3...v1.88.0) (2026-11-19)
+
+
+### ✨ Features
+
+* **lekker-review:** readable inline comments with a fact-locked polish pass ([#228](https://github.com/oleg-koval/agent-skills/issues/228)) ([4c47ea3](https://github.com/oleg-koval/agent-skills/commit/4c47ea3a98dae60da823cfe7ca920b96bd294b50))
+
+## [1.87.3](https://github.com/oleg-koval/agent-skills/compare/v1.87.2...v1.87.3) (2026-11-19)
+
+
+### 🐛 Bug Fixes
+
+* **lekker-review:** ship a generic default review profile ([57346a4](https://github.com/oleg-koval/agent-skills/commit/57346a46e56e5050e50f2524f64924129f5421fd))
+
 ## [1.87.2](https://github.com/oleg-koval/agent-skills/compare/v1.87.1...v1.87.2) (2026-11-16)
 
 

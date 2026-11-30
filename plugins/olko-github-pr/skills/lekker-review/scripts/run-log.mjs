@@ -11,6 +11,8 @@
 //   node run-log.mjs start  --repo <slug> --target <pr-N|branch-x> --mode pr|branch \
 //                           --depth <d> --engine workflow|revmux [--fix] [--host claude]
 //   node run-log.mjs mark   <runId> <phase> [--note <text>]
+//   node run-log.mjs decide <runId> --kind depth|tier|route|finding|fix|post --what <text> --why <text>
+//   node run-log.mjs decide <runId> --from-json <file>     array of {kind, what, why}
 //   node run-log.mjs attach <runId> <file>...
 //   node run-log.mjs finish <runId> --status ok|failed|aborted [--verdict lgtm|lgtm-with-changes|needs-work]
 //                           [--review-file <path>] [--artifact-url <url>] [--wf <wf_id>]... [--note <text>]
@@ -24,6 +26,8 @@
 //   runs/<runId>/timeline.jsonl
 //   runs/<runId>/<attached files>
 //
+// `start`, `mark`, `decide` and `finish` also print the lekker-progress status line on stderr.
+//
 // `finish` may be called more than once for one run (after the review, again
 // after fix mode); every call appends a fresh row and the newest one wins.
 // New runs capture `skillVersion` at start; legacy backfilled records may omit it.
@@ -32,6 +36,7 @@ import { readFileSync, writeFileSync, appendFileSync, existsSync, mkdirSync, mkd
 import { homedir } from 'node:os';
 import { basename, join } from 'node:path';
 import { readSkillVersion } from './skill-version.mjs';
+import { frame, STAGES } from './lekker-progress.mjs';
 
 const STATE_DIR = process.env.LEKKER_STATE_DIR || join(homedir(), '.local', 'state', 'lekker-review');
 const RUNS_DIR = join(STATE_DIR, 'runs');
@@ -49,6 +54,9 @@ function currentSkillVersion() {
   return paths.reduce((version, path) => version ?? readSkillVersion(() => readFileSync(path, 'utf8')), null);
 }
 
+const DECISION_KINDS = ['depth', 'tier', 'route', 'finding', 'fix', 'post'];
+// Run-log phase -> progress stage. `synthesis` is "review saved", so it shares the `post` slot.
+const PHASE_STAGE = { start: 'start', context: 'context', review: 'review', synthesis: 'post', fix: 'fix', post: 'post' };
 const argv = process.argv.slice(2);
 const cmd = argv[0];
 
@@ -62,6 +70,17 @@ function flags(name) {
   return out;
 }
 const has = (name) => argv.includes('--' + name);
+
+// The Bash tool is never a TTY, and a skill step that says "decoration" gets skipped, so the
+// run log (called at every milestone) prints the status line itself. It goes to stderr so
+// stdout stays the single JSON object callers parse; LEKKER_PROGRESS=off silences it.
+function progress(stage, message) {
+  if (process.env.LEKKER_PROGRESS === 'off' || !STAGES[stage]) return;
+  try {
+    const ascii = has('ascii') || Boolean(process.env.LEKKER_PROGRESS_ASCII);
+    process.stderr.write(`${frame(stage, STAGES[stage][0] ?? 0, { message, ascii })}\n`);
+  } catch { /* decoration must never fail a review */ }
+}
 
 const readJson = (p) => {
   try { return JSON.parse(readFileSync(p, 'utf8')); } catch { return null; }
@@ -177,6 +196,7 @@ if (cmd === 'start') {
   writeFileSync(join(dir, 'run.json'), JSON.stringify(meta, null, 2) + '\n');
   appendFileSync(join(dir, 'timeline.jsonl'), JSON.stringify({ phase: 'start', at: startedAt }) + '\n');
   console.log(JSON.stringify({ runId, dir }));
+  progress('start', `${repo} ${target}, ${meta.depth ?? 'depth unset'}`);
 } else if (cmd === 'mark') {
   const [runId, phase] = [argv[1], argv[2]];
   if (!phase) fail('mark needs <runId> <phase>');
@@ -184,6 +204,27 @@ if (cmd === 'start') {
   if (!existsSync(dir)) fail(`no run ${runId}`);
   appendFileSync(join(dir, 'timeline.jsonl'), JSON.stringify({ phase, at: new Date().toISOString(), note: flag('note') ?? undefined }) + '\n');
   console.log(JSON.stringify({ runId, phase }));
+  progress(PHASE_STAGE[phase], flag('note') ?? (phase === 'synthesis' ? 'review synthesized' : undefined));
+} else if (cmd === 'decide') {
+  const runId = argv[1];
+  const dir = runDir(runId);
+  if (!existsSync(dir)) fail(`no run ${runId}`);
+  const fromJson = flag('from-json');
+  const raw = fromJson ? readJson(fromJson) : [{ kind: flag('kind'), what: flag('what'), why: flag('why') }];
+  if (!Array.isArray(raw)) fail(`--from-json ${fromJson} must hold an array of {kind, what, why}`);
+  const text = (v) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : '');
+  const rows = raw.map((d, i) => ({ kind: text(d?.kind), what: text(d?.what), why: text(d?.why), i }));
+  const bad = rows.find((r) => !DECISION_KINDS.includes(r.kind) || !r.what || !r.why);
+  if (bad) {
+    fail(!DECISION_KINDS.includes(bad.kind)
+      ? `decision ${bad.i}: unknown kind "${bad.kind}" (use ${DECISION_KINDS.join('|')})`
+      : `decision ${bad.i}: --what and --why must be non-empty`);
+  }
+  const at = new Date().toISOString();
+  const lines = rows.map(({ kind, what, why }) => JSON.stringify({ at, kind, what, why }) + '\n').join('');
+  appendFileSync(join(dir, 'timeline.jsonl'), lines);
+  console.log(JSON.stringify({ runId, decisions: rows.length }));
+  rows.forEach(({ what, why }) => progress('decision', `${what}: ${why}`));
 } else if (cmd === 'attach') {
   const runId = argv[1];
   const dir = runDir(runId);
@@ -201,7 +242,10 @@ if (cmd === 'start') {
   const meta = readJson(join(dir, 'run.json'));
   if (!meta) fail(`no run ${runId}`);
   const finishedAt = new Date().toISOString();
-  const timeline = [...readJsonl(join(dir, 'timeline.jsonl')), { phase: 'finish', at: finishedAt }];
+  const rows = readJsonl(join(dir, 'timeline.jsonl'));
+  // Decision rows have no phase; keeping them out of the timeline keeps phaseDurations exact.
+  const timeline = [...rows.filter((r) => r.phase && r.phase !== 'finish'), { phase: 'finish', at: finishedAt }];
+  const decisions = rows.filter((r) => r.kind);
   const workflows = flags('wf').map((id) => summariseWorkflow(findWorkflowRecord(id) || { runId: id }));
   const reviewWf = workflows.find((w) => w.name === 'lekker-review-core') || null;
   const row = {
@@ -219,10 +263,12 @@ if (cmd === 'start') {
     artifactUrl: flag('artifact-url'),
     note: flag('note', meta.note ?? null),
   };
-  writeFileSync(join(dir, 'run.json'), JSON.stringify({ ...row, timeline }, null, 2) + '\n');
+  writeFileSync(join(dir, 'run.json'), JSON.stringify({ ...row, timeline, decisions }, null, 2) + '\n');
   append(row);
   const unresolved = workflows.filter((w) => w.durationS == null).map((w) => w.wfId);
   console.log(JSON.stringify({ runId, ledger: LEDGER, wallS: row.wallS, tokensTotal: row.tokensTotal, unresolvedWorkflows: unresolved }));
+  if (row.status === 'ok') progress('success', row.verdict ?? undefined);
+  else progress('failure', row.note ?? row.status);
 } else if (cmd === 'report') {
   const days = Number(flag('days', '30'));
   const rows = latestRows(days);

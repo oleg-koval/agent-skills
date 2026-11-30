@@ -52,6 +52,7 @@ test('adapter run log resolves plugin.json from its root when the source manifes
     mkdirSync(scripts, { recursive: true })
     copyFileSync('plugins/olko-github-pr/skills/lekker-review/scripts/run-log.mjs', join(scripts, 'run-log.mjs'))
     copyFileSync('plugins/olko-github-pr/skills/lekker-review/scripts/skill-version.mjs', join(scripts, 'skill-version.mjs'))
+    copyFileSync("plugins/olko-github-pr/skills/lekker-review/scripts/lekker-progress.mjs", join(scripts, "lekker-progress.mjs"))
     writeFileSync(join(adapterRoot, 'plugin.json'), JSON.stringify({ version: '2.3.4' }))
     const env = { ...Object.fromEntries(Object.entries(process.env).filter(([key]) => key !== 'LEKKER_PLUGIN_JSON')), LEKKER_STATE_DIR: state }
     const result = spawnSync(process.execPath, [

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -819,4 +819,167 @@ test('one project rule quote flagged by two reviewers is verified once', async (
   })
 
   assert.equal(calls.filter((label) => label.startsWith('verify:')).length, 1)
+})
+
+test('routing arg sets model and effort per role; without it the defaults hold', async () => {
+  const { routingFor } = await import('../plugins/olko-github-pr/skills/lekker-review/scripts/model-matrix.mjs')
+  const seen = async (extraArgs) => {
+    const options = {}
+    await runScenario({
+      extraArgs,
+      respond: ({ options: o }) => {
+        options[o.label] = { model: o.model, effort: o.effort }
+        if (o.label === 'review:quality') return { findings: [{ ...baseFinding, severity: 'important' }] }
+        if (o.label.startsWith('review:')) return { findings: [] }
+        if (o.label.startsWith('verify:')) return { verdict: 'confirmed', reasoning: 'Anchored and reachable.' }
+        throw new Error(`Unexpected agent call: ${o.label}`)
+      },
+    })
+    return options
+  }
+
+  const critical = await seen({ routing: routingFor('claude', 'critical') })
+  assert.deepEqual(critical['review:quality'], { model: 'opus', effort: 'xhigh' })
+  assert.deepEqual(critical['review:project-rules'], { model: 'sonnet', effort: 'high' })
+  assert.deepEqual(critical['verify:src/example.ts:10'], { model: 'fable', effort: 'high' })
+
+  const defaults = await seen({})
+  assert.deepEqual(defaults['review:quality'], { model: 'sonnet', effort: undefined })
+  assert.deepEqual(defaults['verify:src/example.ts:10'], { model: 'sonnet', effort: 'high' })
+
+  const malformed = await seen({ routing: { specialist: { model: '', effort: 'high' }, verifier: { model: 'opus', effort: 'ludicrous' } } })
+  assert.deepEqual(malformed['review:quality'], { model: 'sonnet', effort: undefined })
+  assert.deepEqual(malformed['verify:src/example.ts:10'], { model: 'sonnet', effort: 'high' })
+})
+
+test('a crossvendor verifier whose relay returns null reruns on the host model and counts one fallback', async () => {
+  const { routingFor } = await import('../plugins/olko-github-pr/skills/lekker-review/scripts/model-matrix.mjs')
+  const seen = []
+  const { result } = await runScenario({
+    extraArgs: { routing: routingFor('claude', 'critical', { crossvendor: true }), vendorBridge: '/skill/scripts/vendor-bridge.mjs' },
+    respond: ({ prompt, options: o }) => {
+      seen.push({ label: o.label, model: o.model, effort: o.effort })
+      if (o.label === 'review:quality') return { findings: [{ ...baseFinding, severity: 'important' }] }
+      if (o.label.startsWith('review:')) return { findings: [] }
+      if (o.label.startsWith('relay:verify:')) {
+        assert.match(prompt, /vendor-bridge\.mjs/)
+        assert.match(prompt, /'--to' 'codex' '--model' 'gpt-6\.2-astra' '--effort' 'high'/)
+        return null
+      }
+      if (o.label.startsWith('verify:')) return { verdict: 'confirmed', reasoning: 'Anchored and reachable.' }
+      throw new Error(`Unexpected agent call: ${o.label}`)
+    },
+  })
+  const relay = seen.find((c) => c.label.startsWith('relay:verify:'))
+  assert.deepEqual([relay.model, relay.effort], ['haiku', 'low'])
+  const verify = seen.filter((c) => c.label.startsWith('verify:'))
+  assert.deepEqual(verify.map((c) => [c.model, c.effort]), [['fable', 'high']])
+  assert.equal(result.crossvendorFallbacks, 1)
+  assert.equal(result.crossvendorAgents, 0)
+  assert.equal(result.findings[0].verificationStatus, 'confirmed')
+})
+
+test('a crossvendor verifier whose bridge result is readable skips the host rerun', async () => {
+  const { routingFor } = await import('../plugins/olko-github-pr/skills/lekker-review/scripts/model-matrix.mjs')
+  const dir = mkdtempSync(join(tmpdir(), 'lekker-xv-'))
+  try {
+    const diffFile = join(dir, 'pr.diff')
+    const { calls, result } = await runScenario({
+      extraArgs: { routing: routingFor('claude', 'standard', { crossvendor: true }), vendorBridge: '/skill/scripts/vendor-bridge.mjs', diffFile },
+      respond: ({ prompt, options: o }) => {
+        if (o.label === 'review:quality') return { findings: [{ ...baseFinding, severity: 'important' }] }
+        if (o.label.startsWith('review:')) return { findings: [] }
+        if (o.label.startsWith('relay:verify:')) {
+          const out = prompt.match(/'--out' '([^']+)'/)[1]
+          mkdirSync(join(dir, 'crossvendor'), { recursive: true })
+          writeFileSync(out, JSON.stringify({ verdict: 'dropped', reasoning: 'Not reachable.' }))
+          return { status: 'ok' }
+        }
+        throw new Error(`Unexpected agent call: ${o.label}`)
+      },
+    })
+    assert.equal(calls.filter((l) => l.startsWith('verify:')).length, 0)
+    assert.equal(result.crossvendorAgents, 1)
+    assert.equal(result.crossvendorFallbacks, 0)
+    assert.equal(result.droppedCount, 1)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('without a vendor route no relay runs and the counters are zero', async () => {
+  const { calls, result } = await runScenario({
+    extraArgs: {},
+    respond: ({ options: o }) => {
+      if (o.label === 'review:quality') return { findings: [{ ...baseFinding, severity: 'important' }] }
+      if (o.label.startsWith('review:')) return { findings: [] }
+      if (o.label.startsWith('verify:')) return { verdict: 'confirmed', reasoning: 'ok' }
+      throw new Error(`Unexpected agent call: ${o.label}`)
+    },
+  })
+  assert.equal(calls.some((l) => l.startsWith('relay:')), false)
+  assert.deepEqual([result.crossvendorAgents, result.crossvendorFallbacks], [0, 0])
+})
+
+test('decisions: one route entry per role, finding entries carry the verifier reason', async () => {
+  const run = (routing) => runScenario({
+    extraArgs: routing ? { routing } : {},
+    respond: ({ options }) => {
+      if (options.label === 'review:quality') {
+        return { findings: [
+          { ...baseFinding, severity: 'important' },
+          { ...baseFinding, line: 20, title: 'Dropped one', severity: 'critical' },
+          { ...baseFinding, line: 30, title: 'Kept one', severity: 'critical', description: 'Kept distinct.' },
+        ] }
+      }
+      if (options.label.startsWith('review:')) return { findings: [] }
+      if (options.label === 'verify:src/example.ts:10') {
+        return { verdict: 'downgraded', newSeverity: 'observation', reasoning: `Only reachable in tests. ${'x'.repeat(300)}` }
+      }
+      if (options.label === 'verify:src/example.ts:20') return { verdict: 'dropped', reasoning: 'Guarded two lines above.' }
+      if (options.label.startsWith('verify:')) return { verdict: 'confirmed', reasoning: 'Reachable on empty input.' }
+      if (options.label.startsWith('prove:')) return null
+      throw new Error(`Unexpected agent call: ${options.label}`)
+    },
+  })
+
+  const { result } = await run(null)
+  const routes = result.decisions.filter((d) => d.kind === 'route')
+  assert.deepEqual(routes.map((d) => d.what.split(' ')[0]).sort(), ['critic', 'prover', 'rules', 'specialist', 'triage', 'verifier'])
+  assert.ok(routes.every((d) => d.why === 'default model'))
+  assert.equal(routes.find((d) => d.what.startsWith('verifier')).what, 'verifier -> sonnet high')
+
+  const tiered = await run({ verifier: { model: 'opus', effort: 'high' } })
+  assert.ok(tiered.result.decisions.filter((d) => d.kind === 'route').every((d) => d.why === 'risk tier routing'))
+
+  const findings = result.decisions.filter((d) => d.kind === 'finding')
+  assert.equal(findings.length, 3)
+  const downgraded = findings.find((d) => d.what.startsWith('src/example.ts:10 '))
+  assert.match(downgraded.why, /^downgraded: Only reachable in tests\./)
+  assert.ok(downgraded.why.length <= 160)
+  assert.equal(findings.find((d) => d.what.startsWith('src/example.ts:20 ')).why, 'dropped: Guarded two lines above.')
+  assert.match(findings.find((d) => d.what.startsWith('src/example.ts:30 ')).why, /^kept: Reachable/)
+})
+
+test('specialists get a tool budget by depth; rules and scan lenses do not', async () => {
+  for (const [depth, budget] of [['medium', 12], ['deep', 20], ['scan', null]]) {
+    const prompts = {}
+    await runScenario({
+      depth,
+      worktreePath: '/tmp/fake-worktree',
+      respond: ({ prompt, options }) => {
+        prompts[options.label] = prompt
+        if (options.label === 'critic') return { angles: [] }
+        return { findings: [] }
+      },
+    })
+    for (const [label, prompt] of Object.entries(prompts)) {
+      if (!label.startsWith('review:')) continue
+      const specialist = ['quality', 'implementation', 'simplification', 'conventions', 'test-quality']
+        .includes(label.slice('review:'.length))
+      const match = prompt.match(/TOOL BUDGET: about (\d+) tool calls/)
+      assert.equal(match ? Number(match[1]) : null, specialist ? budget : null, `${depth} ${label}`)
+    }
+    assert.ok(Object.keys(prompts).some((label) => label === 'review:project-rules'), depth)
+  }
 })

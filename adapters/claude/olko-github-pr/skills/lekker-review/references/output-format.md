@@ -230,12 +230,34 @@ section if empty.)*
 
 ---
 
+## 🧭 Decisions
+
+*(Why the run went the way it did. Built from the decisions written to the run
+log; omit the whole section with `--quiet-decisions`, and when the run log is
+unavailable.)*
+
+- **Depth:** <depth>, <the AUTO-DEPTH rule or "explicit">
+- **Tier:** <tier> (<auto: reason | --risk>)
+- **Routes:** <role> <model> [<effort>] · <role> <model> [<effort>] · ... (<"risk tier routing" | "default model">)
+- **Findings:** <K> kept · <D> downgraded · <X> dropped *(Critical/Important only, counted from the `finding` decisions)*
+  - <kept | downgraded | dropped> `<file:line>` <title>: <verifier's one-line reason>
+
+Exact rules: one bullet per Critical/Important finding the verifier ruled on,
+in the order they were decided, reason copied from the decision's `why` without
+the leading outcome word. No bullets and `Findings: none verified` when no
+`finding` decisions exist (for example `scan` with no Criticals, or the revmux
+engine). Never add decisions that were not written to the run log.
+
+---
+
 ## 💰 Review Cost
 
 ```
 Depth:            <📦 deps | ⚡ scan | 🔍 medium | 🔬 deep>
 Diff size:        ~<N> lines (~<N> tokens)
-Agents run:       <N total>: <breakdown, e.g. "5 reviewers (sonnet) + 6 verifiers (sonnet) + 2 provers (sonnet) + 1 critic (sonnet)">
+Agents run:       <N total>: <breakdown, e.g. "5 reviewers (sonnet/high) + 6 verifiers (opus/high) + 2 provers (sonnet/high) + 1 critic (opus/high)">
+Risk tier:        <tier> (<auto: reason | --risk>), routes from the workflow's `routing` return value
+Cross-vendor:     <N> gate agents on <vendor>, <M> fell back (only with --crossvendor; N and M from crossvendorAgents and crossvendorFallbacks)
 Rule checks:      <N> hard-rule finding(s) validated with rule-specific checks (omit the line when 0)
 Context sources:  <the subset of issue-tracker / chat / docs / framework-docs / monitoring / CI / prior-review-memory actually used>
 
@@ -257,7 +279,7 @@ Per-MTok pricing (input/output) - verified 2026-10-15 from the claude-api refere
 
 The main-loop line uses the session model's rate from this list. When the session model is not listed, say so in the cost block rather than leaving the main loop out silently.
 
-Reviewer agents, verifiers, provers, and the critic all run on sonnet; triage and housekeeping on haiku. Only the main loop (context gathering + this synthesis) runs on the session model: use the session model's actual ID for that tier.
+Each agent role runs on the model and effort its risk tier assigns (README "Models and effort"); price each role at its own model. Only the main loop (context gathering + this synthesis) runs on the session model: use the session model's actual ID for that tier.
 
 For the Codex engine, use the model and usage metadata actually exposed by the
 native collaboration surface. Never relabel Codex agents as Claude tiers and
