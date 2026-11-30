@@ -1,3 +1,12 @@
+# [1.95.0](https://github.com/oleg-koval/agent-skills/compare/v1.94.4...v1.95.0) (2026-11-30)
+
+
+### ✨ Features
+
+* **lekker:** add benchmark corpus format and case materializer ([#215](https://github.com/oleg-koval/agent-skills/issues/215)) ([150f3b7](https://github.com/oleg-koval/agent-skills/commit/150f3b71f110010a5fff30a33a3b411c291afc43))
+* **lekker:** compare benchmark arms with paired scoring ([#217](https://github.com/oleg-koval/agent-skills/issues/217)) ([6aa638d](https://github.com/oleg-koval/agent-skills/commit/6aa638db6fae9085fb7bb666d48d51b3c99f53f7)), closes [#218](https://github.com/oleg-koval/agent-skills/issues/218) [#219](https://github.com/oleg-koval/agent-skills/issues/219)
+* **lekker:** plan benchmark runs across skill versions ([#216](https://github.com/oleg-koval/agent-skills/issues/216)) ([881b663](https://github.com/oleg-koval/agent-skills/commit/881b663f86c1a46d19556c68ffef1409a3f9966e))
+
 ## [1.94.4](https://github.com/oleg-koval/agent-skills/compare/v1.94.3...v1.94.4) (2026-11-24)
 
 
