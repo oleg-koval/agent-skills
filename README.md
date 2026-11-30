@@ -3,7 +3,7 @@
   <p><strong>Agent-agnostic skill catalog for Codex, Claude, Cursor, Grok, Copilot, Windsurf, Kiro, Hermes Agent, and other skill-aware tools.</strong></p>
   <p>
     <img src="https://img.shields.io/badge/license-MIT-16a34a" alt="MIT license">
-    <img src="https://img.shields.io/badge/skills-68-2563eb" alt="68 skills">
+    <img src="https://img.shields.io/badge/skills-70-2563eb" alt="70 skills">
     <img src="https://img.shields.io/badge/platforms-Codex%20%7C%20Claude%20%7C%20Cursor%20%7C%20Grok%20%7C%20Copilot%20%7C%20Windsurf%20%7C%20Kiro%20%7C%20Hermes-111827" alt="Codex Claude Cursor Grok Copilot Windsurf Kiro Hermes">
     <img src="https://img.shields.io/badge/status-public%20catalog-16a34a" alt="Public catalog">
   </p>
@@ -211,7 +211,7 @@ plugins/{plugin}/skills/{skill}/SKILL.md
 
 ---
 
-## All 68 Skills
+## All 70 Skills
 
 Each entry links to its `SKILL.md`. Reference any skill by its `olko:*` lookup name in a new agent session. Skills are grouped by the plugin that owns them.
 
@@ -344,7 +344,7 @@ Build, test and publish Garmin Connect IQ watch faces.
 |-------|-------------|----------|
 | [garmin-watchface](plugins/olko-garmin-kit/skills/garmin-watchface/SKILL.md) | Designs, builds, tests, screenshots, and publishes Garmin Connect IQ watch faces in Monkey C | Working on a Connect IQ watch face, SVG design proposals, inspiration gathering, layout that clips or overlaps, simulator screenshots, app settings, device support, or store submission |
 
-### olko-creative (7)
+### olko-creative (8)
 
 Creative and personal projects: photo galleries, music players, Plex ingest, listings, wiki editing.
 
@@ -528,8 +528,8 @@ Never edit one by hand: CI regenerates and fails on any difference.
 The maintained `scripts/install-hermes-symlinks.sh` makes the Hermes pointers usable by its skills loader.
 
 Coverage is per skill, not uniform. Each skill's `adapters` array in `catalog/skills.json`
-decides which targets it ships to, so the file counts differ per target: Claude 65, Grok 63,
-Cursor 61, Copilot 60, Codex 62, Windsurf 48, Kiro 48, Pi 4, Hermes 68. A skill is absent from a
+decides which targets it ships to, so the file counts differ per target: Claude 67, Grok 65,
+Cursor 63, Copilot 62, Codex 64, Windsurf 49, Kiro 49, Pi 5, Hermes 70. A skill is absent from a
 target's tree when its catalog entry does not list that target.
 
 ## Local validation
