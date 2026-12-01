@@ -19,6 +19,11 @@ medium or deep row. The planner atomically publishes `<dir>/plan.json`; older
 plans' result paths remain separate. The plan records its execution directory as `cwd` and
 comparison reads the staged corpus. Keep the plan directory until comparison is complete.
 
+To exercise the four-reviewer Medium variant, pass `--lean-medium-arm <candidate-ref>`
+and pin that arm to a ref containing the variant. The planner sets `leanMedium: true`
+only on that arm's rows. Record the reviewer count to confirm the activation.
+Direct Workflow replay tests finding recall. It does not measure whole-review cost.
+
 ## Executor procedure (one session)
 
 1. Start the Workflow session in `plan.cwd` so the staged scripts are inside its working
