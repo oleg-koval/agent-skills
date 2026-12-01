@@ -983,3 +983,25 @@ test('specialists get a tool budget by depth; rules and scan lenses do not', asy
     assert.ok(Object.keys(prompts).some((label) => label === 'review:project-rules'), depth)
   }
 })
+
+test('lean Medium combines three lenses in one reviewer and leaves other depths alone', async () => {
+  for (const [depth, enabled, expected] of [['medium', true, 4], ['medium', false, 6], ['deep', true, 6], ['scan', true, 3]]) {
+    const prompts = []
+    const { calls } = await runScenario({
+      depth,
+      worktreePath: '/tmp/fake-worktree',
+      extraArgs: { leanMedium: enabled },
+      respond: ({ options, prompt }) => {
+        if (options.label === 'review:quality') prompts.push(prompt)
+        return { findings: [], angles: [] }
+      },
+    })
+    if (depth !== 'scan') {
+      assert.equal(prompts.length, 1)
+      const combined = depth === 'medium' && enabled
+      assert.equal(prompts[0].includes('/tmp/prompts/simplification.md'), combined)
+      assert.equal(prompts[0].includes('/tmp/prompts/conventions.md'), combined)
+    }
+    assert.equal(calls.filter(label => label.startsWith('review:')).length, expected)
+  }
+})

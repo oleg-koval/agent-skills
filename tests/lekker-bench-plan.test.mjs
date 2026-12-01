@@ -113,3 +113,14 @@ test('CLI records each arm workflow.js hash from local fixture tags', () => {
     assert.equal(result.case, plan.cases[0].id, `snapshot materialization attempt ${repeat}`)
   }
 })
+
+test('lean Medium flags select only candidate Medium rows', () => {
+  const argv = ['--arms', 'base,candidate', '--corpus', 'c', '--out', 'o']
+  assert.equal(parseArgs([...argv, '--lean-medium-arm', 'candidate']).leanMediumArm, 'candidate')
+  assert.throws(() => parseArgs([...argv, '--lean-medium-arm', 'base']), /candidate arm/)
+  assert.throws(() => parseArgs([...argv, '--depth', 'deep', '--lean-medium-arm', 'candidate']), /medium depth/)
+  const variants = [{ ref: 'base' }, { ref: 'candidate', leanMedium: true }]
+  for (const row of buildRows(variants, cases, 1, 'medium', 1, '/out')) {
+    assert.equal(row.args.leanMedium, row.arm === 'candidate' ? true : undefined)
+  }
+})
