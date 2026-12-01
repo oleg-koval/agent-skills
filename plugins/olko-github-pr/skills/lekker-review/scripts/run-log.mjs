@@ -16,6 +16,7 @@
 //   node run-log.mjs attach <runId> <file>...
 //   node run-log.mjs finish <runId> --status ok|failed|aborted [--verdict lgtm|lgtm-with-changes|needs-work]
 //                           [--review-file <path>] [--artifact-url <url>] [--wf <wf_id>]... [--note <text>]
+//   node run-log.mjs cost <runId> --receipt <receipt.json>
 //   node run-log.mjs report [--days 30] [--json]
 //   node run-log.mjs backfill        import past Workflow-tool records and revmux rounds
 //   node run-log.mjs prune [--keep-days 90]
@@ -35,6 +36,7 @@
 import { readFileSync, writeFileSync, appendFileSync, existsSync, mkdirSync, mkdtempSync, copyFileSync, readdirSync, statSync, rmSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { basename, join } from 'node:path';
+import { measuredCost } from './measured-cost.mjs';
 import { readSkillVersion } from './skill-version.mjs';
 import { frame, STAGES } from './lekker-progress.mjs';
 
@@ -259,6 +261,7 @@ if (cmd === 'start') {
     review: reviewWf,
     workflows,
     tokensTotal: sum(workflows.map((w) => w.totalTokens)) || null,
+    reviewCost: measuredCost(null),
     reviewFile: flag('review-file', meta.reviewFile ?? null),
     artifactUrl: flag('artifact-url'),
     note: flag('note', meta.note ?? null),
@@ -269,6 +272,18 @@ if (cmd === 'start') {
   console.log(JSON.stringify({ runId, ledger: LEDGER, wallS: row.wallS, tokensTotal: row.tokensTotal, unresolvedWorkflows: unresolved }));
   if (row.status === 'ok') progress('success', row.verdict ?? undefined);
   else progress('failure', row.note ?? row.status);
+} else if (cmd === 'cost') {
+  const runId = argv[1];
+  const entry = join(runDir(runId), 'run.json');
+  const meta = readJson(entry);
+  if (!meta?.finishedAt) fail(`run ${runId} must be finished before recording cost`);
+  if (!has('receipt')) fail('cost requires --receipt');
+  const reviewCost = measuredCost(readJson(flag('receipt')));
+  const row = { ...meta, reviewCost };
+  writeFileSync(entry, JSON.stringify(row, null, 2) + '\n');
+  const { timeline, decisions, ...ledgerRow } = row;
+  append(ledgerRow);
+  console.log(JSON.stringify({ runId, reviewCost }));
 } else if (cmd === 'report') {
   const days = Number(flag('days', '30'));
   const rows = latestRows(days);
