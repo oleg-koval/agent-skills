@@ -1,3 +1,10 @@
+# [1.98.0](https://github.com/oleg-koval/agent-skills/compare/v1.97.0...v1.98.0) (2026-12-01)
+
+
+### ✨ Features
+
+* **lekker:** stage a ranked three-angle Deep critic ([#247](https://github.com/oleg-koval/agent-skills/issues/247)) ([84850b4](https://github.com/oleg-koval/agent-skills/commit/84850b47f5f14bb9f4ab9d7c983679d5d6b5462c))
+
 # [1.97.0](https://github.com/oleg-koval/agent-skills/compare/v1.96.0...v1.97.0) (2026-12-01)
 
 
