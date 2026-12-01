@@ -45,7 +45,7 @@ metadata:
     - multi-agent
     - workflow
     - quality
-argument-hint: "<github-pr-url | repo pr-number | repo pr-title | branch [ref]> [scan|medium|deep|deps] [--post] [--fix] [--base <ref>] [--risk routine|standard|large|elevated|critical] [--crossvendor] [--quiet-decisions]"
+argument-hint: "<github-pr-url | repo pr-number | repo pr-title | branch [ref]> [scan|medium|deep|deps] [--post] [--fix] [--base <ref>] [--risk routine|standard|large|elevated|critical] [--crossvendor] [--risk-depth-candidate] [--quiet-decisions]"
 ---
 
 # Lekker Review
@@ -284,7 +284,7 @@ Then:
 and say so.
 
 **Depth:** record an explicit `scan`, `medium`, `deep` or `deps` request;
-otherwise select a provisional depth from the per-file stats. In `pr` mode use
+otherwise select a provisional depth from the per-file stats using the same size policy as final AUTO-DEPTH. In `pr` mode use
 `gh pr view <PR_NUMBER> --repo <REPO_SLUG> --json additions,deletions,changedFiles,files,baseRefName,state,mergeCommit`.
 Keep `baseRefName` as `BASE_BRANCH`, `changedFiles` as `EXPECTED_FILES`, and
 `mergeCommit.oid` as `MERGE_COMMIT` when merged. In `branch` mode use
@@ -312,13 +312,22 @@ review header, even for an explicit scan. A human must read those paths.
 
 Explicit depth wins, but never suppresses this marker. Without an explicit
 request, apply AUTO-DEPTH in this order after the risk check:
-- `deep` if the classifier returns `deep: true`, additions+deletions > 800,
-  changedFiles > 25, or the diff touches `migrations/` or `*.sql`.
+- `deep` if the classifier returns `deep: true` or the diff touches
+  `migrations/` or `*.sql`.
+- `deep` if additions+deletions > 800 or changedFiles > 25, unless the
+  invocation explicitly includes `--risk-depth-candidate`.
 - `deps` (candidate) if every changed file is a lockfile or `package.json`.
   Confirm after Track A with `scripts/deps-only.mjs`; until then run Track B
   as for `scan`.
 - `scan` if additions+deletions < 150 AND changedFiles <= 5.
 - `medium` otherwise.
+
+**`--risk-depth-candidate`** is an opt-in benchmark flag. It skips only the
+size-only Deep trigger during provisional and final selection, including any
+reselection after the deps check. Large diffs without a Deep risk trigger use
+the remaining deps, Scan and Medium rules. Keep explicit depth, human-review
+markers and model risk routing as usual. Record the policy and winning rule
+in the depth decision.
 
 Lockfiles (`package-lock.json`, `npm-shrinkwrap.json`, `yarn.lock`,
 `pnpm-lock.yaml`, `bun.lock`, `bun.lockb`) do not count toward additions+deletions.
