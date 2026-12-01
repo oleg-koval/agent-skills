@@ -1261,20 +1261,13 @@ requirements:
 - Test Quality section: populate from the workflow return fields
   (`coverageVerdict`, `mutationSlip`, `mockSmells`).
 - Idiomatic section: populated from severity=idiomatic findings only.
-- **💰 Review Cost block:** `outputTokens` from the workflow return is the
-  ACTUAL output spend of the review workflow's own agents. `turnTokensTotal` is
-  the whole turn's shared pool - report it separately, never as the workflow's
-  cost. Input tokens are estimated (diff tokens x agent passes + context
-  + prompt files). Use the pricing table in `references/output-format.md`.
-  Real numbers only - no `<N>` placeholders.
-  When `ENGINE=revmux`: build the rows from the adapter's `agents` array
-  (`name`, `model`, `tokens`, `usd` per row) and report `totalUsd` as the
-  total. Read `pricingMissing`; when it is non-empty, explicitly mark `totalUsd`
-  as incomplete and name the unpriced models. State plainly that the USD figures are an API list-price estimate
-  computed from `references/pricing.json`'s placeholder prices
-  (`verified: false`) until that file is verified against real invoices.
-  Prove-phase tokens still come from the workflow return's `outputTokens`,
-  same as the workflow engine. When `questions` (from the adapter) is
+- **💰 Review Cost block:** follow `references/output-format.md`. Use the
+  archived `reviewCost` receipt when available. Before the enclosing session
+  finishes, report whole-review cost as unavailable and label any observed
+  engine counters as partial. For revmux, the adapter's `totalUsd` is an
+  output-rate list-price estimate for that engine. The rates in
+  `references/pricing.json` were checked against provider references on the
+  dates recorded there. Report any `pricingMissing` models. When `questions` is
   non-empty, render them under a `## Questions for the author` section. When
   `degraded` is non-empty, add one banner line in the review header naming
   the degraded agents, e.g. `⚠️ degraded: implementation, test-quality`.

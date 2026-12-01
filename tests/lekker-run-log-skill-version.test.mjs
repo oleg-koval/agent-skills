@@ -39,6 +39,28 @@ test('start and finish record the plugin version in run.json and runs.jsonl', ()
     assert.equal(rows.at(-1).skillVersion, expected)
     assert.equal(readRun().skillVersion, expected)
     assert.equal(rows.at(-1).schema, 1)
+    assert.equal(readRun().reviewCost.status, 'unavailable')
+    const result = session_id => ({
+      type: 'result', subtype: 'success', is_error: false, session_id,
+      usage: { input_tokens: 10, cache_creation_input_tokens: 20, cache_read_input_tokens: 30, output_tokens: 40 },
+      total_cost_usd: 0.125,
+    })
+    const receipt = join(state, 'receipt.json')
+    const manifestCost = { coverage: 'complete-disjoint', main: result('main'), external: [result('agent')] }
+    writeFileSync(receipt, JSON.stringify(manifestCost))
+    const { reviewCost } = run(['cost', runId, '--receipt', receipt])
+    assert.deepEqual(reviewCost, { status: 'measured', source: 'claude-headless-result', tokens: 200, usd: 0.25, sessions: 2 })
+    assert.deepEqual(readRun().reviewCost, reviewCost)
+    assert.deepEqual(JSON.parse(readFileSync(join(state, 'runs.jsonl'), 'utf8').trim().split('\n').at(-1)).reviewCost, reviewCost)
+
+    for (const external of [[result('main')], [null], [{ ...result('agent'), usage: {} }]]) {
+      writeFileSync(receipt, JSON.stringify({ ...manifestCost, external }))
+      const { reviewCost: incomplete } = run(['cost', runId, '--receipt', receipt])
+      assert.equal(incomplete.status, 'unavailable')
+      assert.equal(incomplete.tokens, null)
+      assert.equal(incomplete.usd, null)
+    }
+
   } finally {
     rmSync(state, { recursive: true, force: true })
   }
@@ -52,6 +74,7 @@ test('adapter run log resolves plugin.json from its root when the source manifes
     mkdirSync(scripts, { recursive: true })
     copyFileSync('plugins/olko-github-pr/skills/lekker-review/scripts/run-log.mjs', join(scripts, 'run-log.mjs'))
     copyFileSync('plugins/olko-github-pr/skills/lekker-review/scripts/skill-version.mjs', join(scripts, 'skill-version.mjs'))
+    copyFileSync('plugins/olko-github-pr/skills/lekker-review/scripts/measured-cost.mjs', join(scripts, 'measured-cost.mjs'))
     copyFileSync("plugins/olko-github-pr/skills/lekker-review/scripts/lekker-progress.mjs", join(scripts, "lekker-progress.mjs"))
     writeFileSync(join(adapterRoot, 'plugin.json'), JSON.stringify({ version: '2.3.4' }))
     const env = { ...Object.fromEntries(Object.entries(process.env).filter(([key]) => key !== 'LEKKER_PLUGIN_JSON')), LEKKER_STATE_DIR: state }

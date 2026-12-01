@@ -261,35 +261,30 @@ Cross-vendor:     <N> gate agents on <vendor>, <M> fell back (only with --crossv
 Rule checks:      <N> hard-rule finding(s) validated with rule-specific checks (omit the line when 0)
 Context sources:  <the subset of issue-tracker / chat / docs / framework-docs / monitoring / CI / prior-review-memory actually used>
 
-Output tokens:    <N>   ← ACTUAL workflow spend, from the workflow's outputTokens return value
-Turn total:       <N>   ← whole-turn shared pool (turnTokensTotal), main loop included
-Input tokens:     ~<N>  ← estimated: diff tokens × agent passes + context files + prompt files
-
-Cost: ~$<X.XX>  (output actual, input estimated; blended across model tiers below)
+Review cost:      <measured tokens and USD, or N/A with the reason>
 ```
 
-Per-MTok pricing (input/output) - verified 2026-10-15 from the claude-api reference (`shared/models.md`); re-check there if models changed:
-- claude-fable-5-1 / claude-fable-5: $10 / $50
-- claude-opus-5-5: $4 / $20
-- claude-opus-5 / claude-opus-4-8: $5 / $25
-- claude-sonnet-5-5 / claude-sonnet-5: $2 / $10
-- claude-sonnet-4-6: $3 / $15
-- claude-haiku-5-5: $0.10 / $0.50 (prompt <=100K tokens; $0.50 / $2.50 above)
-- claude-haiku-4-5: $1 / $5
+A completed headless Claude run can record its final usage after the review:
 
-The main-loop line uses the session model's rate from this list. When the session model is not listed, say so in the cost block rather than leaving the main loop out silently.
+```sh
+node "${SKILL_ROOT}/scripts/run-log.mjs" cost "$RUN_ID" --receipt receipt.json
+```
 
-Each agent role runs on the model and effort its risk tier assigns (README "Models and effort"); price each role at its own model. Only the main loop (context gathering + this synthesis) runs on the session model: use the session model's actual ID for that tier.
+The receipt has `coverage: "complete-disjoint"`, `main` (the final Claude
+JSON or stream-json result object), and `external` (an array of final result
+objects for separately billed sessions). Set this coverage only when the
+launcher can account for the entire review. Include agents in `external` only
+when their usage is outside the main result. If it is unclear whether an engine
+or agent is covered, leave the receipt unavailable. The command records
+`reviewCost` in the archived run and ledger. USD is the harness-reported cost
+metric and may differ from actual charges. Legacy `tokensTotal` is a workflow
+diagnostic and must stay out of whole-review cost comparisons.
 
-For the Codex engine, use the model and usage metadata actually exposed by the
-native collaboration surface. Never relabel Codex agents as Claude tiers and
-never estimate an API price from a model nickname. Keep all numeric counts that
-are known (`agentCount`, diff size, verifier/prover counts). When Codex does not
-expose token or price usage, write `N/A (host did not expose usage)` for those
-individual fields and `Cost: N/A`; this is an evidence state, not a placeholder.
-The hard rule against `<N>` placeholders still applies. When usage is exposed,
-report the real values and use an official or operator-configured pricing source,
-naming its date in the block.
+Report the measured totals or the unavailable reason. An interactive review
+written before the final headless result exists can report engine counters as
+partial observations, including revmux's separately labeled list-price estimate.
+Codex can report exposed counters and known models as partial observations.
+Use N/A for whole-review cost when the host cannot establish full coverage.
 
 ## 🎲 Closer
 
