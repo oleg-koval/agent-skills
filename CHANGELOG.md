@@ -1,3 +1,10 @@
+# [1.97.0](https://github.com/oleg-koval/agent-skills/compare/v1.96.0...v1.97.0) (2026-12-01)
+
+
+### ✨ Features
+
+* **lekker:** stage per-file verification for Important findings ([#246](https://github.com/oleg-koval/agent-skills/issues/246)) ([0a6e4f7](https://github.com/oleg-koval/agent-skills/commit/0a6e4f7a2403e53640adb762a1312148b0416fbf))
+
 # [1.96.0](https://github.com/oleg-koval/agent-skills/compare/v1.95.1...v1.96.0) (2026-12-01)
 
 
