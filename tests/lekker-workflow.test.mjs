@@ -1038,3 +1038,25 @@ test('file verifiers match Important verdicts by index and keep Critical and Sca
     assert.equal(result.findings.find(finding => finding.line === 101).verificationStatus, 'confirmed')
   }
 })
+
+test('ranked Deep critic selects three distinct angles in the reported order', async () => {
+  for (const rankedCritic of [true, false]) {
+    const prompts = []
+    const { calls } = await runScenario({
+      depth: 'deep',
+      worktreePath: '/tmp/fake-worktree',
+      extraArgs: { rankedCritic },
+      respond: ({ options, prompt }) => {
+        if (options.label !== 'critic') return { findings: [] }
+        prompts.push(prompt)
+        const angles = [30, 30, 10, 20, 40].map(line => ({
+          file: 'a.js', line, axis: 'race', reason: 'Potential race',
+        }))
+        return { angles }
+      },
+    })
+    assert.equal(prompts[0].includes('Sort angles most valuable first'), rankedCritic)
+    assert.deepEqual(calls.filter(label => label.startsWith('critic-reexamine:')),
+      (rankedCritic ? [30, 10, 20] : [30, 30, 10, 20, 40]).map(line => `critic-reexamine:a.js:${line}`))
+  }
+})

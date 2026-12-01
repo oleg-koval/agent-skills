@@ -38,7 +38,11 @@ export function parseArgs(argv) {
   if (argv.includes('--file-verifier-arm') && (depth === 'scan' || !arms.slice(1).includes(fileVerifierArm) || leanMediumArm)) {
     throw new Error('--file-verifier-arm must name a candidate at medium or deep depth and run separately from --lean-medium-arm')
   }
-  return { arms, corpus, out, depth, seed, ...(fileVerifierArm ? { fileVerifierArm } : {}), ...(leanMediumArm ? { leanMediumArm } : {}), repeats: posInt(flag(argv, '--repeats') ?? 1, '--repeats') }
+  const rankedCriticArm = flag(argv, '--ranked-critic-arm')
+  if (argv.includes('--ranked-critic-arm') && (depth !== 'deep' || !arms.slice(1).includes(rankedCriticArm) || fileVerifierArm)) {
+    throw new Error('--ranked-critic-arm must name a Deep candidate and run separately from --file-verifier-arm')
+  }
+  return { arms, corpus, out, depth, seed, ...(rankedCriticArm ? { rankedCriticArm } : {}), ...(fileVerifierArm ? { fileVerifierArm } : {}), ...(leanMediumArm ? { leanMediumArm } : {}), repeats: posInt(flag(argv, '--repeats') ?? 1, '--repeats') }
 }
 
 export function mulberry32(seed) {
@@ -77,6 +81,7 @@ function rowsFor(arm, c, repeats, depth, outDir) {
         promptDir: arm.promptDir,
         worktreePath: depth === 'scan' ? null : join(caseDir, 'repo'),
         depth,
+        ...(depth === 'deep' && arm.rankedCritic === true ? { rankedCritic: true } : {}),
         ...(depth !== 'scan' && arm.fileVerifiers === true ? { fileVerifiers: true } : {}),
         ...(depth === 'medium' && arm.leanMedium === true ? { leanMedium: true } : {}),
         repoSlug: 'bench/bench',
@@ -160,7 +165,7 @@ function writePlan(opts, repoRoot, corpus, cases, out, runDir) {
   rejectCollisions(refs.map(({ ref }) => sanitizeRef(ref)), 'arm names')
   rejectCollisions(planned.map(({ id }) => id), 'case IDs')
   const cwd = join(runDir, 'executor')
-  const arms = refs.map(({ ref }) => ({ ...stageArm(ref, repoRoot, cwd), leanMedium: ref === opts.leanMediumArm, fileVerifiers: ref === opts.fileVerifierArm }))
+  const arms = refs.map(({ ref }) => ({ ...stageArm(ref, repoRoot, cwd), leanMedium: ref === opts.leanMediumArm, fileVerifiers: ref === opts.fileVerifierArm, rankedCritic: ref === opts.rankedCriticArm }))
   const materializer = stageMaterializer(runDir)
   const snapshots = snapshotCases(planned, corpus, runDir)
   const manifest = join(runDir, 'corpus.json')
