@@ -29,6 +29,11 @@ and pin it to a ref with per-file verification. The planner enables `fileVerifie
 only for that arm. Its workflow groups Important findings by file and keeps one
 verifier per Critical. Scan keeps its current verification path.
 
+For a separate Deep experiment, pass `--ranked-critic-arm <candidate-ref>` and
+pin it to a ref with ranked critic angles. The planner enables `rankedCritic`
+only for that arm. Its workflow asks the critic to rank distinct hypotheses and
+re-examines up to three in that order.
+
 ## Executor procedure (one session)
 
 1. Start the Workflow session in `plan.cwd` so the staged scripts are inside its working

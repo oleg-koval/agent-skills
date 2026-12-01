@@ -135,3 +135,14 @@ test('file verifier experiment is isolated to the selected non-Scan arm', () => 
     assert.equal(row.args.fileVerifiers, row.arm === 'candidate' ? true : undefined)
   }
 })
+
+test('ranked critic experiment is isolated to the selected Deep arm', () => {
+  const argv = ['--arms', 'base,candidate', '--corpus', 'c', '--out', 'o', '--ranked-critic-arm', 'candidate']
+  assert.throws(() => parseArgs(argv), /Deep candidate/)
+  assert.equal(parseArgs([...argv, '--depth', 'deep']).rankedCriticArm, 'candidate')
+  assert.throws(() => parseArgs([...argv, '--depth', 'deep', '--file-verifier-arm', 'candidate']), /separately/)
+  const variants = [{ ref: 'base' }, { ref: 'candidate', rankedCritic: true }]
+  for (const row of buildRows(variants, cases, 1, 'deep', 1, '/out')) {
+    assert.equal(row.args.rankedCritic, row.arm === 'candidate' ? true : undefined)
+  }
+})
