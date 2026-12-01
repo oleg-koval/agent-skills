@@ -24,6 +24,11 @@ and pin that arm to a ref containing the variant. The planner sets `leanMedium: 
 only on that arm's rows. Record the reviewer count to confirm the activation.
 Direct Workflow replay tests finding recall. It does not measure whole-review cost.
 
+For a separate Medium or Deep experiment, pass `--file-verifier-arm <candidate-ref>`
+and pin it to a ref with per-file verification. The planner enables `fileVerifiers`
+only for that arm. Its workflow groups Important findings by file and keeps one
+verifier per Critical. Scan keeps its current verification path.
+
 ## Executor procedure (one session)
 
 1. Start the Workflow session in `plan.cwd` so the staged scripts are inside its working

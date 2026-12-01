@@ -1005,3 +1005,36 @@ test('lean Medium combines three lenses in one reviewer and leaves other depths 
     assert.equal(calls.filter(label => label.startsWith('review:')).length, expected)
   }
 })
+
+test('file verifiers match Important verdicts by index and keep Critical and Scan isolated', async () => {
+  for (const depth of ['medium', 'scan']) {
+    const { calls, result } = await runScenario({
+      depth,
+      worktreePath: '/tmp/fake-worktree',
+      extraArgs: { fileVerifiers: true },
+      respond: ({ options }) => {
+        if (options.label === (depth === 'scan' ? 'review:triage-quality' : 'review:quality')) {
+          return { findings: ['important', 'important', 'critical'].map((severity, index) => ({
+            ...baseFinding,
+            severity,
+            line: index * 100 + 1,
+            title: ['Lost transaction', 'Missing validation', 'Concurrent write'][index],
+            boundary: { entryPoint: 'HTTP route', consumer: 'session store' },
+          })) }
+        }
+        if (options.label.startsWith('verify-file:')) return { results: [
+          { index: 1, verdict: 'confirmed', reasoning: 'Found the missing validation' },
+          { index: 0, verdict: 'confirmed', reasoning: 'Conflicting result' },
+          { index: 0, verdict: 'dropped', reasoning: 'Conflicting result' },
+        ] }
+        if (options.label.startsWith('verify:')) return { verdict: 'confirmed', reasoning: 'Verified individually' }
+        return { findings: [] }
+      },
+    })
+    assert.equal(calls.filter(label => label.startsWith('verify-file:')).length, depth === 'medium' ? 1 : 0)
+    assert.equal(calls.filter(label => label.startsWith('verify:')).length, depth === 'medium' ? 1 : 3)
+    assert.equal(result.findings.find(finding => finding.line === 1).verificationStatus,
+      depth === 'medium' ? 'unavailable' : 'confirmed')
+    assert.equal(result.findings.find(finding => finding.line === 101).verificationStatus, 'confirmed')
+  }
+})

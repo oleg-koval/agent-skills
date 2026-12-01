@@ -124,3 +124,14 @@ test('lean Medium flags select only candidate Medium rows', () => {
     assert.equal(row.args.leanMedium, row.arm === 'candidate' ? true : undefined)
   }
 })
+
+test('file verifier experiment is isolated to the selected non-Scan arm', () => {
+  const argv = ['--arms', 'base,candidate', '--corpus', 'c', '--out', 'o']
+  assert.equal(parseArgs([...argv, '--file-verifier-arm', 'candidate']).fileVerifierArm, 'candidate')
+  assert.throws(() => parseArgs([...argv, '--depth', 'scan', '--file-verifier-arm', 'candidate']), /candidate at medium or deep/)
+  assert.throws(() => parseArgs([...argv, '--lean-medium-arm', 'candidate', '--file-verifier-arm', 'candidate']), /separately/)
+  const variants = [{ ref: 'base' }, { ref: 'candidate', fileVerifiers: true }]
+  for (const row of buildRows(variants, cases, 1, 'deep', 1, '/out')) {
+    assert.equal(row.args.fileVerifiers, row.arm === 'candidate' ? true : undefined)
+  }
+})

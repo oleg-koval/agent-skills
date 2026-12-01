@@ -34,7 +34,11 @@ export function parseArgs(argv) {
   if (argv.includes('--lean-medium-arm') && (depth !== 'medium' || arms.length < 2 || !arms.slice(1).includes(leanMediumArm))) {
     throw new Error('--lean-medium-arm must name a candidate arm at medium depth')
   }
-  return { arms, corpus, out, depth, seed, ...(leanMediumArm ? { leanMediumArm } : {}), repeats: posInt(flag(argv, '--repeats') ?? 1, '--repeats') }
+  const fileVerifierArm = flag(argv, '--file-verifier-arm')
+  if (argv.includes('--file-verifier-arm') && (depth === 'scan' || !arms.slice(1).includes(fileVerifierArm) || leanMediumArm)) {
+    throw new Error('--file-verifier-arm must name a candidate at medium or deep depth and run separately from --lean-medium-arm')
+  }
+  return { arms, corpus, out, depth, seed, ...(fileVerifierArm ? { fileVerifierArm } : {}), ...(leanMediumArm ? { leanMediumArm } : {}), repeats: posInt(flag(argv, '--repeats') ?? 1, '--repeats') }
 }
 
 export function mulberry32(seed) {
@@ -73,6 +77,7 @@ function rowsFor(arm, c, repeats, depth, outDir) {
         promptDir: arm.promptDir,
         worktreePath: depth === 'scan' ? null : join(caseDir, 'repo'),
         depth,
+        ...(depth !== 'scan' && arm.fileVerifiers === true ? { fileVerifiers: true } : {}),
         ...(depth === 'medium' && arm.leanMedium === true ? { leanMedium: true } : {}),
         repoSlug: 'bench/bench',
         targetLabel: `bench case ${c.id}`,
@@ -155,7 +160,7 @@ function writePlan(opts, repoRoot, corpus, cases, out, runDir) {
   rejectCollisions(refs.map(({ ref }) => sanitizeRef(ref)), 'arm names')
   rejectCollisions(planned.map(({ id }) => id), 'case IDs')
   const cwd = join(runDir, 'executor')
-  const arms = refs.map(({ ref }) => ({ ...stageArm(ref, repoRoot, cwd), leanMedium: ref === opts.leanMediumArm }))
+  const arms = refs.map(({ ref }) => ({ ...stageArm(ref, repoRoot, cwd), leanMedium: ref === opts.leanMediumArm, fileVerifiers: ref === opts.fileVerifierArm }))
   const materializer = stageMaterializer(runDir)
   const snapshots = snapshotCases(planned, corpus, runDir)
   const manifest = join(runDir, 'corpus.json')
