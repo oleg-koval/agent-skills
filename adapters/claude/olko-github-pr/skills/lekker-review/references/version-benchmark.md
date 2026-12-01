@@ -34,6 +34,13 @@ pin it to a ref with ranked critic angles. The planner enables `rankedCritic`
 only for that arm. Its workflow asks the critic to rank distinct hypotheses and
 re-examines up to three in that order.
 
+To benchmark the AUTO-DEPTH change, run the full skill with automatic depth
+on both arms and add `--risk-depth-candidate` only to the candidate invocation.
+Use the same pinned diff and risk inputs in both arms. Check the recorded
+depth decision, including large ordinary diffs, migration or SQL diffs, and
+paths flagged by the risk classifier. The fixed-depth Workflow replay below
+does not exercise AUTO-DEPTH.
+
 ## Executor procedure (one session)
 
 1. Start the Workflow session in `plan.cwd` so the staged scripts are inside its working
