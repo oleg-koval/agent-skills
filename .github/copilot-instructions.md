@@ -65,6 +65,7 @@ Available reusable prompt files:
 - fill-music-player: .github/prompts/fill-music-player.prompt.md
 - music-to-plex: .github/prompts/music-to-plex.prompt.md
 - vinted-listing: .github/prompts/vinted-listing.prompt.md
+- marketplace-relist: .github/prompts/marketplace-relist.prompt.md
 - wikipedia-uk-editor: .github/prompts/wikipedia-uk-editor.prompt.md
 - shorts-animator: .github/prompts/shorts-animator.prompt.md
 - carousel-maker: .github/prompts/carousel-maker.prompt.md
