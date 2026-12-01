@@ -1,3 +1,11 @@
+# [1.96.0](https://github.com/oleg-koval/agent-skills/compare/v1.95.1...v1.96.0) (2026-12-01)
+
+
+### ✨ Features
+
+* **lekker:** record measured whole-review cost receipts ([#244](https://github.com/oleg-koval/agent-skills/issues/244)) ([325863b](https://github.com/oleg-koval/agent-skills/commit/325863b720c5aabffe936b638848a6e61eaba6e8))
+* **lekker:** stage a four-reviewer Medium benchmark candidate ([#245](https://github.com/oleg-koval/agent-skills/issues/245)) ([8f07b59](https://github.com/oleg-koval/agent-skills/commit/8f07b592213921165da46b7c36475c1eb4f913a2))
+
 ## [1.95.1](https://github.com/oleg-koval/agent-skills/compare/v1.95.0...v1.95.1) (2026-11-30)
 
 
