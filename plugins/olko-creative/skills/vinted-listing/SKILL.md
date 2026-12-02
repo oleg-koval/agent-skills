@@ -14,6 +14,10 @@ description: >
 
 For single or bulk relists that restore, renew, or replace existing adverts, use the `marketplace-relist` skill to back up the seller’s listing and photos first.
 
+For a listing pack from photos and rough notes, label facts by source, confirm material gaps and the asking price, and draft Dutch copy and structured fields for each marketplace. When the seller requests research, use the marketplace references to verify terms and record sources. Suggest an asking range only with at least three close, current comparable asks in that market. Leave unmeasured buyer searches and ranking lift unknown. Order the seller’s photos with the whole item first, then labels, details and wear.
+
+Use the [catalog’s manifest and export guide](https://github.com/oleg-koval/agent-skills/blob/main/docs/marketplace-listing-pack.md) to prepare JPEGs and save all draft fields to the seller’s Sheet, keyed by item and marketplace. In Comet, check availability and duplicates before staging the form. Verify the fields, photo order and count, and fees before handing the form to the seller to submit. Record the observed status and URL in the same row. If the item sells, mark it sold and flag its counterpart for the seller to withdraw.
+
 Use the marketplace and signed-in browser the user requested. Resolve references from the installed skill directory (in a catalog checkout, `plugins/olko-creative/skills/vinted-listing/`). For Marktplaats, follow the shared safety rules below and the Marktplaats workflow in `references/marktplaats.md`. For Vinted, follow the Vinted workflow below.
 
 ## Safety and catalogue rules
