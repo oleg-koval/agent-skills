@@ -105,18 +105,20 @@ for (const skill of catalog.skills) {
   const fm = extractFrontmatter(canonical)
   if (!fm) throw new Error(`canonical SKILL.md has no frontmatter: ${skillFile(skill)}`)
   const body = stripTrailing(stripFrontmatter(canonical).trimStart().trimEnd())
+  // Standalone rules sit two directories below the root and share canonical references.
+  const ruleBody = body.replaceAll('](./references/', `](../../${skill.path}/references/`)
 
   if (skill.adapters.includes('copilot')) {
     writeFileSync(join(root, '.github', 'prompts', `${skill.name}.prompt.md`),
-      ruleFile(skill.description, `Use the ${lookupNameFor(skill)} skill.\n\n${body}`))
+      ruleFile(skill.description, `Use the ${lookupNameFor(skill)} skill.\n\n${ruleBody}`))
   }
   if (skill.adapters.includes('windsurf')) {
     writeFileSync(join(root, '.windsurf', 'rules', `${skill.name}.md`),
-      ruleFile(skill.description, body))
+      ruleFile(skill.description, ruleBody))
   }
   if (skill.adapters.includes('kiro')) {
     writeFileSync(join(root, '.kiro', 'steering', `${skill.name}.md`),
-      ruleFile(skill.description, body, ['inclusion: manual']))
+      ruleFile(skill.description, ruleBody, ['inclusion: manual']))
   }
 
   for (const target of ['claude', 'cursor', 'grok']) {

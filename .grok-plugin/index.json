@@ -55,6 +55,11 @@
       "name": "olko-web-ops",
       "source": "./adapters/grok/olko-web-ops",
       "description": "Operate a website: WAF rules, search console audits, analytics bootstrap, docs indexes."
+    },
+    {
+      "name": "olko-beautiful-evidence",
+      "source": "./adapters/grok/olko-beautiful-evidence",
+      "description": "Create and review evidence displays across charts, images, diagrams, reports, and slides."
     }
   ]
 }

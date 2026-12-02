@@ -1677,6 +1677,10 @@
             "codex",
             "claude",
             "cursor",
+            "copilot",
+            "windsurf",
+            "kiro",
+            "grok",
             "hermes"
           ]
         }

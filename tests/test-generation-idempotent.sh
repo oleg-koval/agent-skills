@@ -27,4 +27,22 @@ if [ -n "$(git status --porcelain)" ]; then
   exit 1
 fi
 
+node --input-type=module <<'EOF'
+import assert from 'node:assert/strict'
+import { readFileSync, realpathSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+
+const reference = realpathSync('plugins/olko-beautiful-evidence/skills/beautiful-evidence/references/evidence-design.md')
+const rules = [
+  '.github/prompts/beautiful-evidence.prompt.md',
+  '.windsurf/rules/beautiful-evidence.md',
+  '.kiro/steering/beautiful-evidence.md',
+]
+for (const rule of rules) {
+  const link = readFileSync(rule, 'utf8').match(/\]\(([^)]+\/references\/evidence-design\.md)\)/)
+  assert(link, `missing evidence reference link in ${rule}`)
+  assert.equal(realpathSync(resolve(dirname(rule), link[1])), reference, rule)
+}
+EOF
+
 echo "PASS: test-generation-idempotent"
