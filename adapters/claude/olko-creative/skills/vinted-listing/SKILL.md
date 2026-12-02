@@ -15,6 +15,8 @@ description: >
 
 For single or bulk relists that restore, renew, or replace existing adverts, use the `marketplace-relist` skill to back up the seller’s listing and photos first.
 
+When the seller sends photos and rough notes for both marketplaces, or asks for a reusable cross-listing pack, follow `docs/marketplace-listing-pack.md` in the [agent-skills catalog](https://github.com/oleg-koval/agent-skills) to research Dutch terms and prices, prepare both drafts and photos, and save every field in the inventory Sheet.
+
 Use the marketplace and signed-in browser the user requested. Resolve references from the installed skill directory (in a catalog checkout, `plugins/olko-creative/skills/vinted-listing/`). For Marktplaats, follow the shared safety rules below and the Marktplaats workflow in `references/marktplaats.md`. For Vinted, follow the Vinted workflow below.
 
 ## Safety and catalogue rules
