@@ -77,12 +77,44 @@ Read `reusable` at 0.6 or higher as yes (a starting value; adjust it with experi
 
 Report at most one suggestion, the strongest.
 
-## 6. Handoff
+## 6. Decide whether the session can close
+
+The person reads this first, so answer it plainly: can they close this session now, or does it still need work?
+
+**List what remains.** Collect every open item from steps 1 to 5: incomplete criteria, failed or unknown gates, unpushed or uncommitted work, running background jobs, open review threads, cleanup awaiting approval, and follow-ups. Drop nothing silently; an item that is not worth doing is left out with a one-line reason in the report.
+
+**Order it by priority.** Number the items, most important first:
+
+1. Work that is lost if the session closes: uncommitted or unpushed changes, a running job, monitor or loop this session owns, a draft only this session holds.
+2. What blocks the objective: a failed check, an unmet acceptance criterion, a broken build.
+3. What waits on the person: a merge, review, decision, approval or manual step. Give the link and the exact action.
+4. Verification not yet done: deploy, browser, device or human acceptance still `unknown`.
+5. Cleanup awaiting approval.
+6. Optional follow-ups.
+
+Within one tier, put first the item that unblocks the most others. Mark each item with who does it (`agent` or `you`), and give what done looks like in a few words.
+
+**Decide.**
+
+- `can close`: nothing in tier 1 or 2 remains, and every item left is either the person's to do, or already recorded somewhere that outlives the session (a PR, a ticket, a note), with its link in the list. Closing loses nothing.
+- `keep open`: anything in tier 1 or 2 remains, or an item needs context only this session holds. Name the first item to do.
+
+When unsure, choose `keep open` and say what evidence would settle it. Never report `can close` while a gate this session owns is `unknown`.
+
+## 7. Handoff
 
 Use the report below, keeping it brief for a small change and adding detail only where evidence or risk warrants it. State what was executed and what still needs confirmation. If a PR is appropriate, draft its motivation, changes, testing evidence, rollout and rollback considerations, and reviewer notes; do not publish it without authorization. Suggest a conventional commit message without committing.
 
 ```markdown
 ### Wrap-up report
+
+**Session: can close | keep open**
+<one plain sentence: why, and for keep open, the first thing to do>
+
+**To do, in priority order**
+1. [agent | you] <action>: <why, in a few words>. Done when <check>. <link if any>
+2. ...
+<or "Nothing left to do.">
 
 **Objective**
 <original task and acceptance criteria, each marked completed / partially completed / intentionally deferred / blocked / unknown; use unknown when evidence is unavailable>
@@ -123,8 +155,8 @@ Use the report below, keeping it brief for a small change and adding detail only
 **Skill check**
 - <none | suggestion: name, why, own-pass and Jev result | extend <existing skill> | second opinion skipped: reason>
 
-**Risks and follow-ups**
-- <remaining risk, blocked gate, or next action; include delivery state if relevant>
+**Risks**
+- <a remaining risk not already in the to-do list, or none>
 
 **Suggested commit**
 `type(scope): concise imperative summary`
