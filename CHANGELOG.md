@@ -1,3 +1,10 @@
+## [1.102.1](https://github.com/oleg-koval/agent-skills/compare/v1.102.0...v1.102.1) (2026-12-02)
+
+
+### 📚 Documentation
+
+* **vinted-listing:** add listing-pack workflow diagram ([#258](https://github.com/oleg-koval/agent-skills/issues/258)) ([ee8f8b8](https://github.com/oleg-koval/agent-skills/commit/ee8f8b8d288fd0fdcdc601bea4becd1c475fad0f))
+
 # [1.102.0](https://github.com/oleg-koval/agent-skills/compare/v1.101.0...v1.102.0) (2026-12-02)
 
 
