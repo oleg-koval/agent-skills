@@ -1,0 +1,24 @@
+---
+name: beautiful-evidence
+description: Create or review evidence in charts, tables, annotated images, diagrams, reports, and slides. Use when asked to critique this chart, redesign this evidence slide, or make a Tufte-style display.
+---
+
+# Beautiful Evidence
+
+Start with the reader's question, the observations available, and the comparison that could answer it. Identify the source, units, population, dates, and denominator where they affect the inference. If only a screenshot is available, ground the review in what is visible and name any judgment that needs the underlying data.
+
+## Create a display
+
+- Choose a comparison the reader can make directly. Align time windows and use common units and scales when comparing magnitudes. Use a zero baseline for bars that encode quantity by length. For a line chart focused on small variation, label a narrower range clearly and give enough context to judge the size of the change.
+- Put names, values, units, and annotations next to the marks or features they explain. In an annotated image, anchor labels to the observed features and include a scale or orientation when it affects interpretation.
+- Place a sparkline beside a current value when history changes its meaning. Use the same cadence and time window across rows, and a shared scale when comparing levels. Show missing observations as gaps and distinguish measured zeros. For a rate, show the sample size or numerator and denominator when readers need them to judge the comparison.
+- Put each conclusion beside its relevant chart, image, or table on a slide or report page. Supply a source and a concise note for exclusions or material uncertainty. Define what each diagram link means and reserve causal arrows for supported effects or explicitly labeled hypotheses.
+
+## Review a display
+
+1. State the claim the headline, marks, or arrows invite the reader to infer. Point to the observations actually shown.
+2. Check whether a different time window, denominator, scale, baseline, or comparison group would change the inference. Look for omitted observations, changing definitions, and axes that make unlike quantities look comparable. Explain the effect of the design choice in this display.
+3. Give the strongest conclusion the evidence supports. Distinguish association and sequence from causal evidence. Name the missing data or study design needed to make a stronger judgment.
+4. Lead with the highest-impact fix. Supply a revised headline, chart specification, or slide arrangement when that makes the change concrete.
+
+Use the [sources and worked examples](./references/evidence-design.md) for attribution and examples of these decisions. For Grafana provisioning and live verification, use `olko:evidence-dashboards`.

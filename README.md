@@ -3,7 +3,7 @@
   <p><strong>Agent-agnostic skill catalog for Codex, Claude, Cursor, Grok, Copilot, Windsurf, Kiro, Hermes Agent, and other skill-aware tools.</strong></p>
   <p>
     <img src="https://img.shields.io/badge/license-MIT-16a34a" alt="MIT license">
-    <img src="https://img.shields.io/badge/skills-70-2563eb" alt="70 skills">
+    <img src="https://img.shields.io/badge/skills-71-2563eb" alt="71 skills">
     <img src="https://img.shields.io/badge/platforms-Codex%20%7C%20Claude%20%7C%20Cursor%20%7C%20Grok%20%7C%20Copilot%20%7C%20Windsurf%20%7C%20Kiro%20%7C%20Hermes-111827" alt="Codex Claude Cursor Grok Copilot Windsurf Kiro Hermes">
     <img src="https://img.shields.io/badge/status-public%20catalog-16a34a" alt="Public catalog">
   </p>
@@ -64,7 +64,7 @@ The repository includes a generated Claude marketplace manifest at `.claude-plug
 /plugin marketplace add oleg-koval/agent-skills
 ```
 
-Then install any of the eleven plugins by name:
+Then install any of the twelve plugins by name:
 
 ```text
 /plugin install olko-github-pr@olko-agent-skills
@@ -78,6 +78,7 @@ Then install any of the eleven plugins by name:
 /plugin install olko-garmin-kit@olko-agent-skills
 /plugin install olko-creative@olko-agent-skills
 /plugin install olko-web-ops@olko-agent-skills
+/plugin install olko-beautiful-evidence@olko-agent-skills
 ```
 
 Install only the plugins you need; each is independent.
@@ -85,7 +86,7 @@ Install only the plugins you need; each is independent.
 **Upgrading from the single `olko-agent-skills` plugin:**
 
 Releases up to `v1.34.0` shipped one plugin also named `olko-agent-skills`.
-`v1.35.0` split it into the eleven above and dropped that name from
+`v1.35.0` split it into separate plugins and dropped that name from
 `marketplace.json`, so an install of it can no longer be resolved: `/plugin
 update` reports `Plugin "olko-agent-skills" not found` and the install stays
 pinned at `1.34.0` forever. Remove the stale entry once, then install the
@@ -137,7 +138,7 @@ cd agent-skills
 ./scripts/install-hermes-symlinks.sh
 ```
 
-The installer links all 56 canonical skill packages under
+The installer links all 71 canonical skill packages under
 `${HERMES_HOME:-$HOME/.hermes}/skills/olko-agent-skills/`. It leaves existing paths untouched and
 fails on a collision. It reports obsolete catalog-owned links without removing them; after
 reviewing those links, run `./scripts/install-hermes-symlinks.sh --prune` to remove them.
@@ -211,7 +212,7 @@ plugins/{plugin}/skills/{skill}/SKILL.md
 
 ---
 
-## All 70 Skills
+## All 71 Skills
 
 Each entry links to its `SKILL.md`. Reference any skill by its `olko:*` lookup name in a new agent session. Skills are grouped by the plugin that owns them.
 
@@ -371,6 +372,12 @@ Operate a website: WAF rules, search console audits, analytics bootstrap, docs i
 | [website-analytics-bootstrap](plugins/olko-web-ops/skills/website-analytics-bootstrap/SKILL.md) | Sets up persistent SerpBear rank tracking, Google Search Console, seeded keywords, read-only SEO audits, and Telegram alerts on a local host or NAS | Bootstrapping SEO analytics and monitoring for a site with no tracking yet; for diagnosing an existing indexing problem use search-console-indexing-audit |
 | [evidence-dashboards](plugins/olko-web-ops/skills/evidence-dashboards/SKILL.md) | Builds evidence-focused Grafana dashboards with honest metrics, restrained charts, and reproducible provisioning | Redesigning operational dashboards, catalog freshness, or pipeline visibility |
 
+### olko-beautiful-evidence (1)
+
+| Skill | What it does | Use when |
+|-------|-------------|----------|
+| [beautiful-evidence](plugins/olko-beautiful-evidence/skills/beautiful-evidence/SKILL.md) | Creates and reviews charts, annotated images, diagrams, reports, and slides so readers can trace claims to their evidence | Critiquing a chart, redesigning an evidence slide, or making a Tufte-style display |
+
 ---
 
 ## How Skills Work
@@ -445,7 +452,7 @@ agent-skills/
 │   ├── grok/
 │   ├── pi/
 │   └── hermes/
-├── .claude-plugin/marketplace.json      # generated, lists all 11 plugins
+├── .claude-plugin/marketplace.json      # generated, lists all 12 plugins
 ├── .cursor-plugin/index.json            # generated
 ├── .grok-plugin/index.json              # generated
 ├── .windsurf/rules/                     # generated
@@ -508,7 +515,7 @@ layout, the first-run walkthrough, and the contract callers follow when writing 
 
 | Harness | File | Format |
 |---------|------|--------|
-| Claude Code | `.claude-plugin/marketplace.json` | Marketplace registry listing all 11 plugins |
+| Claude Code | `.claude-plugin/marketplace.json` | Marketplace registry listing all 12 plugins |
 | Claude Code | `plugins/<plugin>/.claude-plugin/plugin.json` | Per-plugin manifest, one per plugin |
 | Claude Code | `adapters/claude/<plugin>/` | Per-plugin skill copies |
 | Cursor | `.cursor-plugin/index.json` | Plugin index |
@@ -529,7 +536,7 @@ The maintained `scripts/install-hermes-symlinks.sh` makes the Hermes pointers us
 
 Coverage is per skill, not uniform. Each skill's `adapters` array in `catalog/skills.json`
 decides which targets it ships to, so the file counts differ per target: Claude 67, Grok 65,
-Cursor 63, Copilot 62, Codex 64, Windsurf 49, Kiro 49, Pi 5, Hermes 70. A skill is absent from a
+Cursor 63, Copilot 62, Codex 65, Windsurf 49, Kiro 49, Pi 5, Hermes 71. A skill is absent from a
 target's tree when its catalog entry does not list that target.
 
 ## Local validation

@@ -1657,6 +1657,28 @@
           ]
         }
       ]
+    },
+    {
+      "name": "olko-beautiful-evidence",
+      "description": "Create and review evidence displays across charts, images, diagrams, reports, and slides.",
+      "skills": [
+        {
+          "name": "beautiful-evidence",
+          "lookupName": "olko:beautiful-evidence",
+          "path": "plugins/olko-beautiful-evidence/skills/beautiful-evidence",
+          "description": "Create or review evidence in charts, tables, annotated images, diagrams, reports, and slides. Use when asked to critique this chart, redesign this evidence slide, or make a Tufte-style display.",
+          "tags": [
+            "data-visualization",
+            "charts",
+            "evidence",
+            "tufte"
+          ],
+          "adapters": [
+            "codex",
+            "hermes"
+          ]
+        }
+      ]
     }
   ]
 }
