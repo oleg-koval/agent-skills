@@ -535,7 +535,7 @@ Never edit one by hand: CI regenerates and fails on any difference.
 The maintained `scripts/install-hermes-symlinks.sh` makes the Hermes pointers usable by its skills loader.
 
 Generated adapter coverage follows each skill's `adapters` array in `catalog/skills.json`.
-Current counts are Claude 67, Grok 65, Cursor 63, Copilot 62, Codex 65, Windsurf 49, Kiro 49,
+Current counts are Claude 68, Grok 65, Cursor 64, Copilot 62, Codex 65, Windsurf 49, Kiro 49,
 Pi 5, and Hermes 71. The Claude marketplace also lists the canonical plugin packages.
 
 ## Local validation
