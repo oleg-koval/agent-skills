@@ -56,6 +56,31 @@ export const MATRIX = {
   },
 }
 
+const MODEL_TYPES = {
+  claude: {
+    low: { seats: r('sonnet', 'high'), implementation: r('sonnet', 'high') },
+    mid: { seats: r('sonnet', 'high'), implementation: r('opus', 'high') },
+    frontier: { seats: r('opus', 'high'), implementation: r('opus', 'high') },
+  },
+  codex: {
+    low: { seats: r('gpt-6-luna', 'high') },
+    mid: { seats: r('gpt-6.1-terra', 'medium') },
+    frontier: { seats: r('gpt-6.2-sol', 'medium') },
+  },
+}
+const REVIEW_SEATS = ['specialist', 'rules', 'verifier', 'critic', 'prover']
+
+export function modelTypeRouting(host, modelType, routing) {
+  const mapping = Object.hasOwn(MODEL_TYPES, host) && Object.hasOwn(MODEL_TYPES[host], modelType)
+    ? MODEL_TYPES[host][modelType] : null
+  if (!mapping) throw new Error(`no modeltype mapping for "${modelType}" on "${host}"; use low, mid or frontier`)
+  return {
+    ...routing,
+    ...Object.fromEntries(REVIEW_SEATS.map(role => [role, mapping.seats])),
+    implementation: mapping.implementation ?? mapping.seats,
+  }
+}
+
 // A UI-only diff: Codex has a model positioned for visual reasoning.
 const VISUAL_SPECIALIST = { codex: r('gpt-6.1-terra', 'high') }
 
@@ -149,16 +174,21 @@ function parseArgs(argv) {
   return {
     host: value('--host'), override: value('--risk'), lines: Number(value('--lines') ?? 0), categories, files,
     crossvendor: flags.includes('--crossvendor'),
+    modelType: flags.includes('--modeltype') ? value('--modeltype') ?? '' : undefined,
   }
 }
 
 function main(argv) {
-  const { host, override, lines, categories, files, crossvendor } = parseArgs(argv)
+  const { host, override, lines, categories, files, crossvendor, modelType } = parseArgs(argv)
   try {
     const { tier, tierSource, reasons } = tierFor({ files, categories, lines, override })
     const visual = isVisual(files)
-    const routing = routingFor(host, tier, { visual, crossvendor })
-    console.log(JSON.stringify({ host, tier, tierSource, reasons, visual, ...(crossvendor ? { crossvendor } : {}), routing }))
+    if (modelType !== undefined && crossvendor) throw new Error('--modeltype and --crossvendor must be benchmarked separately')
+    const riskRouting = routingFor(host, tier, { visual, crossvendor })
+    const modelOverride = modelType === undefined ? {} : {
+      modelType, fixRouting: riskRouting, routing: modelTypeRouting(host, modelType, riskRouting),
+    }
+    console.log(JSON.stringify({ host, tier, tierSource, reasons, visual, ...(crossvendor ? { crossvendor } : {}), routing: riskRouting, ...modelOverride }))
   } catch (error) {
     console.error(`model-matrix: ${error.message}`)
     process.exit(2)
