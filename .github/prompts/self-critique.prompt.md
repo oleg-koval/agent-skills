@@ -42,13 +42,15 @@ Findings shape, open rule and stop rule: `references/findings.md`.
    ```
 
    Save the text as `$RUN/target-v1.md`. **Before every round**, check whether the target was
-   superseded (a newer user decision, newer facts, a newer draft). If so, re-snapshot the current
-   text as the next `target-v<N>.md` and critique that, not the stale one.
+   superseded (a newer user decision, source facts, or user-supplied draft). If so, end this target's
+   run and create a fresh run folder for that current user-supplied text, saved as `target-v1.md`.
+   Never compare rounds for a superseded user target with rounds for the current user target or
+   include them together in `status`; agent-authored revisions within the same task remain in this run.
 
    Write your claim list with a real receipt against each claim: a quoted field, a `file:line`
-   whose body you opened, a command and its output. A claim you cannot receipt is already a
-   finding: mark it `unverifiable` yourself. A grep hit, a file name or an endpoint string is not
-   a receipt for what code does.
+   whose body you opened, a command and its output. Give each author claim a stable ID for the run.
+   A claim you cannot receipt is already a finding: mark it `unverifiable` yourself. A grep hit, a
+   file name or an endpoint string is not a receipt for what code does.
 
    **Replay pass.** Check the target against this skill's own rules. Resolve the memory dir as the
    auto-memory dir for the current project, else the repo's `.claude/memory`; if neither exists,
@@ -82,10 +84,14 @@ Findings shape, open rule and stop rule: `references/findings.md`.
 
    Invalid input exits 2 with the errors as JSON: fix the file, not the check. Then run
    `node <skill>/scripts/claim-ledger.mjs status $RUN/findings-v1.json [$RUN/findings-v2.json ...]`.
-   **Stop when** `done` is true (no open load-bearing finding), OR nothing open can be fixed by a
-   revision (say why under "Declined findings"), OR 3 critic rounds have run. Otherwise revise the
-   target, save it as the next `target-v<N>.md`, and run another round. Keep a revision unless it
-   has more open load-bearing findings than the previous round; `status` names the kept round.
+   Pass only rounds for the current user target in this run; when a newer user decision, source fact,
+   or user-supplied draft supersedes it, stop and start a fresh run instead of comparing across user
+   targets. Agent-authored revisions to that same task remain comparable. `status` selects the
+   lowest-open-count round only among those same-task rounds. **Stop when**
+   `done` is true (no open load-bearing finding), OR nothing open can be fixed by a revision (say why
+   under "Declined findings"), OR 3 critic rounds have run. Otherwise revise the answer within the
+   same task, save the next `target-v<N>.md`, and run another round. Keep a revision unless it has
+   more open load-bearing findings than the previous round; `status` names the kept round.
 
    **Cost.** The critic runs on a mid-tier model (Sonnet class). Escalate one tier only when a
    mid-tier round found nothing and the target is load-bearing.
@@ -152,12 +158,15 @@ with nothing.
 > 3. Stress-test the **strongest** load-bearing claim and the text's biggest blind spot. Where is it
 >    over-confident? Where is symptom-level reasoning passing itself off as a proven root cause?
 > 4. Flag any claim you **could not verify** so it is not presented as fact.
+> 5. For each finding, set `author_claim_ids` to the exact IDs of author claims it addresses; use
+>    `[]` when it addresses none. Never infer identity from shared filenames, paths, or generic words.
 >
 > **Output, terse, one fenced JSON block:**
-> - `findings`: each `{ text, load_bearing, status, receipt }` with `status` one of `verified` |
+> - `findings`: each `{ text, load_bearing, status, receipt, author_claim_ids }` with `status` one of `verified` |
 >   `refuted` | `unverifiable` | `inferred` | `missed`. `receipt` is the quoted evidence, required
 >   for `verified` and `refuted`. Use `inferred` when you only reasoned and opened no source. Use
->   `missed` for a related issue or pattern the text does not mention.
+>   `missed` for a related issue or pattern the text does not mention. `author_claim_ids` must be
+>   included even in blind rounds (use `[]` when no author claim IDs were supplied).
 > - `where_wrong`: bullet list, each with its source receipt
 > - `shapes`: for each item in `where_wrong`, the class of reasoning that produced it, stated so it
 >   would apply to a different task ("a conclusion drawn from evidence that does not cover the

@@ -78,6 +78,8 @@ test('summarizeRun reports open load-bearing after round 1 and in the kept round
   assert.deepEqual(summarizeRun(dir), { rounds: 1, open_round1: 1, open_final: 1 })
   writeFindings(dir, 2, findings(finding('f1', true, 'fixed'), finding('f2', false, 'verified')))
   assert.deepEqual(summarizeRun(dir), { rounds: 2, open_round1: 1, open_final: 0 })
+  writeFindings(dir, 3, findings(finding('f1', true, 'refuted'), finding('f2', false, 'verified')))
+  assert.deepEqual(summarizeRun(dir), { rounds: 3, open_round1: 1, open_final: 0 })
 })
 
 test('summarizeRun orders rounds numerically, so v10 follows v9', () => {
@@ -110,6 +112,22 @@ test('summarizeRun marks a malformed legacy ledger invalid and prefers findings 
   assert.deepEqual(summarizeRun(dir), { rounds: 1, invalid: true, legacy: true })
   writeFindings(dir, 1, findings(finding('f1', true, 'verified')))
   assert.deepEqual(summarizeRun(dir), { rounds: 1, open_round1: 0, open_final: 0 })
+})
+
+test('summarizeRun rejects malformed entries inside legacy arrays', () => {
+  const dir = newRun({ root: root(), cwd: '/p', now: at('2026-11-19T21:09:27') })
+  const invalidLedgers = [
+    legacyLedger([null]),
+    legacyLedger([legacyClaim('c1', 'yes', 'verified')]),
+    legacyLedger([{ ...legacyClaim('c1', true, 'refuted'), checked_by: 'inferred' }]),
+    legacyLedger([{ ...legacyClaim('c1', true, 'refuted'), receipt: '' }]),
+    legacyLedger([], [{ id: 'm1', text: 'missed', load_bearing: true }]),
+    legacyLedger([legacyClaim('c1', true, 'verified'), legacyClaim('c1', true, 'verified')]),
+  ]
+  for (const ledger of invalidLedgers) {
+    writeLegacy(dir, 1, ledger)
+    assert.deepEqual(summarizeRun(dir), { rounds: 1, invalid: true, legacy: true })
+  }
 })
 
 test('history lists the newest runs in order and renders a markdown table with a legacy row', () => {

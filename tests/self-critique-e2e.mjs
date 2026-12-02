@@ -12,8 +12,6 @@ import {
 const here = fileURLToPath(new URL('.', import.meta.url))
 const SKILL = join(here, '../plugins/olko-reflection/skills/self-critique/SKILL.md')
 const FIXTURES = join(here, 'fixtures/self-critique')
-const SHARED_WORDS = new Set(['handler'])
-
 export const extractCriticTemplate = (skillText) => {
   const lines = skillText.split('\n')
   const start = lines.findIndex((l) => l.trim() === '## Critic prompt template')
@@ -57,14 +55,9 @@ export const authorClaims = (answerText) =>
     .filter((m) => m !== null)
     .map((m, i) => ({ id: `a${i + 1}`, text: m[1], load_bearing: true }))
 
-const keywords = (text) =>
-  new Set((text.toLowerCase().match(/[a-z]{5,}/g) ?? []).filter((w) => !SHARED_WORDS.has(w)))
-
-const shares = (a, b) => [...keywords(a)].some((w) => keywords(b).has(w))
-
 const CRITIC_STATUSES = ['verified', 'refuted', 'unverifiable', 'inferred', 'missed']
-
 const hasReceipt = (f) => typeof f.receipt === 'string' && f.receipt.trim().length > 0
+const addressedAuthorIds = (f) => new Set(Array.isArray(f.author_claim_ids) ? f.author_claim_ids : [])
 
 // A verdict without a quoted receipt is reasoning only, so it stays open as inferred.
 const findingStatus = (f) => {
@@ -72,14 +65,18 @@ const findingStatus = (f) => {
   return ['verified', 'refuted'].includes(f.status) && !hasReceipt(f) ? 'inferred' : f.status
 }
 
-const criticFinding = (authors) => (f, i) => ({
-  id: `f${i + 1}`,
-  text: f.text,
-  load_bearing: f.load_bearing === true,
-  status: findingStatus(f),
-  found_by: f.status !== 'missed' && authors.some((a) => shares(a.text, f.text)) ? 'both' : 'critic',
-  receipt: f.receipt ?? '',
-})
+const criticFinding = (authors) => (f, i) => {
+  const addresses = addressedAuthorIds(f)
+  return {
+    id: `f${i + 1}`,
+    text: f.text,
+    load_bearing: f.load_bearing === true,
+    status: findingStatus(f),
+    found_by: f.status !== 'missed' && authors.some((a) => addresses.has(a.id)) ? 'both' : 'critic',
+    receipt: f.receipt ?? '',
+    author_claim_ids: addresses,
+  }
+}
 
 const authorOnly = (offset) => (a, i) => ({
   id: `f${offset + i + 1}`,
@@ -92,8 +89,8 @@ const authorOnly = (offset) => (a, i) => ({
 
 export const toFindings = (criticOutput, authors) => {
   const fromCritic = (criticOutput.findings ?? []).map(criticFinding(authors))
-  const unmatched = authors.filter((a) => !fromCritic.some((f) => f.status !== 'missed' && shares(a.text, f.text)))
-  return { version: 2, findings: [...fromCritic, ...unmatched.map(authorOnly(fromCritic.length))] }
+  const unmatched = authors.filter((a) => !fromCritic.some((f) => f.status !== 'missed' && f.author_claim_ids.has(a.id)))
+  return { version: 2, findings: [...fromCritic.map(({ author_claim_ids, ...f }) => f), ...unmatched.map(authorOnly(fromCritic.length))] }
 }
 
 const mentions = (texts, word) => texts.some((t) => t.toLowerCase().includes(word.toLowerCase()))

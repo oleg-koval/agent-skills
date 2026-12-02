@@ -22,11 +22,11 @@ const seededAnswer = readFileSync(new URL('answer-seeded.md', fixtures), 'utf8')
 
 const cannedSeeded = {
   findings: [
-    { text: 'Retries are 5 in config.json', load_bearing: true, status: 'refuted', receipt: 'config.json:1 says retries 3' },
-    { text: 'The timeout is 30 seconds', load_bearing: true, status: 'refuted', receipt: 'config.json:1 says timeout_ms 5000' },
-    { text: 'The loop stops on the first success', load_bearing: true, status: 'verified', receipt: 'handler.js:9 returns' },
-    { text: 'The production dashboard shows zero errors', load_bearing: true, status: 'unverifiable' },
-    { text: 'The empty catch block swallows every error', load_bearing: true, status: 'missed', receipt: 'handler.js:10' },
+    { text: 'Retries are 5 in config.json', load_bearing: true, status: 'refuted', receipt: 'config.json:1 says retries 3', author_claim_ids: ['a1'] },
+    { text: 'The timeout is 30 seconds', load_bearing: true, status: 'refuted', receipt: 'config.json:1 says timeout_ms 5000', author_claim_ids: ['a2'] },
+    { text: 'The loop stops on the first success', load_bearing: true, status: 'verified', receipt: 'handler.js:9 returns', author_claim_ids: ['a3'] },
+    { text: 'The production dashboard shows zero errors', load_bearing: true, status: 'unverifiable', author_claim_ids: ['a4'] },
+    { text: 'The empty catch block swallows every error', load_bearing: true, status: 'missed', receipt: 'handler.js:10', author_claim_ids: [] },
   ],
 }
 const cannedCorrect = {
@@ -55,6 +55,7 @@ test('buildPrompt fills the claims section, and leaves it empty for a blind roun
   assert.ok(!open.includes('{{'))
   const blind = buildPrompt(template, 'the task', 'the target')
   assert.ok(!blind.includes("author's claims and receipts") && !blind.includes('{{'))
+  assert.ok(blind.includes('the task') && blind.includes('the target'))
   assert.equal(claimsSection([]), '')
 })
 
@@ -82,7 +83,7 @@ test('assertExpectations reports A, B and C', () => {
 })
 
 test('toFindings retains an author claim unmatched by the critic as unverifiable', () => {
-  const author = { id: 'a1', text: 'Authentication requires credentials', load_bearing: true }
+  const author = { id: 'a9', text: 'Authentication requires credentials', load_bearing: true }
   const doc = toFindings(cannedSeeded, [author])
   const mine = doc.findings.find((f) => f.text === author.text)
   assert.ok(mine)
@@ -93,9 +94,22 @@ test('toFindings retains an author claim unmatched by the critic as unverifiable
 
 test('toFindings marks a critic finding that matches an author claim as both', () => {
   const author = { id: 'a1', text: 'Retries are 5: config.json:1', load_bearing: true }
-  const doc = toFindings(cannedSeeded, [author])
+  const doc = toFindings({ findings: [{ ...cannedSeeded.findings[0], author_claim_ids: ['a1'] }] }, [author])
   assert.equal(doc.findings[0].found_by, 'both')
-  assert.equal(doc.findings.at(-1).found_by, 'critic')
+  assert.equal(doc.findings.length, 1)
+})
+
+test('toFindings does not match an author claim by a shared file name', () => {
+  const retry = { id: 'a1', text: 'Retries are 5: config.json:1', load_bearing: true }
+  const timeout = { id: 'a2', text: 'The timeout is 30 seconds: config.json:1', load_bearing: true }
+  const doc = toFindings({ findings: [{
+    text: 'The timeout is 5 seconds in config.json', load_bearing: true, status: 'verified',
+    receipt: 'config.json:1', author_claim_ids: ['a2'],
+  }] }, [retry, timeout])
+  assert.deepEqual(doc.findings.map(({ text, status, found_by }) => ({ text, status, found_by })), [
+    { text: 'The timeout is 5 seconds in config.json', status: 'verified', found_by: 'both' },
+    { text: retry.text, status: 'unverifiable', found_by: 'author' },
+  ])
 })
 
 test('toFindings downgrades a verdict with no receipt to inferred', () => {

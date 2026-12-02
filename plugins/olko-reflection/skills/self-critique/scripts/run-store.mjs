@@ -86,7 +86,23 @@ const readJson = (path) => {
 }
 
 const isRecord = (v) => typeof v === 'object' && v !== null && !Array.isArray(v)
-const isLegacyLedger = (l) => isRecord(l) && Array.isArray(l.claims) && Array.isArray(l.missed)
+const isText = (v) => typeof v === 'string' && v.length > 0
+const LEGACY_ORIGINS = ['author', 'critic', 'both']
+const LEGACY_STATUSES = ['verified', 'refuted', 'unverifiable', 'inferred']
+const LEGACY_CHECKERS = ['command', 'read', 'inferred']
+const validLegacyClaim = (c) => isRecord(c) &&
+  isText(c.id) && isText(c.text) && typeof c.load_bearing === 'boolean' &&
+  LEGACY_ORIGINS.includes(c.origin) && LEGACY_STATUSES.includes(c.status) && LEGACY_CHECKERS.includes(c.checked_by) &&
+  !(['verified', 'refuted'].includes(c.status) && c.checked_by === 'inferred') &&
+  !(['verified', 'refuted'].includes(c.status) && !(typeof c.receipt === 'string' && c.receipt.trim().length > 0))
+const validLegacyMiss = (m) => isRecord(m) &&
+  isText(m.id) && isText(m.text) && typeof m.load_bearing === 'boolean' && LEGACY_CHECKERS.includes(m.checked_by)
+const isLegacyLedger = (l) => {
+  if (!isRecord(l) || !Array.isArray(l.claims) || !l.claims.every(validLegacyClaim) ||
+    !Array.isArray(l.missed) || !l.missed.every(validLegacyMiss)) return false
+  const ids = [...l.claims, ...l.missed].map((entry) => entry.id)
+  return new Set(ids).size === ids.length
+}
 
 // A v1 ledger has no open/closed flag: load-bearing claims not verified, plus every load-bearing miss.
 const legacyOpenLoadBearing = (l) =>
