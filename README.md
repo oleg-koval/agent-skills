@@ -533,9 +533,10 @@ layout, the first-run walkthrough, and the contract callers follow when writing 
 Every file above is generated from `catalog/skills.json` by `./scripts/build-adapters.sh`.
 Never edit one by hand: CI regenerates and fails on any difference.
 The maintained `scripts/install-hermes-symlinks.sh` makes the Hermes pointers usable by its skills loader.
+When copying a standalone prompt or rule, keep any linked package references at their repository-relative paths.
 
 Generated adapter coverage follows each skill's `adapters` array in `catalog/skills.json`.
-Current counts are Claude 68, Grok 65, Cursor 64, Copilot 62, Codex 65, Windsurf 49, Kiro 49,
+Current counts are Claude 68, Grok 66, Cursor 64, Copilot 63, Codex 65, Windsurf 50, Kiro 50,
 Pi 5, and Hermes 71. The Claude marketplace also lists the canonical plugin packages.
 
 ## Local validation
