@@ -1,3 +1,11 @@
+# [1.102.0](https://github.com/oleg-koval/agent-skills/compare/v1.101.0...v1.102.0) (2026-12-02)
+
+
+### ✨ Features
+
+* **skills:** complete Beautiful Evidence adapter coverage ([#254](https://github.com/oleg-koval/agent-skills/issues/254)) ([f6a371a](https://github.com/oleg-koval/agent-skills/commit/f6a371a89bc6587425c6ef6ef3b616ea99e03d53))
+* **skills:** package Beautiful Evidence for Claude and Cursor ([#253](https://github.com/oleg-koval/agent-skills/issues/253)) ([3da5a5a](https://github.com/oleg-koval/agent-skills/commit/3da5a5af1e894ad7e03d8f588038917890c6e019))
+
 # [1.101.0](https://github.com/oleg-koval/agent-skills/compare/v1.100.0...v1.101.0) (2026-12-02)
 
 
