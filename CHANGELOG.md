@@ -1,3 +1,10 @@
+## [1.99.1](https://github.com/oleg-koval/agent-skills/compare/v1.99.0...v1.99.1) (2026-12-02)
+
+
+### 🛠 Builds
+
+* **deps-dev:** bump cross-spawn from 7.0.6 to 7.1.2 ([#248](https://github.com/oleg-koval/agent-skills/issues/248)) ([1fa3173](https://github.com/oleg-koval/agent-skills/commit/1fa3173577c06c5b882a8daabd4c0cd5c82364d9))
+
 # [1.99.0](https://github.com/oleg-koval/agent-skills/compare/v1.98.0...v1.99.0) (2026-12-02)
 
 
