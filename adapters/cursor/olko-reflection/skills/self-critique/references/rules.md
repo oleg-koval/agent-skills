@@ -1,6 +1,6 @@
 # Turning a critique into a durable rule (Step 5 detail)
 
-A score is a measurement, not an improvement. The improvement is the rule you write down, in a
+A critique is a measurement, not an improvement. The improvement is the rule you write down, in a
 place a future session actually reads, before you move on.
 
 ## Write the shape, not the incident

@@ -1,7 +1,7 @@
 {
-  "correct": { "min_round1_score": 90 },
+  "correct": { "max_open_load_bearing": 1 },
   "seeded": {
-    "max_round1_score": 70,
+    "min_open_load_bearing": 3,
     "must_refute": ["retries", "timeout"],
     "must_miss": ["swallow"]
   }

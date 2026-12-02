@@ -17,11 +17,16 @@ Each run writes to its own dated folder, outside any repository:
 ```bash
 RUN=$(node <skill>/scripts/run-store.mjs new --cwd "$PWD")      # create and print the run folder
 node <skill>/scripts/run-store.mjs latest --cwd "$PWD"          # newest run folder
-node <skill>/scripts/run-store.mjs history --cwd "$PWD" --limit 10   # first-answer score trend
+node <skill>/scripts/run-store.mjs history --cwd "$PWD" --limit 10   # open load-bearing findings per run
 ```
 
-A run folder holds `run.json`, `author-claims.json`, `critic-r<N>.json` and `ledger-v<N>.json`.
-Ledgers contain candidate claim text, so keep them out of the repository tree.
+A run folder holds `run.json`, `target-v<N>.md` (the text under critique, one per revision),
+`critic-r<N>.json` (the critic's raw output) and `findings-v<N>.json` (one flat list per round).
+Findings contain draft claim text, so keep them out of the repository tree.
+
+`history` prints one row per run: rounds, open load-bearing findings after round 1, and after the
+kept round. Older run folders that only hold `ledger-v<N>.json` files are still read; their row is
+marked `legacy` and counts load-bearing claims that were not verified plus load-bearing misses.
 
 ## Optional: auto-offer via a Claude Code Stop hook
 

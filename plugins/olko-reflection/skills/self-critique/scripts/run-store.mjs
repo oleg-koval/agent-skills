@@ -6,10 +6,12 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { pathToFileURL } from 'node:url'
-import { statusOf, validateLedger } from './claim-ledger.mjs'
+import { keptIndex, openCounts, validateFindings } from './claim-ledger.mjs'
 
 const RUN_NAME = /^\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}(-\d+)?$/
-const LEDGER_FILE = /^ledger-v(\d+)\.json$/
+const FINDINGS_FILE = /^findings-v(\d+)\.json$/
+// v1 run folders hold claims+missed ledgers; they are read for history only.
+const LEGACY_FILE = /^ledger-v(\d+)\.json$/
 
 export const stateRoot = (env = process.env) =>
   env.SELF_CRITIQUE_STATE_DIR || join(env.XDG_STATE_HOME || join(homedir(), '.local', 'state'), 'self-critique')
@@ -69,13 +71,13 @@ export const latestRun = ({ root, cwd }) => {
   return last === undefined ? null : join(project, last)
 }
 
-const ledgerFiles = (dir) =>
+const roundFiles = (dir, pattern) =>
   readdirSync(dir)
-    .flatMap((f) => (LEDGER_FILE.test(f) ? [[Number(LEDGER_FILE.exec(f)[1]), f]] : []))
+    .flatMap((f) => (pattern.test(f) ? [[Number(pattern.exec(f)[1]), f]] : []))
     .sort((a, b) => a[0] - b[0])
     .map(([, f]) => f)
 
-const readLedger = (path) => {
+const readJson = (path) => {
   try {
     return JSON.parse(readFileSync(path, 'utf8'))
   } catch {
@@ -83,12 +85,31 @@ const readLedger = (path) => {
   }
 }
 
+const isRecord = (v) => typeof v === 'object' && v !== null && !Array.isArray(v)
+const isLegacyLedger = (l) => isRecord(l) && Array.isArray(l.claims) && Array.isArray(l.missed)
+
+// A v1 ledger has no open/closed flag: load-bearing claims not verified, plus every load-bearing miss.
+const legacyOpenLoadBearing = (l) =>
+  l.claims.filter((c) => c?.load_bearing === true && c.status !== 'verified').length +
+  l.missed.filter((m) => m?.load_bearing === true).length
+
+const counts = (open) => ({
+  rounds: open.length,
+  open_round1: open[0],
+  open_final: open[open.reduce((best, n, i) => (n <= open[best] ? i : best), 0)],
+})
+
 export const summarizeRun = (dir) => {
-  const ledgers = ledgerFiles(dir).map((f) => readLedger(join(dir, f)))
-  if (ledgers.length === 0) return { rounds: 0 }
-  if (ledgers.some((l) => l === null || validateLedger(l).length > 0)) return { rounds: ledgers.length, invalid: true }
-  const { first_score, final_score, open } = statusOf(ledgers)
-  return { rounds: ledgers.length, first_score, final_score, open_load_bearing: open.load_bearing }
+  const findings = roundFiles(dir, FINDINGS_FILE).map((f) => readJson(join(dir, f)))
+  if (findings.length > 0) {
+    if (findings.some((d) => validateFindings(d).length > 0)) return { rounds: findings.length, invalid: true }
+    const kept = findings[keptIndex(findings)]
+    return { rounds: findings.length, open_round1: openCounts(findings[0]).load_bearing, open_final: openCounts(kept).load_bearing }
+  }
+  const legacy = roundFiles(dir, LEGACY_FILE).map((f) => readJson(join(dir, f)))
+  if (legacy.length === 0) return { rounds: 0 }
+  if (!legacy.every(isLegacyLedger)) return { rounds: legacy.length, invalid: true, legacy: true }
+  return { ...counts(legacy.map(legacyOpenLoadBearing)), legacy: true }
 }
 
 export const history = ({ root, cwd, limit = 10 }) => {
@@ -100,13 +121,15 @@ export const history = ({ root, cwd, limit = 10 }) => {
 
 const cellOf = (v) => (v === undefined ? '-' : String(v))
 
+const finalCell = (r) => (r.invalid ? 'invalid' : cellOf(r.open_final))
+
 const rowOf = (r) =>
-  `| ${[r.run, r.rounds, r.first_score, r.final_score, r.invalid ? 'invalid ledger' : r.open_load_bearing].map(cellOf).join(' | ')} |`
+  `| ${[r.legacy ? `${r.run} (legacy)` : r.run, r.rounds, r.invalid ? '-' : r.open_round1, finalCell(r)].map(cellOf).join(' | ')} |`
 
 export const historyMarkdown = (rows) =>
   [
-    '| run | rounds | first-answer score | final score | open load-bearing |',
-    '| --- | --- | --- | --- | --- |',
+    '| run | rounds | open load-bearing (round 1) | open load-bearing (final) |',
+    '| --- | --- | --- | --- |',
     ...rows.map(rowOf),
   ].join('\n')
 

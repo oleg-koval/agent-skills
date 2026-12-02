@@ -52,8 +52,8 @@ const reason =
   'That was a substantial answer. Before ending the turn, append exactly ONE short line ' +
   'offering the user a "critical-thinking review": ask whether they want you to run /self-critique ' +
   '(spawn an adversarial critic agent that challenges this answer, checks similar issues, finds ' +
-  'patterns, and reports where you were wrong, iterations-to-satisfy, the numeric improvement, and a ' +
-  'final score). The offer line MUST contain the phrase "critical-thinking review". Do NOT run the ' +
+  'patterns, and reports where you were wrong, iterations-to-satisfy, and the open problems that ' +
+  'matter). The offer line MUST contain the phrase "critical-thinking review". Do NOT run the ' +
   'critique now and do not re-explain the answer. Just offer it, then stop.';
 
 process.stdout.write(JSON.stringify({ decision: 'block', reason }));

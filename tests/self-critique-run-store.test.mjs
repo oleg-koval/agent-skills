@@ -18,14 +18,19 @@ import {
 
 const script = fileURLToPath(new URL('../plugins/olko-reflection/skills/self-critique/scripts/run-store.mjs', import.meta.url))
 
-const claim = (id, lb, status) => ({
-  id, text: `claim ${id}`, load_bearing: lb, origin: 'both', status,
-  checked_by: status === 'inferred' ? 'inferred' : 'read', receipt: 'file:1',
+const finding = (id, lb, status) => ({
+  id, text: `finding ${id}`, load_bearing: lb, status, found_by: 'both', receipt: 'file:1',
 })
-const ledger = (...claims) => ({ version: 1, claims, missed: [] })
+const findings = (...items) => ({ version: 2, findings: items })
+// v1 shapes, as written by older runs
+const legacyClaim = (id, lb, status) => ({
+  id, text: `claim ${id}`, load_bearing: lb, origin: 'both', status, checked_by: 'read', receipt: 'file:1',
+})
+const legacyLedger = (claims, missed = []) => ({ version: 1, claims, missed })
 const root = () => mkdtempSync(join(tmpdir(), 'run-store-'))
 const at = (iso) => new Date(`${iso}Z`)
-const writeLedger = (dir, n, value) => writeFileSync(join(dir, `ledger-v${n}.json`), JSON.stringify(value))
+const writeFindings = (dir, n, value) => writeFileSync(join(dir, `findings-v${n}.json`), JSON.stringify(value))
+const writeLegacy = (dir, n, value) => writeFileSync(join(dir, `ledger-v${n}.json`), JSON.stringify(value))
 
 test('stateRoot prefers SELF_CRITIQUE_STATE_DIR, then XDG_STATE_HOME, then ~/.local/state', () => {
   assert.equal(stateRoot({ SELF_CRITIQUE_STATE_DIR: '/a', XDG_STATE_HOME: '/b' }), '/a')
@@ -66,39 +71,61 @@ test('latestRun returns the newest run, null when there are none, and ignores st
   assert.equal(latestRun({ root: r, cwd: '/other' }), null)
 })
 
-test('summarizeRun computes first-answer score, final score and open load-bearing from the ledgers', () => {
+test('summarizeRun reports open load-bearing after round 1 and in the kept round', () => {
   const dir = newRun({ root: root(), cwd: '/p', now: at('2026-11-19T21:09:27') })
   assert.deepEqual(summarizeRun(dir), { rounds: 0 })
-  writeLedger(dir, 1, ledger(claim('c1', true, 'refuted'), claim('c2', false, 'verified')))
-  assert.deepEqual(summarizeRun(dir), { rounds: 1, first_score: 75, final_score: 75, open_load_bearing: 1 })
-  writeLedger(dir, 2, ledger(claim('c1', true, 'verified'), claim('c2', false, 'verified')))
-  assert.deepEqual(summarizeRun(dir), { rounds: 2, first_score: 75, final_score: 100, open_load_bearing: 0 })
+  writeFindings(dir, 1, findings(finding('f1', true, 'refuted'), finding('f2', false, 'verified')))
+  assert.deepEqual(summarizeRun(dir), { rounds: 1, open_round1: 1, open_final: 1 })
+  writeFindings(dir, 2, findings(finding('f1', true, 'fixed'), finding('f2', false, 'verified')))
+  assert.deepEqual(summarizeRun(dir), { rounds: 2, open_round1: 1, open_final: 0 })
 })
 
-test('summarizeRun orders ledgers numerically, so v10 follows v9 (lexically v10 would come first)', () => {
+test('summarizeRun orders rounds numerically, so v10 follows v9', () => {
   const dir = newRun({ root: root(), cwd: '/p', now: at('2026-11-19T21:09:27') })
-  writeLedger(dir, 10, ledger(claim('c1', true, 'verified')))
-  writeLedger(dir, 9, ledger(claim('c1', true, 'refuted')))
-  assert.deepEqual(summarizeRun(dir), { rounds: 2, first_score: 75, final_score: 100, open_load_bearing: 0 })
+  writeFindings(dir, 10, findings(finding('f1', true, 'fixed')))
+  writeFindings(dir, 9, findings(finding('f1', true, 'refuted')))
+  assert.deepEqual(summarizeRun(dir), { rounds: 2, open_round1: 1, open_final: 0 })
 })
 
-test('summarizeRun flags an unreadable or invalid ledger instead of throwing', () => {
+test('summarizeRun flags an unreadable or invalid findings file instead of throwing', () => {
   const dir = newRun({ root: root(), cwd: '/p', now: at('2026-11-19T21:09:27') })
-  writeFileSync(join(dir, 'ledger-v1.json'), '{not json')
+  writeFileSync(join(dir, 'findings-v1.json'), '{not json')
   assert.deepEqual(summarizeRun(dir), { rounds: 1, invalid: true })
 })
 
-test('history lists the newest runs in order and renders a markdown table', () => {
+test('summarizeRun reads a legacy v1 run: load-bearing claims not verified plus load-bearing misses', () => {
+  const dir = newRun({ root: root(), cwd: '/p', now: at('2026-11-19T21:09:27') })
+  writeLegacy(dir, 1, legacyLedger(
+    [legacyClaim('c1', true, 'refuted'), legacyClaim('c2', true, 'verified'), legacyClaim('c3', false, 'refuted'), legacyClaim('c4', true, 'inferred')],
+    [{ id: 'm1', text: 'x', load_bearing: true, checked_by: 'read' }, { id: 'm2', text: 'y', load_bearing: false, checked_by: 'read' }],
+  ))
+  assert.deepEqual(summarizeRun(dir), { rounds: 1, open_round1: 3, open_final: 3, legacy: true })
+  writeLegacy(dir, 2, legacyLedger([legacyClaim('c1', true, 'verified')]))
+  assert.deepEqual(summarizeRun(dir), { rounds: 2, open_round1: 3, open_final: 0, legacy: true })
+})
+
+test('summarizeRun marks a malformed legacy ledger invalid and prefers findings files when both exist', () => {
+  const dir = newRun({ root: root(), cwd: '/p', now: at('2026-11-19T21:09:27') })
+  writeLegacy(dir, 1, { version: 1 })
+  assert.deepEqual(summarizeRun(dir), { rounds: 1, invalid: true, legacy: true })
+  writeFindings(dir, 1, findings(finding('f1', true, 'verified')))
+  assert.deepEqual(summarizeRun(dir), { rounds: 1, open_round1: 0, open_final: 0 })
+})
+
+test('history lists the newest runs in order and renders a markdown table with a legacy row', () => {
   const r = root()
   const first = newRun({ root: r, cwd: '/p', now: at('2026-11-19T21:09:27') })
-  writeLedger(first, 1, ledger(claim('c1', true, 'refuted')))
+  writeLegacy(first, 1, legacyLedger([legacyClaim('c1', true, 'refuted')]))
   const second = newRun({ root: r, cwd: '/p', now: at('2026-11-20T08:00:00') })
-  writeLedger(second, 1, ledger(claim('c1', true, 'verified')))
+  writeFindings(second, 1, findings(finding('f1', true, 'refuted')))
+  writeFindings(second, 2, findings(finding('f1', true, 'fixed')))
   newRun({ root: r, cwd: '/p', now: at('2026-11-21T08:00:00') })
   assert.deepEqual(history({ root: r, cwd: '/p', limit: 2 }).map((h) => h.run), ['2026-11-20T08-00-00', '2026-11-21T08-00-00'])
   const table = historyMarkdown(history({ root: r, cwd: '/p' }))
-  assert.match(table, /\| 2026-11-19T21-09-27 \| 1 \| 75 \| 75 \| 1 \|/)
-  assert.match(table, /\| 2026-11-21T08-00-00 \| 0 \| - \| - \| - \|/)
+  assert.match(table, /^\| run \| rounds \| open load-bearing \(round 1\) \| open load-bearing \(final\) \|$/m)
+  assert.match(table, /\| 2026-11-19T21-09-27 \(legacy\) \| 1 \| 1 \| 1 \|/)
+  assert.match(table, /\| 2026-11-20T08-00-00 \| 2 \| 1 \| 0 \|/)
+  assert.match(table, /\| 2026-11-21T08-00-00 \| 0 \| - \| - \|/)
 })
 
 test('cli new, latest and history work against SELF_CRITIQUE_STATE_DIR', () => {
@@ -112,7 +139,7 @@ test('cli new, latest and history work against SELF_CRITIQUE_STATE_DIR', () => {
   const dir = created.stdout.trim()
   assert.ok(dir.startsWith(r) && existsSync(join(dir, 'run.json')))
   assert.equal(run('latest', '--cwd', '/p').stdout.trim(), dir)
-  assert.match(run('history', '--cwd', '/p').stdout, /\| run \| rounds \| first-answer score/)
+  assert.match(run('history', '--cwd', '/p').stdout, /\| run \| rounds \| open load-bearing \(round 1\)/)
   assert.equal(run('new').status, 2)
   assert.equal(run('bogus', '--cwd', '/p').status, 2)
 })
