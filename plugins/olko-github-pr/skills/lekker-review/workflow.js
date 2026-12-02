@@ -481,7 +481,7 @@ function dimensionsFor(depth, ROUTE, leanMedium) {
   return [
     { key: 'quality',        file: 'quality.md',        route: ROUTE.specialist,
       extraFiles: consolidated ? separate.map(({ file }) => file) : [] },
-    { key: 'implementation', file: 'implementation.md', route: ROUTE.specialist },
+    { key: 'implementation', file: 'implementation.md', route: ROUTE.implementation ?? ROUTE.specialist },
     ...(consolidated ? [] : separate),
     { key: 'test-quality',   file: 'test-quality.md',   route: ROUTE.specialist },
     { key: 'project-rules',  file: 'project-rules.md',  route: ROUTE.rules },
@@ -682,8 +682,11 @@ const ROUTE = {
   critic:     routeOf(routing, 'critic',     { model: 'sonnet' }),
   prover:     routeOf(routing, 'prover',     { model: 'sonnet', effort: 'high' }),
 }
-const routeLabel = Object.keys(ROUTE).map(function(role) {
-  return `${role}=${ROUTE[role].model}${ROUTE[role].effort ? '/' + ROUTE[role].effort : ''}${ROUTE[role].vendor ? '@' + ROUTE[role].vendor : ''}`
+const reviewRoutes = routing?.implementation
+  ? { ...ROUTE, implementation: routeOf(routing, 'implementation', ROUTE.specialist) }
+  : ROUTE
+const routeLabel = Object.keys(reviewRoutes).map(function(role) {
+  return `${role}=${reviewRoutes[role].model}${reviewRoutes[role].effort ? '/' + reviewRoutes[role].effort : ''}${reviewRoutes[role].vendor ? '@' + reviewRoutes[role].vendor : ''}`
 }).join(' ')
 
 if (!repoSlug || (!prNumber && !targetLabelArg) || !depth || !diffFile || !contextFile || !promptDir) {
@@ -844,11 +847,11 @@ const budgetAtStart = budget.spent()
   // -------------------------------------------------------------------------
 
   log(`routing: ${routing ? 'tiered' : 'defaults'} ${routeLabel}`)
-  Object.keys(ROUTE).forEach(function(role) {
-    decide('route', `${role} -> ${ROUTE[role].vendor ? ROUTE[role].vendor + ' ' : ''}${ROUTE[role].model}${ROUTE[role].effort ? ' ' + ROUTE[role].effort : ''}`,
+  Object.keys(reviewRoutes).forEach(function(role) {
+    decide('route', `${role} -> ${reviewRoutes[role].vendor ? reviewRoutes[role].vendor + ' ' : ''}${reviewRoutes[role].model}${reviewRoutes[role].effort ? ' ' + reviewRoutes[role].effort : ''}`,
       routing ? 'risk tier routing' : 'default model')
   })
-  const dimensions = dimensionsFor(depth, ROUTE, leanMedium)
+  const dimensions = dimensionsFor(depth, reviewRoutes, leanMedium)
 
   const wtDisplay = worktreePath || 'null (scan mode: diff only)'
 
@@ -1430,7 +1433,7 @@ const budgetAtStart = budget.spent()
     mockSmells:        Array.isArray(testQualityResult.mockSmells) ? testQualityResult.mockSmells : [],
     outputTokens:      budget.spent() - budgetAtStart,
     turnTokensTotal:   budget.spent(),
-    routing:           ROUTE,
+    routing:           reviewRoutes,
     crossvendorAgents,
     crossvendorFallbacks,
     decisions,

@@ -1060,3 +1060,21 @@ test('ranked Deep critic selects three distinct angles in the reported order', a
       (rankedCritic ? [30, 10, 20] : [30, 30, 10, 20, 40]).map(line => `critic-reexamine:a.js:${line}`))
   }
 })
+
+test('implementation uses its explicit modeltype route and returns that route', async () => {
+  const models = new Map()
+  const { result } = await runScenario({
+    worktreePath: '/tmp/fake-worktree',
+    extraArgs: { routing: {
+      specialist: { model: 'sonnet', effort: 'high' },
+      implementation: { model: 'opus', effort: 'high' },
+    } },
+    respond: ({ options }) => {
+      models.set(options.label, options.model)
+      return { findings: [] }
+    },
+  })
+  assert.equal(models.get('review:implementation'), 'opus')
+  assert.equal(models.get('review:quality'), 'sonnet')
+  assert.deepEqual(result.routing.implementation, { model: 'opus', effort: 'high' })
+})

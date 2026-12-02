@@ -138,3 +138,32 @@ test('cli --crossvendor adds vendor to the gate roles; without the flag the outp
   assert.equal('crossvendor' in plain, false)
   assert.ok(Object.values(plain.routing).every(c => c.vendor === undefined))
 })
+
+test('modeltype applies the host mapping while preserving helpers and fix routes', () => {
+  const cases = [
+    ['claude', 'low', 'sonnet', 'sonnet', 'high'],
+    ['claude', 'mid', 'sonnet', 'opus', 'high'],
+    ['claude', 'frontier', 'opus', 'opus', 'high'],
+    ['codex', 'low', 'gpt-6-luna', 'gpt-6-luna', 'high'],
+    ['codex', 'mid', 'gpt-6.1-terra', 'gpt-6.1-terra', 'medium'],
+    ['codex', 'frontier', 'gpt-6.2-sol', 'gpt-6.2-sol', 'medium'],
+  ]
+  for (const [host, tier, model, logic, effort] of cases) {
+    const { routing, fixRouting, modelType } = JSON.parse(execFileSync(process.execPath, [
+      script, '--host', host, '--modeltype', tier,
+    ], { encoding: 'utf8' }))
+    const baseline = routingFor(host, 'standard')
+    assert.deepEqual(fixRouting, baseline)
+    assert.equal(modelType, tier)
+    for (const role of ['specialist', 'rules', 'verifier', 'critic', 'prover']) {
+      assert.deepEqual(routing[role], { model, effort })
+    }
+    assert.equal(routing.implementation.model, logic)
+    for (const role of ['triage', 'housekeeping', 'fixer']) assert.deepEqual(routing[role], baseline[role])
+  }
+  for (const args of [[], ['unknown'], ['mid', '--crossvendor']]) {
+    assert.throws(() => execFileSync(process.execPath, [script, '--host', 'claude', '--modeltype', ...args], {
+      stdio: 'pipe',
+    }), error => error.status === 2)
+  }
+})

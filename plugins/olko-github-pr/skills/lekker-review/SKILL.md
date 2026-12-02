@@ -45,7 +45,7 @@ metadata:
     - multi-agent
     - workflow
     - quality
-argument-hint: "<github-pr-url | repo pr-number | repo pr-title | branch [ref]> [scan|medium|deep|deps] [--post] [--fix] [--base <ref>] [--risk routine|standard|large|elevated|critical] [--crossvendor] [--risk-depth-candidate] [--quiet-decisions]"
+argument-hint: "<github-pr-url | repo pr-number | repo pr-title | branch [ref]> [scan|medium|deep|deps] [--post] [--fix] [--base <ref>] [--risk routine|standard|large|elevated|critical] [--crossvendor] [--modeltype low|mid|frontier] [--risk-depth-candidate] [--quiet-decisions]"
 ---
 
 # Lekker Review
@@ -353,6 +353,22 @@ under "Models and effort".
 
 **`--risk routine|standard|large|elevated|critical` flag:** parse and pass to
 `model-matrix.mjs` as `--risk`. It overrides the detected tier, never the depth.
+
+**`--modeltype low|mid|frontier`** is an explicit native-engine benchmark
+override. Pass it to `model-matrix.mjs` before the `--` separator using the
+already detected HOST. Reject a missing or unknown value, revmux, and
+`--crossvendor`. Stop on mapping errors instead of falling back. When omitted,
+keep the existing risk-based routes until benchmark promotion. The first
+candidate tier to benchmark is `low`.
+
+Use `ROUTING.implementation` for the implementation reviewer when present
+(including Codex native fan-out); use the regular specialist route otherwise.
+Use the remaining review routes as returned, including unchanged triage and
+housekeeping. Pass `ROUTING_RESULT.fixRouting ?? ROUTING` into fix mode.
+For an explicit model tier, save the matrix JSON as `model-routing.json` and
+attach it to the run log. Record the tier and the host-reported model for each
+executed review seat when available. Label routes without host confirmation
+as configured and report actual models as unavailable.
 
 **`--crossvendor` flag:** pass `--crossvendor` to `model-matrix.mjs`. The gate
 roles (verifier, which also covers critic re-examine, critic-verify and the fix
@@ -1414,7 +1430,7 @@ Read `references/fix-mode.md` and follow it. Shape of the run:
    scriptPath: <scratchpad>/fix-workflow.js
    args: { repoSlug, prNumber, targetLabel, worktreePath, diffFile, contextFile,
            promptDir, findings: [<selected findings verbatim>], acList,
-           routing: ROUTING, vendorBridge }
+           routing: ROUTING_RESULT?.fixRouting ?? ROUTING, vendorBridge }
    ```
    `vendorBridge` is only set under `--crossvendor`; the fix verifier then runs on
    the other vendor and returns `crossvendorAgents` / `crossvendorFallbacks`.
