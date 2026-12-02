@@ -53,6 +53,10 @@ export const PLUGIN_ASSIGNMENT = {
     skills: ['cloudflare-block-countries', 'search-console-indexing-audit',
              'docs-index-keeper', 'website-analytics-bootstrap', 'evidence-dashboards'],
   },
+  'olko-beautiful-evidence': {
+    description: 'Create and review evidence displays across charts, images, diagrams, reports, and slides.',
+    skills: ['beautiful-evidence'],
+  },
 }
 
 /**
