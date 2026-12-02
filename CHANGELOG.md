@@ -1,3 +1,11 @@
+# [1.101.0](https://github.com/oleg-koval/agent-skills/compare/v1.100.0...v1.101.0) (2026-12-02)
+
+
+### ✨ Features
+
+* **lekker:** stage explicit native review model tiers ([#251](https://github.com/oleg-koval/agent-skills/issues/251)) ([d9dd4c9](https://github.com/oleg-koval/agent-skills/commit/d9dd4c966cd071721811f9a042321073b8ad36ce))
+* **skills:** add the Beautiful Evidence plugin ([#252](https://github.com/oleg-koval/agent-skills/issues/252)) ([df4a76b](https://github.com/oleg-koval/agent-skills/commit/df4a76b40b2cc929be87b32f36095de9777d74a8))
+
 # [1.100.0](https://github.com/oleg-koval/agent-skills/compare/v1.99.1...v1.100.0) (2026-12-02)
 
 
