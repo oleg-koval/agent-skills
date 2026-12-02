@@ -1,3 +1,10 @@
+# [1.99.0](https://github.com/oleg-koval/agent-skills/compare/v1.98.0...v1.99.0) (2026-12-02)
+
+
+### ✨ Features
+
+* **lekker:** stage risk-based automatic depth selection ([#249](https://github.com/oleg-koval/agent-skills/issues/249)) ([0957702](https://github.com/oleg-koval/agent-skills/commit/0957702d6466be79648cdd2d3c26c12304784005))
+
 # [1.98.0](https://github.com/oleg-koval/agent-skills/compare/v1.97.0...v1.98.0) (2026-12-01)
 
 
