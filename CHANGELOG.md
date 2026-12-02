@@ -1,3 +1,10 @@
+# [1.100.0](https://github.com/oleg-koval/agent-skills/compare/v1.99.1...v1.100.0) (2026-12-02)
+
+
+### ✨ Features
+
+* **reflection:** wrap-up says whether the session can close ([#250](https://github.com/oleg-koval/agent-skills/issues/250)) ([2c499cc](https://github.com/oleg-koval/agent-skills/commit/2c499cccf02b18caa72450cee64e3fbd6434382b))
+
 ## [1.99.1](https://github.com/oleg-koval/agent-skills/compare/v1.99.0...v1.99.1) (2026-12-02)
 
 
