@@ -534,10 +534,9 @@ Every file above is generated from `catalog/skills.json` by `./scripts/build-ada
 Never edit one by hand: CI regenerates and fails on any difference.
 The maintained `scripts/install-hermes-symlinks.sh` makes the Hermes pointers usable by its skills loader.
 
-Coverage is per skill, not uniform. Each skill's `adapters` array in `catalog/skills.json`
-decides which targets it ships to, so the file counts differ per target: Claude 67, Grok 65,
-Cursor 63, Copilot 62, Codex 65, Windsurf 49, Kiro 49, Pi 5, Hermes 71. A skill is absent from a
-target's tree when its catalog entry does not list that target.
+Generated adapter coverage follows each skill's `adapters` array in `catalog/skills.json`.
+Current counts are Claude 67, Grok 65, Cursor 63, Copilot 62, Codex 65, Windsurf 49, Kiro 49,
+Pi 5, and Hermes 71. The Claude marketplace also lists the canonical plugin packages.
 
 ## Local validation
 
