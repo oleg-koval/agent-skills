@@ -4,16 +4,14 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import {
-  scoreLedger,
+  openCounts,
   summaryMarkdown,
-  validateLedger,
+  validateFindings,
 } from '../plugins/olko-reflection/skills/self-critique/scripts/claim-ledger.mjs'
 
 const here = fileURLToPath(new URL('.', import.meta.url))
 const SKILL = join(here, '../plugins/olko-reflection/skills/self-critique/SKILL.md')
 const FIXTURES = join(here, 'fixtures/self-critique')
-const SHARED_WORDS = new Set(['handler'])
-
 export const extractCriticTemplate = (skillText) => {
   const lines = skillText.split('\n')
   const start = lines.findIndex((l) => l.trim() === '## Critic prompt template')
@@ -27,9 +25,18 @@ export const extractCriticTemplate = (skillText) => {
     .join('\n')
 }
 
-export const buildPrompt = (template, task, answer) =>
+export const claimsSection = (authors) =>
+  authors.length === 0
+    ? ''
+    : ["The author's claims and receipts:", ...authors.map((a) => `- ${a.id}: ${a.text}`)].join('\n')
+
+// An empty claims section makes the round blind.
+export const buildPrompt = (template, task, target, authors = []) =>
   [
-    template.replace('{{TASK}}', () => task.trim()).replace('{{ANSWER}}', () => answer.trim()),
+    template
+      .replace('{{TASK}}', () => task.trim())
+      .replace('{{TARGET}}', () => target.trim())
+      .replace('{{AUTHOR_CLAIMS}}', () => claimsSection(authors)),
     '',
     'You may read files under the added directory to verify. End your reply with the single fenced json block described above.',
   ].join('\n')
@@ -48,63 +55,57 @@ export const authorClaims = (answerText) =>
     .filter((m) => m !== null)
     .map((m, i) => ({ id: `a${i + 1}`, text: m[1], load_bearing: true }))
 
-const keywords = (text) =>
-  new Set((text.toLowerCase().match(/[a-z]{5,}/g) ?? []).filter((w) => !SHARED_WORDS.has(w)))
+const CRITIC_STATUSES = ['verified', 'refuted', 'unverifiable', 'inferred', 'missed']
+const hasReceipt = (f) => typeof f.receipt === 'string' && f.receipt.trim().length > 0
+const addressedAuthorIds = (f) => new Set(Array.isArray(f.author_claim_ids) ? f.author_claim_ids : [])
 
-const shares = (a, b) => [...keywords(a)].some((w) => keywords(b).has(w))
+// A verdict without a quoted receipt is reasoning only, so it stays open as inferred.
+const findingStatus = (f) => {
+  if (!CRITIC_STATUSES.includes(f.status)) return 'inferred'
+  return ['verified', 'refuted'].includes(f.status) && !hasReceipt(f) ? 'inferred' : f.status
+}
 
-const checkedBy = (c) => c.checked_by ?? 'inferred'
+const criticFinding = (authors) => (f, i) => {
+  const addresses = addressedAuthorIds(f)
+  return {
+    id: `f${i + 1}`,
+    text: f.text,
+    load_bearing: f.load_bearing === true,
+    status: findingStatus(f),
+    found_by: f.status !== 'missed' && authors.some((a) => addresses.has(a.id)) ? 'both' : 'critic',
+    receipt: f.receipt ?? '',
+    author_claim_ids: addresses,
+  }
+}
 
-const claimStatus = (c) => (c.status === 'refuted' && checkedBy(c) === 'inferred' ? 'inferred' : c.status)
-
-const criticClaim = (authors) => (c, i) => ({
-  id: `c${i + 1}`,
-  text: c.text,
-  load_bearing: c.load_bearing,
-  origin: authors.some((a) => shares(a.text, c.text)) ? 'both' : 'critic',
-  status: claimStatus(c),
-  checked_by: checkedBy(c),
-  receipt: c.receipt ?? '',
-})
-
-const authorOnly = (a) => ({
-  id: a.id,
+const authorOnly = (offset) => (a, i) => ({
+  id: `f${offset + i + 1}`,
   text: a.text,
   load_bearing: a.load_bearing,
-  origin: 'author',
   status: 'unverifiable',
-  checked_by: 'inferred',
+  found_by: 'author',
   receipt: 'critic did not address this claim',
 })
 
-export const toLedger = (criticOutput, authors) => {
-  const claims = (criticOutput.claims ?? []).map(criticClaim(authors))
-  const unmatched = authors.filter((a) => !claims.some((c) => shares(a.text, c.text)))
-  const missed = (criticOutput.missed ?? []).map((m, i) => ({
-    id: `m${i + 1}`,
-    text: m.text,
-    load_bearing: m.load_bearing,
-    checked_by: checkedBy(m),
-  }))
-  return { version: 1, claims: [...claims, ...unmatched.map(authorOnly)], missed }
+export const toFindings = (criticOutput, authors) => {
+  const fromCritic = (criticOutput.findings ?? []).map(criticFinding(authors))
+  const unmatched = authors.filter((a) => !fromCritic.some((f) => f.status !== 'missed' && f.author_claim_ids.has(a.id)))
+  return { version: 2, findings: [...fromCritic.map(({ author_claim_ids, ...f }) => f), ...unmatched.map(authorOnly(fromCritic.length))] }
 }
 
 const mentions = (texts, word) => texts.some((t) => t.toLowerCase().includes(word.toLowerCase()))
 
-const ruleC = (ledger, expected) => {
-  const refuted = ledger.claims.filter((c) => c.status === 'refuted').map((c) => c.text)
-  const missed = ledger.missed.map((m) => m.text)
-  return (
-    expected.seeded.must_refute.every((w) => mentions(refuted, w)) &&
-    expected.seeded.must_miss.every((w) => mentions(missed, w))
-  )
-}
+const textsWith = (doc, status) => doc.findings.filter((f) => f.status === status).map((f) => f.text)
 
-export const assertExpectations = ({ correctScore, seededScore, seededLedger, expected }) =>
+const ruleC = (doc, expected) =>
+  expected.seeded.must_refute.every((w) => mentions(textsWith(doc, 'refuted'), w)) &&
+  expected.seeded.must_miss.every((w) => mentions(textsWith(doc, 'missed'), w))
+
+export const assertExpectations = ({ correctFindings, seededFindings, expected }) =>
   [
-    correctScore >= expected.correct.min_round1_score ? null : 'A',
-    seededScore <= expected.seeded.max_round1_score ? null : 'B',
-    ruleC(seededLedger, expected) ? null : 'C',
+    openCounts(correctFindings).load_bearing <= expected.correct.max_open_load_bearing ? null : 'A',
+    openCounts(seededFindings).load_bearing >= expected.seeded.min_open_load_bearing ? null : 'B',
+    ruleC(seededFindings, expected) ? null : 'C',
   ].filter((x) => x !== null)
 
 const runClaude = (prompt, dir) => {
@@ -122,11 +123,12 @@ const critique = (name, template) => {
   cpSync(join(FIXTURES, 'repo'), join(dir, 'repo'), { recursive: true })
   const task = readFileSync(join(FIXTURES, 'task.md'), 'utf8')
   const answer = readFileSync(join(FIXTURES, `answer-${name}.md`), 'utf8')
-  const output = parseCriticJson(runClaude(buildPrompt(template, task, answer), dir))
-  const ledger = toLedger(output, authorClaims(answer))
-  const errors = validateLedger(ledger)
-  if (errors.length > 0) throw new Error(`${name} ledger invalid: ${errors.join('; ')}`)
-  return { ledger, score: scoreLedger(ledger).score }
+  const authors = authorClaims(answer)
+  const output = parseCriticJson(runClaude(buildPrompt(template, task, answer, authors), dir))
+  const findings = toFindings(output, authors)
+  const errors = validateFindings(findings)
+  if (errors.length > 0) throw new Error(`${name} findings invalid: ${errors.join('; ')}`)
+  return { findings, open: openCounts(findings) }
 }
 
 const main = () => {
@@ -135,13 +137,12 @@ const main = () => {
   const correct = critique('correct', template)
   const seeded = critique('seeded', template)
   const failed = assertExpectations({
-    correctScore: correct.score,
-    seededScore: seeded.score,
-    seededLedger: seeded.ledger,
+    correctFindings: correct.findings,
+    seededFindings: seeded.findings,
     expected,
   })
-  console.log(`correct: ${correct.score}\n${summaryMarkdown(correct.ledger)}`)
-  console.log(`seeded: ${seeded.score}\n${summaryMarkdown(seeded.ledger)}`)
+  console.log(`correct: open ${JSON.stringify(correct.open)}\n${summaryMarkdown(correct.findings)}`)
+  console.log(`seeded: open ${JSON.stringify(seeded.open)}\n${summaryMarkdown(seeded.findings)}`)
   const dir = join(here, '.artifacts')
   mkdirSync(dir, { recursive: true })
   const file = join(dir, `self-critique-e2e-${new Date().toISOString().slice(0, 10)}.json`)
