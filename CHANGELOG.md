@@ -1,3 +1,10 @@
+# [1.103.0](https://github.com/oleg-koval/agent-skills/compare/v1.102.1...v1.103.0) (2026-12-04)
+
+
+### ✨ Features
+
+* **self-critique:** report open problems instead of a score, critique the outbound text ([#256](https://github.com/oleg-koval/agent-skills/issues/256)) ([8c258fe](https://github.com/oleg-koval/agent-skills/commit/8c258febbbc273cab42cf6fe85e06d26449f8014)), closes [hi#stakes](https://github.com/hi/issues/stakes)
+
 ## [1.102.1](https://github.com/oleg-koval/agent-skills/compare/v1.102.0...v1.102.1) (2026-12-02)
 
 
