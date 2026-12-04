@@ -1,3 +1,10 @@
+# [1.104.0](https://github.com/oleg-koval/agent-skills/compare/v1.103.0...v1.104.0) (2026-12-04)
+
+
+### ✨ Features
+
+* **dependabot-triage:** close dependency PRs whose files left the base branch ([#259](https://github.com/oleg-koval/agent-skills/issues/259)) ([de4ddac](https://github.com/oleg-koval/agent-skills/commit/de4ddac5942e6bb2d4e26e6a596cd8c6e017030b))
+
 # [1.103.0](https://github.com/oleg-koval/agent-skills/compare/v1.102.1...v1.103.0) (2026-12-04)
 
 
