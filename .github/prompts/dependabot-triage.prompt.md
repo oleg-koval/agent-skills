@@ -35,7 +35,35 @@ gh pr list --state open \
 
 Merge both result sets, deduplicate by number, skip drafts.
 
-## Step 2: Classify each PR
+## Step 2: Drop PRs whose files no longer exist
+
+A dependency PR keeps the paths it was opened against. After the repo moves code (for example
+`web/` to `apps/web/` in a monorepo migration), the PR still edits a lockfile that is gone from the
+base branch. Rebasing it achieves nothing: Dependabot either replies that the config entry was
+deleted or does not reply at all, and the PR sits conflicting forever.
+
+Check every file each PR changes against its base branch:
+
+```bash
+BASE=$(gh pr view <NUMBER> --json baseRefName --jq .baseRefName)
+gh pr view <NUMBER> --json files --jq '.files[].path' | while read -r f; do
+  gh api "repos/{owner}/{repo}/contents/$f?ref=$BASE" --silent 2>/dev/null || echo "missing on $BASE: $f"
+done
+```
+
+If any changed manifest or lockfile is missing on the base branch, the PR is `dead`. Before closing
+it, make sure the fix is not lost: find the package in the lockfile that now covers that code (often
+the workspace root lockfile) on the base branch.
+
+- The base already resolves the package to the PR's target version or newer, or no longer has the
+  package: close the PR with a comment naming the missing path and the version found.
+- The old version is still there: keep the PR as `blocked` and report that the Dependabot config
+  entry needs pointing at the new path.
+
+Also report any Dependabot config entry whose directory no longer exists on the base branch: it will
+keep producing dead PRs, or none at all.
+
+## Step 3: Classify each PR
 
 Parse the PR title to extract package name and version change.
 
@@ -60,7 +88,7 @@ Classify:
 
 When in doubt about the bump type (e.g. non-semver packages), treat as `minor`.
 
-## Step 3: Check CI for merge candidates
+## Step 4: Check CI for merge candidates
 
 For each PR classified as auto-approvable:
 
@@ -75,7 +103,7 @@ to `blocked`: do not merge a PR with failing checks regardless of policy.
 If CI is disabled for dependency PRs in this repo (no checks at all), note it and proceed
 only when the user has passed `--skip-ci-check` explicitly.
 
-## Step 4: Approve and merge safe PRs
+## Step 5: Approve and merge safe PRs
 
 For each auto-approvable PR with green CI:
 
@@ -90,7 +118,7 @@ gh pr merge <NUMBER> --squash --delete-branch \
 
 If the merge fails (conflict, branch protection, etc.), fall back to `blocked` and note it.
 
-## Step 5: Comment on flagged PRs
+## Step 6: Comment on flagged PRs
 
 For each `major` or `blocked` PR, post one comment summarizing why it needs a human:
 
@@ -101,7 +129,7 @@ Review the changelog before merging: $(gh pr view <NUMBER> --json body --jq '.bo
 No action was taken."
 ```
 
-## Step 6: Report
+## Step 7: Report
 
 Print a digest, then stop. Do not merge anything not listed as approved in this report.
 
@@ -111,6 +139,7 @@ Dependabot triage complete.
   Merged (security, CI green): 1 PR  →  axios 1.6.2→1.7.9 (CVE-2024-39338)
   Flagged for human review:    2 PRs →  next.js 14→15 (major), @types/node 20→22 (major)
   Blocked (CI failing):        1 PR  →  typescript 5.4→5.5 (lint errors)
+  Closed (files gone on base): 2 PRs →  rollup in web/frontend (base has none), fast-uri in web (base has 3.1.9)
   Skipped (draft):             1 PR
 
   Open a flagged PR and run /pr-to-green after reviewing the changelog.
@@ -122,6 +151,7 @@ Dependabot triage complete.
 - Never merge a major bump automatically, even if `patch-and-minor` policy is set.
 - Never approve a PR if `gh pr checks` shows any failure: a quiet pass is not the same as no checks.
 - Always post a comment on flagged PRs so the record is visible in the thread.
+- Never close a dead PR while the base branch still resolves the old version: the fix would be lost.
 
 ## Chaining
 
