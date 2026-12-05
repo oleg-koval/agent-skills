@@ -14,9 +14,8 @@ description: >
   mode later re-runs it to show the fix flips it green. Every review also
   publishes a private living artifact page whose URL stays stable across
   re-reviews, so the author watches findings close commit by commit.
-  With --fix (or by accepting the post-review offer) it also APPLIES its own
-  Critical/Important findings as real code in the worktree, verifies each edit,
-  commits them, and pushes to the PR branch only after explicit confirmation.
+  With --fix (or an accepted offer) it verifies and commits eligible findings.
+  Open-PR pushes need confirmation; merged-PR `--fix` requests a follow-up PR.
   Also reviews a LOCAL BRANCH BEFORE IT IS PUSHED (`/lekker-review branch
   --fix`): same agents, same fixes, against the merge-base with the branch the
   PR would target, with no PR and no network round trip. Running it pre-push is
@@ -613,13 +612,15 @@ LEKKER_BASE_REF=origin/<BASE_BRANCH> LEKKER_EXPECTED_FILES=<EXPECTED_FILES> \
 ${SKILL_ROOT}/scripts/setup-worktree.sh \
   <REPO_SLUG> <PR_BRANCH> <scratchpad>/worktree.json [PREV_SHA]
 
-# MODE=pr, PR already MERGED - the head is inside the base branch now, so
-# merge-base(head, origin/<BASE_BRANCH>) is the head and the diff is empty.
-# Diff against the base as it was just before the merge instead.
-LEKKER_BASE_BRANCH=<BASE_BRANCH> LEKKER_BASE_REF=<MERGE_COMMIT>^1 \
+# Merged PR: fetch and verify refs/pull/<N>/head == headRefOid; local-repo mode
+# pins that SHA and uses mergeCommit^1, avoiding stale branch/FETCH_HEAD fallback.
+git -C <REPO_ROOT> fetch origin refs/pull/<PR_NUMBER>/head:refs/lekker/pr/<PR_NUMBER>
+test "$(git -C <REPO_ROOT> rev-parse refs/lekker/pr/<PR_NUMBER>)" = <HEAD_SHA>
+# Scan depth: same SHA/base, LEKKER_RULES_ONLY=1, output rules.json.
+LEKKER_LOCAL_REPO=<REPO_ROOT> LEKKER_BASE_REF=<MERGE_COMMIT>^1 \
 LEKKER_EXPECTED_FILES=<EXPECTED_FILES> \
 ${SKILL_ROOT}/scripts/setup-worktree.sh \
-  <REPO_SLUG> <PR_BRANCH> <scratchpad>/worktree.json [PREV_SHA]
+  <REPO_SLUG> <HEAD_SHA> <scratchpad>/worktree.json [PREV_SHA]
 ```
 
 ```bash
@@ -784,7 +785,7 @@ git -C <worktreePath> log --format='%s%n%b' <mergeBase>..HEAD
 `MODE=pr` calls:
 
 - `gh pr view <PR_NUMBER> --repo <REPO_SLUG>` with fields: `number`, `title`,
-  `body`, `author`, `headRefName`, `baseRefName`, `labels`, `linkedBranches`,
+  `body`, `author`, `headRefName`, `baseRefName`, `labels`,
   `mergeStateStatus`, `additions`, `deletions`, `changedFiles`, `isDraft`,
   `headRefOid`. Extract `headRefOid` (full sha) and `headShaShort` (first 7).
 - Title/ticket-prefix check (if `house-rules.md` defines one): scan commit log
@@ -1395,14 +1396,15 @@ confirm it, and print one line with that target.
 - `FIX_MODE=false` and at least one Critical or Important finding has a `fix`
   field -> ask once, via AskUserQuestion:
 
-  > Apply these fixes to the PR branch?
+  > Apply these fixes? If the PR is merged, open a follow-up PR on the current base?
   > - **Critical + Important** (N findings) - fix agents edit the worktree,
-  >   verified, committed; push needs your confirmation
+  >   verified, committed; open-PR push needs confirmation; merged follow-up publishes
   > - **Critical only** (N findings)
   > - **No, review only**
 
   Set `FIX_MODE=true` and `FIX_SCOPE=<critical+important | critical>` from the
-  answer. On "No", skip to Step 5.
+  answer. This wording authorizes foreground follow-up publication. On "No",
+  skip to Step 5.
 - No fixable findings, or the review found nothing -> do not ask. Say
   `nothing to auto-fix` in one line and skip to Step 5.
 - **Unattended run** (cron, `/loop`, background agent): never ask. Run fix mode
@@ -1414,8 +1416,7 @@ confirm it, and print one line with that target.
 Read `references/fix-mode.md` and follow it. Shape of the run:
 
 1. Preconditions.
-   - `MODE=pr`: worktree exists + clean, `origin/<PR_BRANCH>` still at
-     `headSha`, PR open, head repo writable.
+   - `MODE=pr`: clean worktree; OPEN requires matching `headSha`/writable head repo, MERGED uses fix-mode Step 1a, CLOSED unmerged stops.
    - `MODE=branch`: worktree exists + clean, and `refs/heads/<LOCAL_BRANCH>` in
      `repoRoot` is still at `headSha`. If the branch moved while the review ran,
      stop - do not land onto a tip you did not review.
@@ -1457,10 +1458,8 @@ Read `references/fix-mode.md` and follow it. Shape of the run:
    group even if the fix-verifier said `good`. An executed test outranks an
    agent's opinion. Green -> record `proofFlip: green` in the status table.
 6. Commit one commit per file with an explicit `git add -- <files>`.
-7. Land the commits, ONLY after the user confirms.
-   - `MODE=pr`: `git push origin "HEAD:refs/heads/$pr_branch"` with a re-fetch
-     sha guard. Never force, never rebase, never push to
-     main/master/staging/develop. Verify via `gh pr view --json headRefOid`.
+7. Land commits under the target-specific rules in `references/fix-mode.md`.
+   - `MODE=pr`: OPEN uses guarded confirmed push; MERGED uses Step 1a; CLOSED unmerged stops. Never force, rebase or push to main/master/staging/develop.
    - `MODE=branch`: nothing is pushed - the fixes move onto the LOCAL branch, so
      the work is one branch again before it ever reaches the remote.
 
@@ -1568,6 +1567,8 @@ whoever reviews it next.
 ## Step 5 - Post-review (after the review and any fixes)
 
 ### If POST_REVIEW=true
+
+Merged PRs have no post target: defer `--post` until an authorized follow-up PR, revalidate anchors; it never creates that PR.
 
 In `MODE=branch` there is no PR to post to. If `--post` was passed, say
 `--post ignored - no PR yet` in one line and skip this section, unless Step 4.6

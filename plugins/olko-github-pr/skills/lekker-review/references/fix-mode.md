@@ -4,9 +4,10 @@ Run this AFTER the review has been printed and saved to `~/code-reviews/`, and
 ONLY when `FIX_MODE=true` (either `--fix` was passed, or the user answered yes to
 the post-review offer).
 
-Fix mode turns verified findings into real commits on the PR branch. It edits
-only the isolated review worktree, never the user's checkout, and it never
-pushes without explicit confirmation.
+Fix mode turns verified findings into real commits in an isolated worktree,
+never the user's checkout. Open-PR fixes still require confirmation before
+push. For a merged PR, `--fix` or accepting the specifically worded follow-up
+offer authorizes a foreground follow-up PR; unattended runs only stage it.
 
 **Never fix and push in the same breath as reporting.** Committing is local and
 reversible; pushing writes to someone else's branch and is outward-facing.
@@ -19,14 +20,25 @@ reversible; pushing writes to someone else's branch and is outward-facing.
 |--------------|-------|-------------|
 | Worktree exists | `WORKTREE_PATH` non-null and the dir exists | Run `scripts/setup-worktree.sh` now, then continue. Fix mode cannot work from the diff alone. |
 | Worktree is clean | `git -C <WORKTREE_PATH> status --porcelain` is empty | Stop. Report the dirty paths -- something already edited it. |
-| Head still current | `git -C <repoRoot> fetch origin <PR_BRANCH>` then compare `git rev-parse origin/<PR_BRANCH>` to `headSha` | Head moved during the review. Stop, report both shas, tell the user to re-run: the review is stale and fixes could clobber new work. |
-| PR is open | `gh pr view <PR_NUMBER> --repo <REPO_SLUG> --json state,mergedAt` | Stop if MERGED or CLOSED. |
-| PR is not from a fork you cannot write to | `gh pr view --json headRepositoryOwner,maintainerCanModify` | If the head repo is a fork and `maintainerCanModify` is false, fixes can be committed locally but NOT pushed. Say so up front, before spending agents. |
+| Head still current | OPEN: fetch `origin/<PR_BRANCH>` and compare to `headSha`. MERGED: compare GitHub `headRefOid` to the immutable reviewed SHA. | An OPEN head move is stale and stops. A merged head stays pinned by SHA. |
+| PR state | `gh pr view <PR_NUMBER> --repo <REPO_SLUG> --json state,mergedAt,headRefOid,baseRefName,mergeCommit` | CLOSED and unmerged stops. OPEN uses the existing procedure. MERGED uses Step 1a. |
+| Open-PR write access | `gh pr view --json headRepositoryOwner,maintainerCanModify` | For an OPEN fork that is not writable, fixes may be committed locally but NOT pushed. |
 
-The worktree checkout is a **detached HEAD** at `origin/<PR_BRANCH>` (see
-`setup-worktree.sh`). That is intentional -- do not create or check out a
-branch in it. Commits land on the detached HEAD and are pushed with an explicit
-refspec in Step 6.
+The open-PR worktree is detached at `origin/<PR_BRANCH>`; the merged-PR worktree
+starts detached at the fresh base and switches to its follow-up branch only
+after a finding passes revalidation.
+
+## Step 1a -- Merged PR: fresh-base follow-up
+
+Never reopen the merged PR or push to its original branch. Pin reviewed source to immutable `headRefOid` fetched via `refs/pull/<PR_NUMBER>/head`; if the PR merges during review/fixing, refresh state and use this path. A closed, unmerged PR stops.
+
+Fetch `origin/<BASE_BRANCH>` and record `BASE_SHA`. Check deterministic branch `lekker/follow-up/pr-<PR_NUMBER>-<HEAD_SHA_SHORT>` and its PR; reuse only a match for the same source SHA, base, and `Follow-up to #<PR_NUMBER>` body link. Never overwrite or duplicate.
+
+Create a detached worktree at `BASE_SHA` with `LEKKER_LOCAL_REPO=<REPO_ROOT> LEKKER_BASE_REF=origin/<BASE_BRANCH> setup-worktree.sh <REPO_SLUG> <BASE_SHA> <worktree.json>`. Keep the original as `REVIEW_WORKTREE_PATH`; use the new worktree as `WORKTREE_PATH`. Revalidate eligible findings there; report and skip those already fixed, stale, or no longer eligible. If none remain, create no branch or PR. Otherwise run `git switch -c <FOLLOWUP_BRANCH>` and the normal fix, proof-flip, and scoped-check steps. Never carry commits from the merged head onto base.
+
+Before publishing, re-fetch original PR state/head and `origin/<BASE_BRANCH>`. If base moved, or an OPEN PR became MERGED, stop and restart on a fresh base; never rebase stale fixes. Foreground `--fix` or accepting an offer that promises a follow-up PR authorizes publication. Push with `git -C <WORKTREE_PATH> push origin HEAD:refs/heads/<FOLLOWUP_BRANCH>`, then run `gh pr create --repo <REPO_SLUG> --base <BASE_BRANCH> --head <FOLLOWUP_BRANCH> --title <TITLE> --body-file <BODY_FILE>`; include `Follow-up to #<PR_NUMBER>` and verify state, base, head SHA and URL. Otherwise leave it local. Unattended runs never push or create a PR. `FIX_BASE_SHA=headSha` (OPEN) or `BASE_SHA` (MERGED); use the selected worktree baseline through Steps 5-8.
+
+Only explicit `--post` may post after the follow-up exists; revalidate remaining anchors against its diff. Never post to the merged PR or reuse old anchors. If no follow-up exists, report post skipped.
 
 ---
 
@@ -278,36 +290,38 @@ say so in the report.
 Receipt after committing:
 
 ```bash
-git -C <WORKTREE_PATH> log --oneline <headSha>..HEAD
+git -C <WORKTREE_PATH> log --oneline <FIX_BASE_SHA>..HEAD
 git -C <WORKTREE_PATH> status --porcelain   # must be empty
 ```
 
 ---
 
-## Step 7 -- Push (requires explicit confirmation)
+## Step 7 -- Publish
 
 Show the user, before asking:
 
-- the commit list (`git log --oneline <headSha>..HEAD`)
-- the full diffstat (`git diff --stat <headSha>..HEAD`)
+- the commit list (`git log --oneline <FIX_BASE_SHA>..HEAD`)
+- the full diffstat (`git diff --stat <FIX_BASE_SHA>..HEAD`)
 - the per-finding table from Step 8
 
-Then ask, in a single question: push these `<N>` commit(s) to
-`<PR_BRANCH>` on `<REPO_SLUG>`, or leave them local?
+For an OPEN PR, ask whether to push to `<PR_BRANCH>`; re-fetch immediately
+beforehand and route a newly MERGED PR through Step 1a. Step 1a authorizes
+foreground follow-up publication without another prompt.
 
 **Unattended runs (cron, `/loop`, background agent): never push, never ask.**
-Stop after Step 6, keep the worktree, and report the worktree path plus the
-exact push command so a human can release it. This matches the standing
-unattended-run rule: stage the artifact, a human releases it.
+Stop after Step 6; keep the worktree and report its path and exact next action.
 
-On confirmed push:
+On authorized push:
 
 ```bash
 git -C <repoRoot> fetch origin <PR_BRANCH>
-# guard: origin must still be at the sha we based the fixes on
+# OPEN path only: origin must still equal the sha used for the fix
 git -C <repoRoot> rev-parse origin/<PR_BRANCH>   # must equal <headSha>
 git -C <WORKTREE_PATH> push origin HEAD:refs/heads/<PR_BRANCH>
 ```
+
+For Step 1a, require `BASE_SHA` still equals `origin/<BASE_BRANCH>` and the
+remote follow-up ref is absent; push normally, create the PR, and verify it.
 
 - If the guard sha differs, ABORT the push. Report that the branch moved and
   leave the commits local. Never `--force`, never `--force-with-lease`, never
@@ -315,7 +329,7 @@ git -C <WORKTREE_PATH> push origin HEAD:refs/heads/<PR_BRANCH>
 - Never push to `main`, `master`, `staging`, or `develop`, whatever the branch
   variables say. Stop if `PR_BRANCH` is one of those.
 
-Post-condition (fresh source, not the push output):
+Open-PR post-condition (fresh source, not the push output):
 
 ```bash
 gh pr view <PR_NUMBER> --repo <REPO_SLUG> --json headRefOid,mergeStateStatus
@@ -354,7 +368,7 @@ the review never drift apart:
 
 ## 🔧 Fixes applied
 
-**Base:** `<headShaShort>` · **Commits:** <N> · **Pushed:** <yes, head now `<sha>` | no, local only at <WORKTREE_PATH>>
+**Base:** `<FIX_BASE_SHA>` · **Commits:** <N> · **Pushed:** <yes, head now `<sha>` | no, local only at <WORKTREE_PATH>>
 **Checks:** tsc <clean | N new errors | skipped> · eslint <...> · tests <passed | failed | skipped>
 **Fix agents:** <N> (<retryCount> retried)
 **Proof flips:** <M green / K still-red / rest n/a> *(include only when at least one finding carried `proof.proven === true`)*
@@ -364,6 +378,8 @@ the review never drift apart:
 ```
 
 Re-read the file after writing and emit `✓ Fixes recorded -> <REVIEW_FILE>`.
+For merged runs, report original PR state/SHA and the follow-up PR URL/head (or
+why no follow-up was created) separately.
 
 Add one line to the `## 💰 Review Cost` block for fix-mode spend:
 
@@ -378,6 +394,7 @@ Fix agents:       <N> (sonnet): <outputTokens> output tokens, ~$<X.XX>
 The normal cleanup step removes the worktree. In fix mode:
 
 - **Pushed successfully** -> clean up as usual.
+- **Merged follow-up published** -> clean up both review and follow-up worktrees.
 - **Commits exist but were not pushed** -> KEEP the worktree and the repo clone.
   Print the path and the push command. Deleting it would destroy the only copy
   of the work.
