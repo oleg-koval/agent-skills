@@ -1,3 +1,10 @@
+## [1.104.1](https://github.com/oleg-koval/agent-skills/compare/v1.104.0...v1.104.1) (2026-12-05)
+
+
+### 🐛 Bug Fixes
+
+* **lekker-review:** open follow-ups for findings on merged PRs ([#260](https://github.com/oleg-koval/agent-skills/issues/260)) ([a939c20](https://github.com/oleg-koval/agent-skills/commit/a939c20689228010c238bc907b68b17de6db9a11))
+
 # [1.104.0](https://github.com/oleg-koval/agent-skills/compare/v1.103.0...v1.104.0) (2026-12-04)
 
 
