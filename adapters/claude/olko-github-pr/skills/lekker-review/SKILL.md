@@ -285,9 +285,12 @@ and say so.
 
 **Depth:** record an explicit `scan`, `medium`, `deep` or `deps` request;
 otherwise select a provisional depth from the per-file stats using the same size policy as final AUTO-DEPTH. In `pr` mode use
-`gh pr view <PR_NUMBER> --repo <REPO_SLUG> --json additions,deletions,changedFiles,files,baseRefName,state,mergeCommit`.
-Keep `baseRefName` as `BASE_BRANCH`, `changedFiles` as `EXPECTED_FILES`, and
-`mergeCommit.oid` as `MERGE_COMMIT` when merged. In `branch` mode use
+`gh pr view <PR_NUMBER> --repo <REPO_SLUG> --json additions,deletions,changedFiles,files,baseRefName,headRefName,headRefOid,state,mergeCommit`.
+Before launching either track, record `headRefName` as `PR_BRANCH`,
+`headRefOid` as `HEAD_SHA` (and its first seven characters as `HEAD_SHA_SHORT`),
+`baseRefName` as `BASE_BRANCH`, `state` as `PR_STATE`, `changedFiles` as
+`EXPECTED_FILES`, and `mergeCommit.oid` as `MERGE_COMMIT` when merged.
+In `branch` mode use
 `git diff --numstat <MERGE_BASE> HEAD`.
 
 **Mandatory risk check (every depth, including explicit requests):** after
@@ -586,11 +589,11 @@ not exist yet:
 
 ## Step 1 - Context + worktree (concurrent)
 
-Fire both tracks in the same turn.
+Fire both tracks in the same turn after recording the Step 0 PR metadata.
 
 ### Track A - worktree setup (skip when depth=scan, unless `--fix`)
 
-At scan depth, collect review guidance without creating a worktree:
+For an open PR at scan depth without `--fix`, collect review guidance without creating a worktree:
 
 ```bash
 LEKKER_RULES_ONLY=1 LEKKER_BASE_REF=origin/<BASE_BRANCH> \
@@ -601,7 +604,7 @@ LEKKER_RULES_ONLY=1 LEKKER_BASE_REF=origin/<BASE_BRANCH> \
 Read `projectRules` from `rules.json` into `context.json`. This archive-only
 mode fetches the PR base and reads `baseProjectRules` at the merge base with the PR branch (as full mode does), not at the base tip. If the base cannot be fetched, resolved or merge-based, `baseProjectRules` is `null` and `notes` carries `base-rules-unavailable`; the scan still succeeds. It does not run static checks.
 
-Run via Bash with `run_in_background`:
+For an open PR that needs a worktree, run via Bash with `run_in_background`:
 
 ```bash
 # MODE=pr - fetches origin/<PR_BRANCH> AND origin/<BASE_BRANCH>, then checks out
@@ -611,16 +614,39 @@ Run via Bash with `run_in_background`:
 LEKKER_BASE_REF=origin/<BASE_BRANCH> LEKKER_EXPECTED_FILES=<EXPECTED_FILES> \
 ${SKILL_ROOT}/scripts/setup-worktree.sh \
   <REPO_SLUG> <PR_BRANCH> <scratchpad>/worktree.json [PREV_SHA]
+```
 
-# Merged PR: fetch and verify refs/pull/<N>/head == headRefOid; local-repo mode
-# pins that SHA and uses mergeCommit^1, avoiding stale branch/FETCH_HEAD fallback.
-git -C <REPO_ROOT> fetch origin refs/pull/<PR_NUMBER>/head:refs/lekker/pr/<PR_NUMBER>
+For a merged PR at any depth, first resolve `REPO_ROOT` to a checkout whose
+`origin` matches `REPO_SLUG` (a known checkout, the current repository, or a
+validated entry in the setup script's repo cache). If none exists, use
+`gh repo clone <REPO_SLUG> <scratchpad>/repo -- --no-checkout` and use that clone.
+Retain the checkout through review and fix mode. Fetch the immutable PR head
+and the base branch before resolving the merge commit's first parent:
+
+```bash
+git -C <REPO_ROOT> fetch origin \
+  +refs/pull/<PR_NUMBER>/head:refs/lekker/pr/<PR_NUMBER> \
+  +refs/heads/<BASE_BRANCH>:refs/remotes/origin/<BASE_BRANCH>
 test "$(git -C <REPO_ROOT> rev-parse refs/lekker/pr/<PR_NUMBER>)" = <HEAD_SHA>
-# Scan depth: same SHA/base, LEKKER_RULES_ONLY=1, output rules.json.
-LEKKER_LOCAL_REPO=<REPO_ROOT> LEKKER_BASE_REF=<MERGE_COMMIT>^1 \
+git -C <REPO_ROOT> rev-parse --verify '<MERGE_COMMIT>^1'
+```
+
+Require each command to succeed. If the merge parent is missing in a shallow
+checkout, deepen the base history and verify again; never substitute the
+current base tip or `FETCH_HEAD`. Pass the resolved parent SHA as
+`MERGE_PARENT_SHA`:
+
+```bash
+# Full setup (including scan with --fix).
+LEKKER_LOCAL_REPO=<REPO_ROOT> LEKKER_BASE_REF=<MERGE_PARENT_SHA> \
 LEKKER_EXPECTED_FILES=<EXPECTED_FILES> \
 ${SKILL_ROOT}/scripts/setup-worktree.sh \
   <REPO_SLUG> <HEAD_SHA> <scratchpad>/worktree.json [PREV_SHA]
+
+# Scan without --fix: same verified head and base, archive only.
+LEKKER_LOCAL_REPO=<REPO_ROOT> LEKKER_BASE_REF=<MERGE_PARENT_SHA> \
+LEKKER_RULES_ONLY=1 ${SKILL_ROOT}/scripts/setup-worktree.sh \
+  <REPO_SLUG> <HEAD_SHA> <scratchpad>/rules.json
 ```
 
 ```bash
@@ -745,9 +771,9 @@ already proved them by running, the agents are told (via `preflightFile`) not to
 re-report them, and a verifier asking "does this fail at runtime?" of a lint
 rule would drop it. Merge them in at Step 3 instead.
 
-When depth=scan: set `WORKTREE_PATH=null` without launching the script - unless
-`FIX_MODE=true`, in which case run the script anyway (fix mode cannot edit code
-from a diff). In `MODE=branch` the script always runs, at every depth.
+When depth=scan without fix mode in PR mode, use the rules-only invocation
+above and set `WORKTREE_PATH=null`. In `MODE=branch` or with `FIX_MODE=true`,
+run full setup at every depth.
 
 A failing local compiler/linter/test run in branch mode is the direct
 replacement for the failing-CI signal - treat it exactly the same way. Catching
@@ -787,7 +813,8 @@ git -C <worktreePath> log --format='%s%n%b' <mergeBase>..HEAD
 - `gh pr view <PR_NUMBER> --repo <REPO_SLUG>` with fields: `number`, `title`,
   `body`, `author`, `headRefName`, `baseRefName`, `labels`,
   `mergeStateStatus`, `additions`, `deletions`, `changedFiles`, `isDraft`,
-  `headRefOid`. Extract `headRefOid` (full sha) and `headShaShort` (first 7).
+  `headRefOid`. Use the Step 0 head SHA for merged setup; if Track B reports a
+  different merged head SHA, stop and report the mismatch.
 - Title/ticket-prefix check (if `house-rules.md` defines one): scan commit log
   for the ticket pattern; set `PR_TITLE_ISSUE` and `RECOMMENDED_PREFIX`.
 - `gh pr diff <PR_NUMBER> --repo <REPO_SLUG> > <scratchpad>/pr.diff` - fetched
@@ -1424,7 +1451,8 @@ Read `references/fix-mode.md` and follow it. Shape of the run:
    non-generated), plus every lint pre-flight finding (`rule: LINT:*`) whatever
    its severity. Never auto-fix any other Observation or Idiomatic finding, or a
    title/process rule.
-3. Invoke the host's fix workflow. In Claude, copy `fix-workflow.js` to the
+3. For merged fixes, capture the scoped pre-fix baseline in fix-mode Step 3
+   before invoking the host's fix workflow. In Claude, copy `fix-workflow.js` to the
    scratchpad first (same reason as the review workflow; skip the copy when it
    is already in the working directory; inline `script` if the path is still
    rejected), then run:
@@ -1450,9 +1478,8 @@ Read `references/fix-mode.md` and follow it. Shape of the run:
    read-only `default` verifier per file, with the same routes. Every verifier reads the actual `git diff`; allow one
    retry max on a non-`good` verdict.
 4. Revert every group the verifier did not pass.
-5. Run `scripts/verify-fixes.sh <WORKTREE_PATH> <scratchpad>/fix-verify.json tests`
-   and diff the output against the baseline `tscTail`/`eslintTail` from
-   worktree.json. Newly introduced errors -> revert that group.
+5. Run the checks in fix-mode Step 5. For merged fixes, use the same file list
+   as the clean pre-fix run. Newly introduced errors -> revert that group.
 5b. Proof flip: for findings with `proof.proven`, re-run the captured failing
    test after the fix. Still red -> the fix did not fix the bug: revert the
    group even if the fix-verifier said `good`. An executed test outranks an
@@ -1568,11 +1595,22 @@ whoever reviews it next.
 
 ### If POST_REVIEW=true
 
-Merged PRs have no post target: defer `--post` until an authorized follow-up PR, revalidate anchors; it never creates that PR.
+For a merged PR, set `POST_PR_NUMBER` and `POST_PR_URL` only from the verified
+open follow-up returned by Step 4. If none exists, report `--post skipped - no
+verified follow-up PR` and skip posting. Fetch
+`gh pr diff <POST_PR_NUMBER> --repo <REPO_SLUG>` into a separate
+`POST_DIFF_FILE`, confirm the follow-up head still matches the verified SHA,
+and revalidate only unapplied findings and anchors against that head and diff.
+If the diff or head cannot be verified, skip posting. `--post` alone never
+creates a follow-up, and never targets the merged PR.
 
 In `MODE=branch` there is no PR to post to. If `--post` was passed, say
 `--post ignored - no PR yet` in one line and skip this section, unless Step 4.6
-just created a PR, in which case use that PR number.
+just created a PR, in which case use that PR number, URL and its fetched diff.
+
+For an open original PR, use its number, URL and diff as
+`POST_PR_NUMBER`, `POST_PR_URL` and `POST_DIFF_FILE`. Pass these three posting
+inputs to `references/github-post.md` for every target.
 
 Follow `references/github-post.md`:
 - Build a JSON payload with Critical + Important findings as inline comments
@@ -1581,7 +1619,7 @@ Follow `references/github-post.md`:
 - Polish the inline comments with one agent, then merge through
   `scripts/comment-facts.mjs`, which reverts any comment whose facts drifted
   (github-post.md Step 2b). Report `comments polished: N/M` in one line.
-- POST via `gh api repos/<REPO_SLUG>/pulls/<PR_NUMBER>/reviews` with NO
+- POST via `gh api repos/<REPO_SLUG>/pulls/<POST_PR_NUMBER>/reviews` with NO
   `event` field (creates PENDING, visible only to you).
 - Verify post-condition: fetch review list, confirm PENDING state exists.
 - Print count + link, and record it with
@@ -1649,6 +1687,8 @@ mode) or NOT landed onto the local branch (branch mode), do NOT clean up. Keep
 the worktree and the repo clone, print the worktree path and the exact
 push/land command. Deleting it destroys the only copy of the work. Clean up
 normally when the push or the land succeeded, or nothing was committed.
+For merged fixes, apply the follow-up cleanup and recovery rules in fix-mode
+Step 9.
 
 In branch mode `repoRoot` is the user's own working copy, never a
 `/tmp/lekker-clone-*`. Remove the worktree; NEVER remove `repoRoot`.

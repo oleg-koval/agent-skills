@@ -18,7 +18,7 @@ reversible; pushing writes to someone else's branch and is outward-facing.
 
 | Precondition | Check | If it fails |
 |--------------|-------|-------------|
-| Worktree exists | `WORKTREE_PATH` non-null and the dir exists | Run `scripts/setup-worktree.sh` now, then continue. Fix mode cannot work from the diff alone. |
+| Worktree exists | `WORKTREE_PATH` non-null and the dir exists | For OPEN use the full setup; for MERGED reuse the resolved repo from Track A and create the fresh-base worktree in Step 1a if needed. Fix mode cannot edit the diff alone. |
 | Worktree is clean | `git -C <WORKTREE_PATH> status --porcelain` is empty | Stop. Report the dirty paths -- something already edited it. |
 | Head still current | OPEN: fetch `origin/<PR_BRANCH>` and compare to `headSha`. MERGED: compare GitHub `headRefOid` to the immutable reviewed SHA. | An OPEN head move is stale and stops. A merged head stays pinned by SHA. |
 | PR state | `gh pr view <PR_NUMBER> --repo <REPO_SLUG> --json state,mergedAt,headRefOid,baseRefName,mergeCommit` | CLOSED and unmerged stops. OPEN uses the existing procedure. MERGED uses Step 1a. |
@@ -32,13 +32,75 @@ after a finding passes revalidation.
 
 Never reopen the merged PR or push to its original branch. Pin reviewed source to immutable `headRefOid` fetched via `refs/pull/<PR_NUMBER>/head`; if the PR merges during review/fixing, refresh state and use this path. A closed, unmerged PR stops.
 
-Fetch `origin/<BASE_BRANCH>` and record `BASE_SHA`. Check deterministic branch `lekker/follow-up/pr-<PR_NUMBER>-<HEAD_SHA_SHORT>` and its PR; reuse only a match for the same source SHA, base, and `Follow-up to #<PR_NUMBER>` body link. Never overwrite or duplicate.
+Fetch `origin/<BASE_BRANCH>` and record `BASE_SHA` as `FIX_BASE_SHA`. Use the
+deterministic branch `lekker/follow-up/pr-<PR_NUMBER>-<HEAD_SHA_SHORT>`.
+Before reserving it locally, check the exact remote ref and list PRs in all
+states from that head in the target repository, including their base, head SHA,
+and body. Stop on lookup errors or conflicting candidates.
 
-Create a detached worktree at `BASE_SHA` with `LEKKER_LOCAL_REPO=<REPO_ROOT> LEKKER_BASE_REF=origin/<BASE_BRANCH> setup-worktree.sh <REPO_SLUG> <BASE_SHA> <worktree.json>`. Keep the original as `REVIEW_WORKTREE_PATH`; use the new worktree as `WORKTREE_PATH`. Revalidate eligible findings there; report and skip those already fixed, stale, or no longer eligible. If none remain, create no branch or PR. Otherwise run `git switch -c <FOLLOWUP_BRANCH>` and the normal fix, proof-flip, and scoped-check steps. Never carry commits from the merged head onto base.
+- Reuse an existing PR only after verifying repository, branch, head SHA, base
+  branch, full reviewed source SHA, and the exact `Follow-up to #<PR_NUMBER>`
+  body link. Use the publication receipt below or matching full source and
+  fix-base metadata in its body to establish identity; a short branch suffix
+  alone is insufficient. Verify the candidate tip against the receipt when
+  available and against the remote ref when present. If the branch was
+  deleted, use the candidate PR's own head ref for the Git verification.
+  Require at least one commit descended from the recorded fix base. Report
+  its state and URL. Only an open match can become the post target.
+- If the remote ref exists but no PR exists, read the durable publication
+  receipt below. Require the same full source SHA, base branch and current
+  `BASE_SHA`, and require the remote tip to equal the recorded fix tip with
+  at least one commit on top of `FIX_BASE_SHA`. Then reuse that remote tip and
+  continue at the PR creation check below, even if the branch also exists
+  locally. No local checkout or new push is needed. If provenance is missing
+  or disagrees, stop and report the collision. Rebuild the PR body with the
+  same link and SHA metadata before creation.
+- Only if the remote ref and any PR are absent, create a detached worktree at
+  `BASE_SHA` with `LEKKER_LOCAL_REPO=<REPO_ROOT> LEKKER_BASE_REF=origin/<BASE_BRANCH>
+  setup-worktree.sh <REPO_SLUG> <BASE_SHA> <worktree.json>`. Keep the original as
+  `REVIEW_WORKTREE_PATH`; use the new worktree as `WORKTREE_PATH`. Revalidate
+  eligible findings there; report and skip those already fixed, stale, or no
+  longer eligible. If none remain, create no branch or PR. On a fresh-base
+  restart, if a retained fix worktree owns the deterministic local branch,
+  confirm its identity and cleanliness, then rename its checked-out branch
+  there with `git branch -m <unused-local-backup-branch>` and verify that the
+  backup still points to its old tip. Stop on any unrelated local collision.
+  In the new detached worktree, verify HEAD equals `BASE_SHA` before running
+  `git switch -c <FOLLOWUP_BRANCH>`. Reapply and verify from scratch; never
+  rebase or carry commits from the old worktree onto the new base.
 
-Before publishing, re-fetch original PR state/head and `origin/<BASE_BRANCH>`. If base moved, or an OPEN PR became MERGED, stop and restart on a fresh base; never rebase stale fixes. Foreground `--fix` or accepting an offer that promises a follow-up PR authorizes publication. Push with `git -C <WORKTREE_PATH> push origin HEAD:refs/heads/<FOLLOWUP_BRANCH>`, then run `gh pr create --repo <REPO_SLUG> --base <BASE_BRANCH> --head <FOLLOWUP_BRANCH> --title <TITLE> --body-file <BODY_FILE>`; include `Follow-up to #<PR_NUMBER>` and verify state, base, head SHA and URL. Otherwise leave it local. Unattended runs never push or create a PR. `FIX_BASE_SHA=headSha` (OPEN) or `BASE_SHA` (MERGED); use the selected worktree baseline through Steps 5-8.
+Before publishing, re-fetch original PR state/head and `origin/<BASE_BRANCH>`.
+If the source or base changed, stop publication and retain the worktree; any
+fresh attempt starts from the new base. An OPEN PR that became MERGED restarts
+at Step 1a. Foreground `--fix` or accepting an offer that promises a follow-up PR
+authorizes publication; unattended runs never push or create a PR.
 
-Only explicit `--post` may post after the follow-up exists; revalidate remaining anchors against its diff. Never post to the merged PR or reuse old anchors. If no follow-up exists, report post skipped.
+For a new remote branch only, apply the Step 7 guards and save a durable
+publication receipt under `${LEKKER_DATA_DIR:-$HOME/.cache/lekker-review}`,
+keyed by repository, follow-up branch and verified fix tip. Record repository,
+original PR number, full source SHA, base branch, `FIX_BASE_SHA`, follow-up
+branch and verified fix tip. Prepare a body
+with the exact line `Follow-up to #<PR_NUMBER>` plus the full source and fix-base
+SHAs. Then push with
+`git -C <WORKTREE_PATH> push origin HEAD:refs/heads/<FOLLOWUP_BRANCH>` and
+verify the remote tip. Keep the receipt if PR creation fails.
+
+Immediately before `gh pr create`, recheck the source, base, remote tip and
+PRs in all states for the exact head. Reuse a verified match, stop on a
+conflict or failed lookup, and create only when none exists:
+`gh pr create --repo <REPO_SLUG> --base <BASE_BRANCH> --head <FOLLOWUP_BRANCH>
+--title <TITLE> --body-file <BODY_FILE>`. Verify the resulting PR's state,
+base, head SHA, source metadata, body link and URL. On a failed or ambiguous
+create, look up the PR again before any retry. Never overwrite a remote branch
+or duplicate a PR.
+
+Use `FIX_BASE_SHA=headSha` for OPEN fixes; use the selected worktree's baseline
+through Steps 5-8.
+
+Only explicit `--post` may post after an open follow-up is verified. Return its
+number, URL and head SHA to SKILL.md Step 5. Fetch and revalidate against the
+follow-up's own diff, then pass that diff and the verified follow-up number to
+`github-post.md`. If there is no verified open follow-up, report post skipped.
 
 ---
 
@@ -82,6 +144,20 @@ Not auto-fixable: <N> (<reasons>)
 ---
 
 ## Step 3 -- Run the fix workflow
+
+For merged PRs, before any edits, write the deduplicated repository-relative
+paths of the selected fix groups to `<scratchpad>/fix-files.txt` (one path per
+line). Include eligible sibling instances as described below; reject malformed
+paths. At the clean `FIX_BASE_SHA`, capture the Step 5 baseline:
+
+```bash
+<SKILL_ROOT>/scripts/verify-fixes.sh \
+  <WORKTREE_PATH> <scratchpad>/fix-baseline.json <tests|no-tests> \
+  <scratchpad>/fix-files.txt
+```
+
+Use the same test setting and file list after the edits. If a fix must touch
+another path, include it in a new clean baseline before retrying the fix.
 
 In OpenAI Codex, run the Fix mode section of `codex-workflow.md` with native
 collaboration tools, then continue at Step 4 below. Do not execute
@@ -176,11 +252,15 @@ simply stays a review comment for the author. Report it as such.
 Pass `tests` only when the diff touched logic and the repo has a `test` script;
 pass `no-tests` for doc/config-only fixes or when the suite needs live infra.
 
-Read the JSON and compare against the pre-fix baseline in `worktree.json`:
+For merged PRs, pass `<scratchpad>/fix-files.txt` as the fourth argument and
+compare to `fix-baseline.json`; confirm both receipts report the same file list
+and that each retained change is in scope. Do not use the empty changed-file
+set from worktree setup at `BASE_SHA`. For other fixes, use the existing
+`worktree.json` baseline. Compare:
 
 - `tscChangedTail` / `tscErrorCount` -- compare against the same two baseline
   keys. `tscChangedTail` is the attributable set (errors in files this branch
-  touched, which now includes the files the fix agents wrote); an entry there
+  touched, or the explicit fix file list when supplied); an entry there
   that is not in the baseline was introduced by the fixes. A rise in
   `tscErrorCount` with no new `tscChangedTail` entry means the fix broke a file
   it does not own - treat that as introduced too. Revert the offending group's
@@ -320,8 +400,12 @@ git -C <repoRoot> rev-parse origin/<PR_BRANCH>   # must equal <headSha>
 git -C <WORKTREE_PATH> push origin HEAD:refs/heads/<PR_BRANCH>
 ```
 
-For Step 1a, require `BASE_SHA` still equals `origin/<BASE_BRANCH>` and the
-remote follow-up ref is absent; push normally, create the PR, and verify it.
+For a new Step 1a publication, require all three checks before creating any
+remote branch or PR: `BASE_SHA` still equals `origin/<BASE_BRANCH>`, the remote
+follow-up ref is absent, and `FIX_BASE_SHA` is an ancestor of HEAD with at least
+one commit in `FIX_BASE_SHA..HEAD`. If any check fails, stop and retain the
+local work. Otherwise continue with the push, PR creation and verification in
+Step 1a. A verified existing remote tip uses the separate recovery path there.
 
 - If the guard sha differs, ABORT the push. Report that the branch moved and
   leave the commits local. Never `--force`, never `--force-with-lease`, never
@@ -393,8 +477,10 @@ Fix agents:       <N> (sonnet): <outputTokens> output tokens, ~$<X.XX>
 
 The normal cleanup step removes the worktree. In fix mode:
 
-- **Pushed successfully** -> clean up as usual.
-- **Merged follow-up published** -> clean up both review and follow-up worktrees.
+- **Open-PR fix pushed successfully** -> clean up as usual.
+- **Merged follow-up published** -> clean up the current review and follow-up worktrees.
+- **Merged follow-up pushed but PR unverified** -> keep the receipt and report
+  the pushed tip and the Step 1a recovery action.
 - **Commits exist but were not pushed** -> KEEP the worktree and the repo clone.
   Print the path and the push command. Deleting it would destroy the only copy
   of the work.
