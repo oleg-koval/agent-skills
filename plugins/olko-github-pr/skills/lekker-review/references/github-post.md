@@ -1,7 +1,10 @@
 # github-post.md -- lekker-review --post flag procedure
 
 Execute this procedure AFTER the review file has been saved to `~/code-reviews/`
-and ONLY when the user passed `--post`.
+and ONLY when the user passed `--post`. Use the posting inputs selected by
+SKILL.md Step 5: `POST_PR_NUMBER`, `POST_PR_URL` and `POST_DIFF_FILE`. For a
+merged review these must identify the verified open follow-up and its own
+diff; never fall back to the original PR.
 
 ---
 
@@ -121,10 +124,10 @@ Rules:
 ## Step 2 -- Determine commentability
 
 A line is commentable only if it appears in the diff hunks for the file. To
-check, scan `DIFF_FILE` for the relevant hunk headers and added lines:
+check, scan `POST_DIFF_FILE` for the relevant hunk headers and added lines:
 
 ```bash
-grep -n "^@@\|^+" "$DIFF_FILE" | grep -A20 "^.*+.*<relative-file-path>" | head -60
+grep -n "^@@\|^+" "$POST_DIFF_FILE" | grep -A20 "^.*+.*<relative-file-path>" | head -60
 ```
 
 If the finding's `line` number does not correspond to a `+` line in the diff
@@ -190,7 +193,7 @@ Skip this step when the payload has no inline comments.
 ## Step 3 -- POST the review
 
 ```bash
-gh api "repos/<REPO_SLUG>/pulls/<PR_NUMBER>/reviews" \
+gh api "repos/<REPO_SLUG>/pulls/<POST_PR_NUMBER>/reviews" \
   --method POST \
   --input /tmp/lekker-post-$$.json  # pending-ok
 ```
@@ -221,7 +224,7 @@ to the user, and fall back to "paste manually" -- do not loop further.
 After a successful POST, immediately fetch the current review list:
 
 ```bash
-gh api "repos/<REPO_SLUG>/pulls/<PR_NUMBER>/reviews"
+gh api "repos/<REPO_SLUG>/pulls/<POST_PR_NUMBER>/reviews"
 ```
 
 Confirm:
@@ -232,7 +235,7 @@ Confirm:
 Print the following to the terminal:
 
 ```
-Posted PENDING review on <PR_URL>
+Posted PENDING review on <POST_PR_URL>
   - <N> inline comments
   - Review ID: <id>
 
@@ -254,7 +257,7 @@ rm -rf <POLISH_DIR>   # when Step 2b created one
 If the user asks to shorten, reword, or re-scope the comments after posting:
 
 - The review-level `body` alone can be edited in place:
-  `gh api repos/<REPO_SLUG>/pulls/<PR_NUMBER>/reviews/<REVIEW_ID> --method PUT --input <json with {"body": ...}>`
+  `gh api repos/<REPO_SLUG>/pulls/<POST_PR_NUMBER>/reviews/<REVIEW_ID> --method PUT --input <json with {"body": ...}>`
   Inline comments survive this untouched. A body-only PUT replaces the whole
   body, so the replacement must carry the footer again: re-run the visibility
   check from Step 1 and append the footer after the last section (before the
@@ -263,7 +266,7 @@ If the user asks to shorten, reword, or re-scope the comments after posting:
 - **Inline comment bodies cannot be reliably edited on a pending review** --
   `PATCH /pulls/comments/{id}` targets submitted comments. To change them,
   DELETE the pending review and POST a fresh one:
-  `gh api repos/<REPO_SLUG>/pulls/<PR_NUMBER>/reviews/<REVIEW_ID> --method DELETE`
+  `gh api repos/<REPO_SLUG>/pulls/<POST_PR_NUMBER>/reviews/<REVIEW_ID> --method DELETE`
   This is safe only because a pending review is visible to nobody else. Capture
   the existing bodies first (`--jq '.body'` and `/reviews/<id>/comments`) so
   nothing is lost if the re-POST fails.

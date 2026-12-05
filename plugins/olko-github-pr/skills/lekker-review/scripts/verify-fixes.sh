@@ -1,19 +1,26 @@
 #!/bin/bash
 # verify-fixes.sh -- lekker-review fix-mode helper
-# Runs static checks + (optionally) the test suite against the worktree AFTER
-# fix agents have edited it, and emits a JSON result file.
+# Runs static checks + (optionally) the test suite against a worktree before or after
+# fix agents edit it, and emits a JSON result file.
 #
-# Usage: verify-fixes.sh WORKTREE_PATH OUT_JSON [RUN_TESTS]
+# Usage: verify-fixes.sh WORKTREE_PATH OUT_JSON [RUN_TESTS] [SCOPE_FILE]
 #   RUN_TESTS: "tests" to run the package test script, anything else to skip.
+#   SCOPE_FILE: nonempty file of repository-relative paths, one per line.
 #
 # Never fails on a failing check -- a failing check is data, not an error.
-# Exit code is non-zero only when the worktree itself is unusable.
+# Invalid inputs can return non-zero.
 
 set -uo pipefail
 
 WORKTREE_PATH="${1:?WORKTREE_PATH required}"
 OUT_JSON="${2:?OUT_JSON required}"
 RUN_TESTS="${3:-no-tests}"
+SCOPE_FILE="${4:-}"
+
+if [[ -n "$SCOPE_FILE" ]] && ! grep -q '[^[:space:]]' "$SCOPE_FILE"; then
+    printf 'ERROR: expected a nonempty scope file: %s\n' "$SCOPE_FILE" >&2
+    exit 1
+fi
 
 if [[ ! -d "$WORKTREE_PATH/.git" ]] && [[ ! -f "$WORKTREE_PATH/.git" ]]; then
     printf 'ERROR: %s is not a git worktree\n' "$WORKTREE_PATH" >&2
@@ -45,13 +52,16 @@ git -C "$WORKTREE_PATH" diff --stat > "$STAT_FILE" 2>&1 || true
 DIRTY="$(git -C "$WORKTREE_PATH" status --porcelain 2>/dev/null || true)"
 
 # ---------------------------------------------------------------------------
-# Determine changed files (to scope tsc/eslint identically to setup-worktree
-# so fix-mode's post-fix numbers compare like-for-like against the baseline).
-# --include-uncommitted also picks up what the fix agents just wrote, even if
-# it wasn't part of the original PR diff.
+# Use the saved fix scope when supplied; otherwise keep automatic discovery
+# of the review diff plus uncommitted fixes.
 # ---------------------------------------------------------------------------
 CHANGED_FILES_FILE="/tmp/lekker-fix-changed-$$.txt"
-BASE_REF_NOTE="$("$(dirname "$0")/changed-files.sh" "$WORKTREE_PATH" --include-uncommitted 2>&1 >"$CHANGED_FILES_FILE" | sed -n 's/^base-ref: //p')" || true
+BASE_REF_NOTE=""
+if [[ -n "$SCOPE_FILE" ]]; then
+    cp -- "$SCOPE_FILE" "$CHANGED_FILES_FILE" || exit 1
+else
+    BASE_REF_NOTE="$("$(dirname "$0")/changed-files.sh" "$WORKTREE_PATH" --include-uncommitted 2>&1 >"$CHANGED_FILES_FILE" | sed -n 's/^base-ref: //p')" || true
+fi
 
 # A blank line here would make `grep -F -f` match EVERY tsc error line, turning
 # the repo's standing type debt into "errors the fixes introduced". Strip them.
@@ -86,10 +96,19 @@ run_tsc() {
     # tsc needs the whole program to resolve types, so it always runs
     # repo-wide; only the reported OUTPUT is split by changed-file scope.
     if [[ -f "$WORKTREE_PATH/tsconfig.json" ]] && [[ "$HAS_NM" == "true" ]]; then
-        (cd "$WORKTREE_PATH" && npx tsc --noEmit) > "$TSC_FULL_FILE" 2>&1 || true
+        local tsc_args=(--noEmit)
+        [[ -z "$SCOPE_FILE" ]] || tsc_args+=(--pretty false)
+        (cd "$WORKTREE_PATH" && npx tsc "${tsc_args[@]}") > "$TSC_FULL_FILE" 2>&1 || true
         tail -40 "$TSC_FULL_FILE" >> "$TSC_FILE" || true
         grep -c 'error TS' "$TSC_FULL_FILE" > "$TSC_COUNT_FILE" 2>/dev/null || printf '0' > "$TSC_COUNT_FILE"
-        if [[ -s "$CHANGED_FILES_FILE" ]]; then
+        if [[ -n "$SCOPE_FILE" ]]; then
+            awk 'FNR == NR { paths[$0] = 1; next }
+                 match($0, /\([0-9]+,[0-9]+\): error TS/) {
+                     path = substr($0, 1, RSTART - 1)
+                     sub(/^\.\//, "", path)
+                     if (path in paths) print
+                 }' "$CHANGED_FILES_FILE" "$TSC_FULL_FILE" | tail -40 > "$TSC_CHANGED_FILE"
+        elif [[ -s "$CHANGED_FILES_FILE" ]]; then
             grep -F -f "$CHANGED_FILES_FILE" "$TSC_FULL_FILE" 2>/dev/null | tail -40 > "$TSC_CHANGED_FILE" || true
         fi
         rm -f "$TSC_FULL_FILE"
@@ -114,7 +133,7 @@ run_eslint() {
     if [[ "$has_config" == "true" ]]; then
         if [[ -s "$CHANGED_FILES_FILE" ]]; then
             if [[ ${#ESLINT_TARGETS[@]} -gt 0 ]]; then
-                (cd "$WORKTREE_PATH" && npx eslint --max-warnings=0 "${ESLINT_TARGETS[@]}" 2>&1 | tail -40 >> "$ESLINT_FILE") || true
+                (cd "$WORKTREE_PATH" && npx eslint --max-warnings=0 -- "${ESLINT_TARGETS[@]}" 2>&1 | tail -40 >> "$ESLINT_FILE") || true
                 printf 'changed-files' > "$ESLINT_SCOPE_FILE"
             else
                 printf 'no-changed-lintable-files\n' > "$ESLINT_FILE"
