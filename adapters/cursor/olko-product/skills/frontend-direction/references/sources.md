@@ -1,10 +1,30 @@
 # Component discovery sources
 
-Seed: [Nero's resource post](https://x.com/neropursue/status/2109514246853677192), retrieved on 2026-10-12 through [FxTwitter](https://api.fxtwitter.com/status/2109514246853677192) after X returned 403. The categories below describe discovery uses, not guarantees about current features, compatibility, accessibility, pricing or licenses. Check the exact source before adoption.
+Start with the project's existing components and motion tools. Browse by the missing UI role. Each link is a discovery source. Before reuse, inspect the exact item's source, framework and version requirements, dependencies, responsive and keyboard behavior, reduced-motion handling, and reuse terms. Free and paid items may have different terms. No upstream component code is bundled here.
+
+## UI libraries
+
+Seeded by two overlapping screenshots of a LinkedIn resource list. Official project pages or repositories were checked on 2026-12-06.
 
 | Source | Start here when exploring |
 | --- | --- |
-| [Affect UI](https://affectui.com) | General visual component references |
+| [shadcn/ui](https://ui.shadcn.com/docs/components) | React form controls, dialogs and navigation that can be adapted to a project's design tokens |
+| [21st.dev](https://21st.dev/community/components) | Community React components and layout ideas. Check the individual creator's terms and dependencies |
+| [Cult UI](https://www.cult-ui.com/docs) | Specialized controls, overlays and blocks for an existing shadcn/ui project |
+| [Animate UI](https://animate-ui.com/) | Adding state transitions to React primitives built on Radix UI, Base UI or React Aria |
+| [Motion Primitives](https://github.com/ibelick/motion-primitives) | React interaction and text transitions for a project that already uses Tailwind CSS and Motion |
+| [React Bits](https://reactbits.dev/) | An isolated text effect, interaction or background in React. Check the chosen CSS or Tailwind variant |
+| [Magic UI](https://magicui.design/) | An animated accent on a marketing page. Check component and Pro template terms separately |
+| [Aceternity UI](https://ui.aceternity.com/) | Landing-page blocks, hero effects and interactions. Check whether the specific item requires paid access |
+| [Libraries.dev](https://libraries.dev/) | Thinking indicators, voice visualization and bot avatars. Confirm the specific item's platform support and access terms |
+| [affectUI](https://www.affectui.com/components) | React patterns for AI chat, agent progress, tool calls and approval states |
+
+## Other design references
+
+Seed: [Nero's resource post](https://x.com/neropursue/status/2109514246853677192), retrieved on 2026-10-12 through [FxTwitter](https://api.fxtwitter.com/status/2109514246853677192) after X returned 403. The post also featured affectUI, listed under UI libraries.
+
+| Source | Start here when exploring |
+| --- | --- |
 | [Kobra](https://kobra.systems) | Controls, navigation and product interactions |
 | [Arc UI](https://uiarc.dev) | UI composition and component ideas |
 | [EvilCharts](https://evilcharts.com) | Charts for real quantitative questions |
@@ -12,13 +32,9 @@ Seed: [Nero's resource post](https://x.com/neropursue/status/2109514246853677192
 | [beUI](https://beui.dev) | Animated React component candidates |
 | [BoardUI](https://www.boardui.com) | Dashboard component candidates |
 
-The official Kobra, Transitions.dev and beUI sites were accessible during this skill's creation. The other entries are retained as discovery links from the post, not independently verified endorsements. No upstream component source or recipe is bundled here.
+The official Kobra, Transitions.dev and beUI sites were accessible during this skill's creation. The remaining links in this table came from the post.
 
-For each selected candidate, inspect its exact documentation and source, not only its homepage. Verify framework/version requirements, dependencies, responsive states, keyboard behavior, reduced-motion handling where relevant, and reuse terms. Paid sections and free sections may have different conditions.
-
-Use the source that answers the task. A native HTML app can implement an original CSS interaction; a chart library is unnecessary when a comparison table is clearer. If no candidate fits, retain local components and derive distinctiveness from composition, content and typography.
-
-Seed: [Aman Singh's resource post](https://x.com/amananimates/status/2111848675811225980?s=46), retrieved on 2026-10-19 through [FxTwitter](https://api.fxtwitter.com/status/2111848675811225980) after X returned 403. The categories below describe discovery uses, not guarantees about current features, compatibility, accessibility, pricing or licenses. Check the exact source before adoption.
+Seed: [Aman Singh's resource post](https://x.com/amananimates/status/2111848675811225980?s=46), retrieved on 2026-10-19 through [FxTwitter](https://api.fxtwitter.com/status/2111848675811225980) after X returned 403.
 
 | Source | Start here when exploring |
 | --- | --- |
@@ -30,10 +46,6 @@ Seed: [Aman Singh's resource post](https://x.com/amananimates/status/21118486758
 | [LottieFiles](https://lottiefiles.com) | Lottie animations for web and mobile |
 | [Three.js Journey](https://threejs-journey.com) | Step-by-step Three.js tutorials and examples |
 | [3Dicons](https://3dicons.co) | Free 3D icons for websites and applications |
-
-For each selected candidate, inspect its exact documentation and source, not only its homepage. Verify framework/version requirements, dependencies, responsive states, keyboard behavior, reduced-motion handling where relevant, and reuse terms. Paid sections and free sections may have different conditions.
-
-Use the source that answers the task. A native HTML app can implement an original CSS interaction; a chart library is unnecessary when a comparison table is clearer. If no candidate fits, retain local components and derive distinctiveness from composition, content and typography.
 
 Seed: [Benji Taylor's Stageshow post](https://x.com/benjitaylor/status/2116593247854453244), retrieved on 2026-11-05 through [FxTwitter](https://api.fxtwitter.com/status/2116593247854453244) after X returned 403. This entry is for marketing illustration, not for building a product screen. Its mock content is invented by design, so never use it in place of real product content. No license was detected on the repository; check the `stageshow/` folder's terms before installing or copying anything.
 

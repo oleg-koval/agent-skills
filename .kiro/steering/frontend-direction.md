@@ -15,6 +15,8 @@ Make a deliberate visual choice before writing interface code. Deliver a recogni
 
 For a new page or substantial redesign, use the workflow below. For a small fix, reuse the established components and tokens and verify the affected state. Do not turn a spacing correction into a redesign or browse libraries on every turn. If another design skill supplies an approved direction, use it and perform the component selection here without repeating discovery.
 
+For new or changed motion, including a small fix, enable the platform's reduced-motion preference and exercise the affected interaction during visual verification. Verify that final content, focus and feedback are preserved.
+
 Read the relevant application instructions, stack, existing components and visual conventions. Inspect the current screen when available. Infer the audience, primary action, content density and constraints from the task. Ask only when a missing decision materially changes the result; otherwise state the assumption and proceed within the user's authorization.
 
 ## State the direction and component choices before coding
@@ -45,6 +47,8 @@ Start with at most three relevant candidates. Expand only if none fits. Judge ta
 Inspect the exact official component page and available source before copying or installing. Record the URL, intended adaptation, dependencies, and known license or paid-access boundary. Unknown terms mean do not copy that source until clarified; use existing primitives or an original implementation instead. A screenshot or a social recommendation does not verify source availability or accessibility. Inspect registry payloads and install commands before execution.
 
 Prefer one primary component family per surface. Borrow an isolated interaction from another source only when it can share the same typography, spacing, radius, color and motion conventions. Never add a framework merely to use a decorative component. If browsing fails, label references unverified, use local primitives, and continue without claiming live checks.
+
+Use the project's existing motion tools or CSS when they cover the interaction. If a new motion dependency is needed, name the user interaction it enables and why the existing stack falls short in the pre-code record. Prefer a single motion runtime per surface.
 
 In the pre-code record, use a compact table for the component decisions when there are multiple UI roles:
 
