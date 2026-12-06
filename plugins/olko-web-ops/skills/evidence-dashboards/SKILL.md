@@ -84,13 +84,15 @@ Run applicable generation, validation, and repository checks. Execute every pane
 
 Exercise representative data states: sparse history, a reported zero, null/unavailable, no rows, stale source, partial boundary periods, and a failed query. Use isolated fixtures where production cannot safely produce those states; label fixture evidence separately from live evidence.
 
+For scheduled-job dashboards, confirm the expected job IDs are in the live query result and the first shadow rollout shows claims and completions as zero only when observed. An unavailable completion rate must render without a query error. With Infinity, check a nullable metric by selecting its parent object and projecting the metric as a typed numeric column when a scalar null selector fails. Verify both null and a numeric sample through the datasource.
+
 Verify at least two supported time windows, and scoped filters where present. Confirm the query interval, returned timestamps, displayed axis, timezone, and refresh cadence agree. Check inclusive boundaries and cumulative versus per-period interpretation.
 
 Use a real browser with an appropriate authorized user. Inspect light and dark themes at laptop and desktop widths. Check labels, units, ticks, tooltips, legends, clipping, empty/error states, navigation, and browser/network errors. Save sanitized screenshots and query evidence. API-only verification is not visual acceptance.
 
 ### 6. Deploy within scope and prove the result
 
-When deployment is authorized, back up the targeted live definitions and provisioning before writing. Record the rollback location and method. Change only the relevant files or resources; avoid unrelated datasource changes and service restarts.
+When deployment is authorized, read the dashboard by UID from the intended Grafana instance before writing. If it is absent, confirm it is registered in the provisioner and capture the missing-dashboard route as the baseline. For an existing dashboard, back up the live definition and provisioning. Record the rollback method and scope the apply to the intended UID.
 
 Apply through the existing deployment workflow. Confirm the live definitions match the intended generated source, provisioned ownership is correct, every panel query succeeds, and the rendered result still passes. If verification fails, repair the scoped change or restore the backup; report the actual resulting state.
 
