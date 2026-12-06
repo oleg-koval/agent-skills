@@ -37,7 +37,7 @@ when overriding numbers. Voice `bm_george` (default, scripture and quotes), `am_
 
 ### Review a product promo opening
 
-For a new promo, show three distinct opening options with the first shot and exact opening line. Get the owner's approval before rendering. In the first two seconds, show a person taking an action the viewer recognizes. For example, show a reader pulling a neglected book off a shelf while asking, “Still mean to read this one?” Then show the actual product in use, the result the viewer can expect, and one next step. Use approved product assets and label mockups wherever a viewer might mistake them for a sample. Use the Clarity skill, when available, for the spoken hook, on-screen text and caption.
+For a new promo, show three distinct opening options with the first shot and exact opening line. Get the owner's approval before rendering. In the first two seconds, show a person taking an action the viewer recognizes. For example, show a reader pulling a neglected book off a shelf while asking, “Still mean to read this one?” Then show the actual product in use, the result the viewer can expect, and one next step. If approved product assets are missing, ask for them or get the owner's approval for a clearly labeled mockup before planning the reveal. Use the Clarity skill, when available, for the spoken hook, on-screen text and caption.
 
 ## 2. Write the plan and the drawings
 
