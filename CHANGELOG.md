@@ -1,3 +1,10 @@
+## [1.107.1](https://github.com/oleg-koval/agent-skills/compare/v1.107.0...v1.107.1) (2026-12-06)
+
+
+### 🐛 Bug Fixes
+
+* **codexloop:** handle large comment histories ([#270](https://github.com/oleg-koval/agent-skills/issues/270)) ([e4e1bc8](https://github.com/oleg-koval/agent-skills/commit/e4e1bc8ebdbcee737e9576d1af0557c51c75b6e7))
+
 # [1.107.0](https://github.com/oleg-koval/agent-skills/compare/v1.106.0...v1.107.0) (2026-12-06)
 
 
