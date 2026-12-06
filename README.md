@@ -348,7 +348,7 @@ Build, test and publish Garmin Connect IQ watch faces.
 
 ### olko-creative (10)
 
-Creative and personal projects: photo galleries, music players, Plex ingest, listings, wiki editing.
+Creative and personal projects: photo galleries, music players, Plex ingest, listings, wiki editing, product ad storyboards, and TikTok reach diagnosis.
 
 | Skill | What it does | Use when |
 |-------|-------------|----------|

@@ -44,7 +44,7 @@ export const PLUGIN_ASSIGNMENT = {
     skills: ['garmin-watchface'],
   },
   'olko-creative': {
-    description: 'Creative and personal projects: photo galleries, music players, listings, wiki editing.',
+    description: 'Creative and personal projects: photo galleries, music players, listings, wiki editing, product ad storyboards, and TikTok reach diagnosis.',
     skills: ['gallery', 'fill-music-player', 'music-to-plex', 'vinted-listing', 'marketplace-relist', 'product-ad-storyboard', 'tiktok-reach-diagnosis', 'wikipedia-uk-editor',
              'shorts-animator', 'carousel-maker'],
   },
