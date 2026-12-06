@@ -73,7 +73,7 @@ repository settings before calling it absent.
 ## Review state comes from the PR, not from memory
 
 `scripts/pr-review-state.sh` reads the PR and prints one JSON object: the current head, whether
-Codex has acted on that head (a review of it, or any comment after it was pushed), and every
+Codex reviewed that exact SHA (a formal review or a validated official receipt found by searching PR comments backward), and every
 unresolved review thread with its author. Every "is there work / are we done" decision in this
 loop comes from its exit code, never from what you remember resolving. The script lives in this
 skill's directory, `SKILL_ROOT`: the directory holding this `SKILL.md` (Claude Code prints it as the
@@ -128,6 +128,15 @@ gh pr view --json number,headRefName,headRefOid -q '{number,branch:.headRefName,
 ```
 
 Switch to the PR branch if not already on it. Capture `OWNER`/`REPO` (`gh repo view --json owner,name`).
+
+### If the PR is already merged
+
+Codex may post a finding after the reviewed PR has merged. Do not push to or reopen its branch.
+Create a follow-up branch from the current base and a new PR containing the verified fix. Make that
+follow-up PR the loop's active target, then run the normal review, test, push, reply, resolve, and
+re-review steps there. Keep the original Codex thread open until the fix is pushed to the follow-up;
+then reply with the follow-up PR link, react 👍, and resolve the original thread. Post the single
+top-level loop summary on the follow-up PR and identify the source PR in it.
 
 Before triggering a review, inspect `gh pr view <PR> --json additions,deletions,changedFiles`
 and `gh pr diff <PR> --name-only`. State the one

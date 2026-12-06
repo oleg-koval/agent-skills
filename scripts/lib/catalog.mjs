@@ -20,7 +20,7 @@ export const PLUGIN_ASSIGNMENT = {
   },
   'olko-product': {
     description: 'Take a product idea to a shippable build: MVP passes, full-stack scaffolds, UX/UI quality loops, launch plans.',
-    skills: ['product-builder', 'mvp-oneshot', 'ux-ui-audit-loop', 'frontend-direction', 'starter-rules', 'viral-launch', 'ingest-publication-slice', 'claim-evidence-regression'],
+    skills: ['product-builder', 'mvp-oneshot', 'ux-ui-audit-loop', 'frontend-direction', 'starter-rules', 'viral-launch', 'ingest-publication-slice', 'claim-evidence-regression', 'inbound-to-product'],
   },
   'olko-skill-meta': {
     description: 'Author and maintain agent skills and the AI toolchain itself.',
@@ -44,14 +44,14 @@ export const PLUGIN_ASSIGNMENT = {
     skills: ['garmin-watchface'],
   },
   'olko-creative': {
-    description: 'Creative and personal projects: photo galleries, music players, listings, wiki editing.',
-    skills: ['gallery', 'fill-music-player', 'music-to-plex', 'vinted-listing', 'marketplace-relist', 'wikipedia-uk-editor',
+    description: 'Creative and personal projects: photo galleries, music players, listings, wiki editing, product ad storyboards, and TikTok reach diagnosis.',
+    skills: ['gallery', 'fill-music-player', 'music-to-plex', 'vinted-listing', 'marketplace-relist', 'product-ad-storyboard', 'tiktok-reach-diagnosis', 'wikipedia-uk-editor',
              'shorts-animator', 'carousel-maker'],
   },
   'olko-web-ops': {
     description: 'Operate a website: WAF rules, search console audits, analytics bootstrap, docs indexes.',
     skills: ['cloudflare-block-countries', 'search-console-indexing-audit',
-             'docs-index-keeper', 'website-analytics-bootstrap', 'cloudflare-scheduled-job-migration', 'evidence-dashboards'],
+             'docs-index-keeper', 'website-analytics-bootstrap', 'cloudflare-scheduled-job-migration', 'evidence-dashboards', 'grafana-live-query-check'],
   },
   'olko-beautiful-evidence': {
     description: 'Create and review evidence displays across charts, images, diagrams, reports, and slides.',

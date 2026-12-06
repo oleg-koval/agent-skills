@@ -3,7 +3,7 @@
   <p><strong>Agent-agnostic skill catalog for Codex, Claude, Cursor, Grok, Copilot, Windsurf, Kiro, Hermes Agent, and other skill-aware tools.</strong></p>
   <p>
     <img src="https://img.shields.io/badge/license-MIT-16a34a" alt="MIT license">
-    <img src="https://img.shields.io/badge/skills-72-2563eb" alt="72 skills">
+    <img src="https://img.shields.io/badge/skills-76-2563eb" alt="76 skills">
     <img src="https://img.shields.io/badge/platforms-Codex%20%7C%20Claude%20%7C%20Cursor%20%7C%20Grok%20%7C%20Copilot%20%7C%20Windsurf%20%7C%20Kiro%20%7C%20Hermes-111827" alt="Codex Claude Cursor Grok Copilot Windsurf Kiro Hermes">
     <img src="https://img.shields.io/badge/status-public%20catalog-16a34a" alt="Public catalog">
   </p>
@@ -138,7 +138,7 @@ cd agent-skills
 ./scripts/install-hermes-symlinks.sh
 ```
 
-The installer links all 72 canonical skill packages under
+The installer links all 76 canonical skill packages under
 `${HERMES_HOME:-$HOME/.hermes}/skills/olko-agent-skills/`. It leaves existing paths untouched and
 fails on a collision. It reports obsolete catalog-owned links without removing them; after
 reviewing those links, run `./scripts/install-hermes-symlinks.sh --prune` to remove them.
@@ -212,7 +212,7 @@ plugins/{plugin}/skills/{skill}/SKILL.md
 
 ---
 
-## All 72 Skills
+## All 76 Skills
 
 Each entry links to its `SKILL.md`. Reference any skill by its `olko:*` lookup name in a new agent session. Skills are grouped by the plugin that owns them.
 
@@ -268,7 +268,7 @@ Ship a release: semantic-release setup, changelogs, store listing copy, release-
 | [changelog-generator](plugins/olko-release/skills/changelog-generator/SKILL.md) | Transforms git commits into polished user-facing changelogs by categorising changes and rewriting technical commit messages | Preparing release notes, a CHANGELOG entry, or "what changed since the last release"; for setting up the release pipeline itself use semantic-release-beta |
 | [store-listing-copy](plugins/olko-release/skills/store-listing-copy/SKILL.md) | Generates platform-validated App Store, Google Play, and Connect IQ store listing copy (title, subtitle, description, what's new, keywords) from a git changelog | Writing store copy before submitting to apple-store-submit or the garmin-watchface store workflow |
 
-### olko-product (8)
+### olko-product (9)
 
 Take a product idea to a shippable build: MVP passes, full-stack scaffolds, UX/UI quality loops, launch plans.
 
@@ -281,6 +281,7 @@ Take a product idea to a shippable build: MVP passes, full-stack scaffolds, UX/U
 | [starter-rules](plugins/olko-product/skills/starter-rules/SKILL.md) | Loads and enforces hard rules for every oleg-koval/* starter | Ensuring 300-line files, E2E tests, pre-commit hooks, Vertical Slice architecture, and KISS/DRY/SOLID |
 | [ingest-publication-slice](plugins/olko-product/skills/ingest-publication-slice/SKILL.md) | Builds a test-first ingest-to-publication path with atomic persistence, read fallback, and static artifact precedence | Publishing validated ingested data before a static artifact exists |
 | [claim-evidence-regression](plugins/olko-product/skills/claim-evidence-regression/SKILL.md) | Harden extracted-claim validation with literal evidence and paired regressions so negation and unrelated wording cannot establish a claim. | Extracted claims accept misleading or negated evidence |
+| [inbound-to-product](plugins/olko-product/skills/inbound-to-product/SKILL.md) | Turn a concrete customer enquiry into a testable product change | Run `olko:inbound-to-product` |
 | [viral-launch](plugins/olko-product/skills/viral-launch/SKILL.md) | Sets up a project repository and launch plan for shareable marketing, public launch readiness, and growth loops | Preparing a repo, product, or package for public launch ("prep for Product Hunt", "write the launch post", "make this shareable"); for building the thing itself use mvp-oneshot or product-builder |
 
 ### olko-skill-meta (11)
@@ -345,9 +346,9 @@ Build, test and publish Garmin Connect IQ watch faces.
 |-------|-------------|----------|
 | [garmin-watchface](plugins/olko-garmin-kit/skills/garmin-watchface/SKILL.md) | Designs, builds, tests, screenshots, and publishes Garmin Connect IQ watch faces in Monkey C | Working on a Connect IQ watch face, SVG design proposals, inspiration gathering, layout that clips or overlaps, simulator screenshots, app settings, device support, or store submission |
 
-### olko-creative (8)
+### olko-creative (10)
 
-Creative and personal projects: photo galleries, music players, Plex ingest, listings, wiki editing.
+Creative and personal projects: photo galleries, music players, Plex ingest, listings, wiki editing, product ad storyboards, and TikTok reach diagnosis.
 
 | Skill | What it does | Use when |
 |-------|-------------|----------|
@@ -356,11 +357,13 @@ Creative and personal projects: photo galleries, music players, Plex ingest, lis
 | [music-to-plex](plugins/olko-creative/skills/music-to-plex/SKILL.md) | Acquires albums, DJ crates, and YouTube playlists for Plex/Plexamp with verified NAS delivery, Plex visibility, and source-backed Obsidian radio notes | Adding or downloading music to Plex/Plexamp, including an album request, DJ crate, or YouTube playlist |
 | [vinted-listing](plugins/olko-creative/skills/vinted-listing/SKILL.md) | Creates and safely publishes Vinted listings from verified item details and the seller's original photos, with automatic suggestions, duplicate checks, draft verification, and publish confirmation | Listing, selling, relisting, or pricing an item on Vinted, or editing and publishing an existing draft |
 | [marketplace-relist](plugins/olko-creative/skills/marketplace-relist/SKILL.md) | Backs up advert data and photos and handles eligible restoration, renewal, or recreation | Relisting or recovering the seller’s own Vinted or Marktplaats adverts |
+| [product-ad-storyboard](plugins/olko-creative/skills/product-ad-storyboard/SKILL.md) | Turns a verified buyer benefit into concepts, a timed storyboard and export checks | Planning an ad or repairing one whose product benefit is unclear |
+| [tiktok-reach-diagnosis](plugins/olko-creative/skills/tiktok-reach-diagnosis/SKILL.md) | Compares public visibility, account notices and scoped Studio metrics | Investigating zero views or suspected recommendation restrictions |
 | [wikipedia-uk-editor](plugins/olko-creative/skills/wikipedia-uk-editor/SKILL.md) | Drafts policy-compliant Ukrainian Wikipedia edits, en→uk translation, stub expansion, sourcing, backlog cleanup, returning ready-to-paste wikitext, an edit summary, and a verified source list | Editing, translating, or sourcing a uk.wikipedia.org article, or planning what to contribute next |
 | [shorts-animator](plugins/olko-creative/skills/shorts-animator/SKILL.md) | Makes narrated, painted animated shorts from a script and a look in words: scenes drawn in code, GPU-painted on twos, voiced locally, captioned and scored into an MP4 | Making a TikTok, Reels or YouTube Shorts animation, a painted quote or verse video, or any faceless short that should look drawn |
 | [carousel-maker](plugins/olko-creative/skills/carousel-maker/SKILL.md) | Makes Instagram or LinkedIn carousel slides from a topic or pasted copy: a brand template sets the text, a library of code-drawn illustrations made once per brand supplies the pictures, and every slide is measured for overflow before export | Making a carousel post, a swipeable slide series, or a set of on-brand social slides without image models |
 
-### olko-web-ops (6)
+### olko-web-ops (7)
 
 Operate a website: WAF rules, search console audits, analytics bootstrap, docs indexes.
 
@@ -372,6 +375,7 @@ Operate a website: WAF rules, search console audits, analytics bootstrap, docs i
 | [docs-index-keeper](plugins/olko-web-ops/skills/docs-index-keeper/SKILL.md) | Keeps a Markdown docs index in sync through pre-commit, CI, or one-off maintenance flows | A repo's docs index is stale, needs a CI check added, or new docs were added without being linked anywhere |
 | [website-analytics-bootstrap](plugins/olko-web-ops/skills/website-analytics-bootstrap/SKILL.md) | Sets up persistent SerpBear rank tracking, Google Search Console, seeded keywords, read-only SEO audits, and Telegram alerts on a local host or NAS | Bootstrapping SEO analytics and monitoring for a site with no tracking yet; for diagnosing an existing indexing problem use search-console-indexing-audit |
 | [evidence-dashboards](plugins/olko-web-ops/skills/evidence-dashboards/SKILL.md) | Builds evidence-focused Grafana dashboards with honest metrics, restrained charts, and reproducible provisioning | Redesigning operational dashboards, catalog freshness, or pipeline visibility |
+| [grafana-live-query-check](plugins/olko-web-ops/skills/grafana-live-query-check/SKILL.md) | Verify production Grafana panel queries through their configured datasource after provisioning or deployment | Run `olko:grafana-live-query-check` |
 
 ### olko-beautiful-evidence (1)
 
@@ -537,8 +541,8 @@ The maintained `scripts/install-hermes-symlinks.sh` makes the Hermes pointers us
 When copying a standalone prompt or rule, keep any linked package references at their repository-relative paths.
 
 Generated adapter coverage follows each skill's `adapters` array in `catalog/skills.json`.
-Current counts are Claude 69, Grok 67, Cursor 65, Copilot 63, Codex 66, Windsurf 50, Kiro 50,
-Pi 6, and Hermes 72. The Claude marketplace also lists the canonical plugin packages.
+Current counts are Claude 73, Grok 71, Cursor 69, Copilot 65, Codex 70, Windsurf 50, Kiro 50,
+Pi 8, and Hermes 76. The Claude marketplace also lists the canonical plugin packages.
 
 ## Local validation
 

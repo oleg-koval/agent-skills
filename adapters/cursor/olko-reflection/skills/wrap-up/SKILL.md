@@ -48,6 +48,8 @@ Use this as a proportional end-of-task audit. Preserve pre-existing work and do 
   A standalone `$wrap-up` and `$olko-reflection:wrap-up` can select different files on the
   same host. Report publication and local availability as separate results.
 
+When a customer-facing change has deployed and live verification is in scope, exercise the changed journey on its public route in a fresh browser session. For a quote form, verify keyboard entry, selection count, bulk edit and Undo, and country selection at desktop and mobile widths. Use a disposable local basket and stop before creating a real enquiry. Report the deployed revision, observed behavior, and untested side effects separately. A queued or failed deployment leaves live verification pending.
+
 ## 3. Audit the diff, hygiene, and context
 
 - Inspect `git status`, staged and unstaged diffs, untracked files, recent branches, and `git worktree list`. Identify task-owned worktrees, scratch branches, generated files, debug files, and local-only configuration; leave uncertain or pre-existing work untouched.

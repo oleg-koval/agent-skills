@@ -1,3 +1,31 @@
+## [1.107.1](https://github.com/oleg-koval/agent-skills/compare/v1.107.0...v1.107.1) (2026-12-06)
+
+
+### 🐛 Bug Fixes
+
+* **codexloop:** handle large comment histories ([#270](https://github.com/oleg-koval/agent-skills/issues/270)) ([e4e1bc8](https://github.com/oleg-koval/agent-skills/commit/e4e1bc8ebdbcee737e9576d1af0557c51c75b6e7))
+
+# [1.107.0](https://github.com/oleg-koval/agent-skills/compare/v1.106.0...v1.107.0) (2026-12-06)
+
+
+### ✨ Features
+
+* **creative:** add product ad storyboards and TikTok reach diagnosis ([#264](https://github.com/oleg-koval/agent-skills/issues/264)) ([6c277b9](https://github.com/oleg-koval/agent-skills/commit/6c277b955191e49767c34bd7642b97f10a6fd569))
+
+# [1.106.0](https://github.com/oleg-koval/agent-skills/compare/v1.105.1...v1.106.0) (2026-12-06)
+
+
+### ✨ Features
+
+* **skills:** turn inbound enquiries into experiments and verify live Grafana queries ([#266](https://github.com/oleg-koval/agent-skills/issues/266)) ([f3a6eb4](https://github.com/oleg-koval/agent-skills/commit/f3a6eb423d3cee0724aa9436672c628f17793bca))
+
+## [1.105.1](https://github.com/oleg-koval/agent-skills/compare/v1.105.0...v1.105.1) (2026-12-06)
+
+
+### 🐛 Bug Fixes
+
+* **skills:** verify squash subjects and installed revisions ([#265](https://github.com/oleg-koval/agent-skills/issues/265)) ([cd08aaf](https://github.com/oleg-koval/agent-skills/commit/cd08aaf5002c5ec96a3e05676fec5643516719d8))
+
 # [1.105.0](https://github.com/oleg-koval/agent-skills/compare/v1.104.2...v1.105.0) (2026-12-06)
 
 

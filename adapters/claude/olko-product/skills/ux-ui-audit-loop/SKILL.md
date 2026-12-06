@@ -92,6 +92,8 @@ For every scoped state and viewport:
 
 Prefer deterministic local or preview environments. Never mutate production data to manufacture an audit state.
 
+For bulk editing, reproduce the largest evidenced ordinary task in a local or preview fixture. For an 18-item quote, use mixed sizes and quantities, enter by keyboard, and verify that focus lands at the selection. Save each row's original values by stable item key, apply the bulk action, undo it, and compare every row. Check the selected delivery country's displayed name and submitted code with a mocked submission. Repeat at desktop and mobile widths.
+
 ## Phase 3: Build the Finding Ledger
 
 Create one ledger for the whole run. Keep each ID stable across rounds.
