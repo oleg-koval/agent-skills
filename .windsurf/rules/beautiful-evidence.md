@@ -22,4 +22,10 @@ Start with the reader's question, the observations available, and the comparison
 3. Give the strongest conclusion the evidence supports. Distinguish association and sequence from causal evidence. Name the missing data or study design needed to make a stronger judgment.
 4. Lead with the highest-impact fix. Supply a revised headline, chart specification, or slide arrangement when that makes the change concrete.
 
+## Capture an interactive PR comparison
+
+- Render the recorded baseline and the candidate. Replay the same route, fixture, consent state, viewport and interaction sequence for each desktop and applicable mobile pair.
+- Capture the state that proves the change, such as a form's field values after Undo. Use an assertion for outcomes a screenshot cannot show, such as the submitted value.
+- Publish with the shared `pr-visual-evidence.py` recipe. Verify the uploaded bytes and the same-PR comment against the candidate SHA before counting the evidence.
+
 Use the [sources and worked examples](../../plugins/olko-beautiful-evidence/skills/beautiful-evidence/references/evidence-design.md) for attribution and examples of these decisions. For Grafana provisioning and live verification, use `olko:evidence-dashboards`.

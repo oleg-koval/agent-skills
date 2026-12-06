@@ -22,6 +22,7 @@ Use this as a proportional end-of-task audit. Preserve pre-existing work and do 
 - Run configured, non-destructive formatter checks, lint, typecheck, unit and integration tests, build, and project-specific validation when applicable. Distinguish a formatter check from a formatter command that rewrites files; inspect side effects before running the latter.
 - Record each command and `pass`, `fail`, `skipped`, or `not applicable` for each gate. Explain skips. Redact secrets and personal data from commands and failing output before quoting the smallest useful excerpt; never invent a result or claim success after a required failure.
 - Inspect each required delivery gate at its authoritative source: local commit, remote SHA, PR state and review threads, current-head CI, deployed version or endpoint, and browser, device, or human acceptance. Mark unavailable evidence `unknown`; do not infer one gate from another.
+- If a delivery controller blocks after green CI, report the exact PR head, first blocked gate, and next action. Verify review receipts and unresolved threads directly before rerunning a reviewer.
 
 ## 3. Audit the diff, hygiene, and context
 

@@ -102,6 +102,17 @@ number, URL and head SHA to SKILL.md Step 5. Fetch and revalidate against the
 follow-up's own diff, then pass that diff and the verified follow-up number to
 `github-post.md`. If there is no verified open follow-up, report post skipped.
 
+When changing this workflow, verify these scenarios in a disposable repository:
+
+- Squash-merge and delete the source branch. Scan and full review still use the
+  pinned PR head and historical base, and the fix starts on the current base.
+- Interrupt after a verified push and before PR creation. A retry with the
+  matching receipt creates one linked PR at that tip without another push.
+- Merge an open PR during verification. The run refreshes state, checks the
+  finding on the current base, and follows the merged-PR publication rules.
+- Advance the base before publication or invalidate the receipt. The run
+  stops publication and preserves the existing refs and any local fix.
+
 ---
 
 ## Step 2 -- Select the findings to fix
@@ -281,6 +292,15 @@ report. Skipped is a state, not a pass.
 ---
 
 ## Step 5b -- Proof flip (red → green)
+
+For browser findings, reproduce through the production route with the same
+fixture and interaction sequence on the fix baseline and candidate. For Undo,
+apply a preset that changes two fields, edit one manually, then verify that Undo
+preserves the manual edit and restores the other field. For a missing browser
+API, suppress it before initialization and assert that the form opens and
+submits the expected value. Report the browser and the simulated capability
+separately from native-device QA. For screenshots, use the interactive PR
+comparison in `beautiful-evidence`.
 
 For every group that is still `committable` after Step 5, collect the
 findings in that group that carry `proof.proven === true` (the

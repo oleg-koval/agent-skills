@@ -84,6 +84,11 @@ versions of this loop exited at exactly that moment, while the next round of com
 its way. Human threads are listed in `.unresolved` (`is_bot: false`) and counted in `.counts.humans`;
 they never block `clean`, and this loop never resolves them.
 
+If the delivery controller still reports pending review after CI passes, check
+the exact head, PR conversation receipts and unresolved threads with the state
+reader before requesting another review. Record any disagreement with the
+controller and name the evidence needed to clear the outstanding gate.
+
 ## 1. Identify the PR
 
 ```bash
