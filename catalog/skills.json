@@ -718,6 +718,25 @@
             "codex",
             "hermes"
           ]
+        },
+        {
+          "name": "inbound-to-product",
+          "lookupName": "olko:inbound-to-product",
+          "path": "plugins/olko-product/skills/inbound-to-product",
+          "description": "Turn a concrete customer enquiry into a testable product change. Use when a buyer assembles a list, repeats information, or works around a missing step.",
+          "tags": [
+            "product",
+            "customer-research",
+            "conversion"
+          ],
+          "adapters": [
+            "claude",
+            "codex",
+            "cursor",
+            "grok",
+            "pi",
+            "hermes"
+          ]
         }
       ]
     },
@@ -1646,6 +1665,25 @@
             "data-visualization",
             "dashboard-design",
             "operations"
+          ],
+          "adapters": [
+            "claude",
+            "codex",
+            "cursor",
+            "grok",
+            "pi",
+            "hermes"
+          ]
+        },
+        {
+          "name": "grafana-live-query-check",
+          "lookupName": "olko:grafana-live-query-check",
+          "path": "plugins/olko-web-ops/skills/grafana-live-query-check",
+          "description": "Verify production Grafana panel queries through their configured datasource after provisioning or deployment. Use for HTTP errors, empty panels, and dashboards that passed fixture tests.",
+          "tags": [
+            "grafana",
+            "observability",
+            "verification"
           ],
           "adapters": [
             "claude",

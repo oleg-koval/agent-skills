@@ -3,7 +3,7 @@
   <p><strong>Agent-agnostic skill catalog for Codex, Claude, Cursor, Grok, Copilot, Windsurf, Kiro, Hermes Agent, and other skill-aware tools.</strong></p>
   <p>
     <img src="https://img.shields.io/badge/license-MIT-16a34a" alt="MIT license">
-    <img src="https://img.shields.io/badge/skills-71-2563eb" alt="71 skills">
+    <img src="https://img.shields.io/badge/skills-73-2563eb" alt="73 skills">
     <img src="https://img.shields.io/badge/platforms-Codex%20%7C%20Claude%20%7C%20Cursor%20%7C%20Grok%20%7C%20Copilot%20%7C%20Windsurf%20%7C%20Kiro%20%7C%20Hermes-111827" alt="Codex Claude Cursor Grok Copilot Windsurf Kiro Hermes">
     <img src="https://img.shields.io/badge/status-public%20catalog-16a34a" alt="Public catalog">
   </p>
@@ -138,7 +138,7 @@ cd agent-skills
 ./scripts/install-hermes-symlinks.sh
 ```
 
-The installer links all 71 canonical skill packages under
+The installer links all 73 canonical skill packages under
 `${HERMES_HOME:-$HOME/.hermes}/skills/olko-agent-skills/`. It leaves existing paths untouched and
 fails on a collision. It reports obsolete catalog-owned links without removing them; after
 reviewing those links, run `./scripts/install-hermes-symlinks.sh --prune` to remove them.
@@ -281,6 +281,7 @@ Take a product idea to a shippable build: MVP passes, full-stack scaffolds, UX/U
 | [starter-rules](plugins/olko-product/skills/starter-rules/SKILL.md) | Loads and enforces hard rules for every oleg-koval/* starter | Ensuring 300-line files, E2E tests, pre-commit hooks, Vertical Slice architecture, and KISS/DRY/SOLID |
 | [ingest-publication-slice](plugins/olko-product/skills/ingest-publication-slice/SKILL.md) | Builds a test-first ingest-to-publication path with atomic persistence, read fallback, and static artifact precedence | Publishing validated ingested data before a static artifact exists |
 | [claim-evidence-regression](plugins/olko-product/skills/claim-evidence-regression/SKILL.md) | Harden extracted-claim validation with literal evidence and paired regressions so negation and unrelated wording cannot establish a claim. | Extracted claims accept misleading or negated evidence |
+| [inbound-to-product](plugins/olko-product/skills/inbound-to-product/SKILL.md) | Turn a concrete customer enquiry into a testable product change | Run `olko:inbound-to-product` |
 | [viral-launch](plugins/olko-product/skills/viral-launch/SKILL.md) | Sets up a project repository and launch plan for shareable marketing, public launch readiness, and growth loops | Preparing a repo, product, or package for public launch ("prep for Product Hunt", "write the launch post", "make this shareable"); for building the thing itself use mvp-oneshot or product-builder |
 
 ### olko-skill-meta (11)
@@ -371,6 +372,7 @@ Operate a website: WAF rules, search console audits, analytics bootstrap, docs i
 | [docs-index-keeper](plugins/olko-web-ops/skills/docs-index-keeper/SKILL.md) | Keeps a Markdown docs index in sync through pre-commit, CI, or one-off maintenance flows | A repo's docs index is stale, needs a CI check added, or new docs were added without being linked anywhere |
 | [website-analytics-bootstrap](plugins/olko-web-ops/skills/website-analytics-bootstrap/SKILL.md) | Sets up persistent SerpBear rank tracking, Google Search Console, seeded keywords, read-only SEO audits, and Telegram alerts on a local host or NAS | Bootstrapping SEO analytics and monitoring for a site with no tracking yet; for diagnosing an existing indexing problem use search-console-indexing-audit |
 | [evidence-dashboards](plugins/olko-web-ops/skills/evidence-dashboards/SKILL.md) | Builds evidence-focused Grafana dashboards with honest metrics, restrained charts, and reproducible provisioning | Redesigning operational dashboards, catalog freshness, or pipeline visibility |
+| [grafana-live-query-check](plugins/olko-web-ops/skills/grafana-live-query-check/SKILL.md) | Verify production Grafana panel queries through their configured datasource after provisioning or deployment | Run `olko:grafana-live-query-check` |
 
 ### olko-beautiful-evidence (1)
 

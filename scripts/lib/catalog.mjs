@@ -20,7 +20,7 @@ export const PLUGIN_ASSIGNMENT = {
   },
   'olko-product': {
     description: 'Take a product idea to a shippable build: MVP passes, full-stack scaffolds, UX/UI quality loops, launch plans.',
-    skills: ['product-builder', 'mvp-oneshot', 'ux-ui-audit-loop', 'frontend-direction', 'starter-rules', 'viral-launch', 'ingest-publication-slice', 'claim-evidence-regression'],
+    skills: ['product-builder', 'mvp-oneshot', 'ux-ui-audit-loop', 'frontend-direction', 'starter-rules', 'viral-launch', 'ingest-publication-slice', 'claim-evidence-regression', 'inbound-to-product'],
   },
   'olko-skill-meta': {
     description: 'Author and maintain agent skills and the AI toolchain itself.',
@@ -51,7 +51,7 @@ export const PLUGIN_ASSIGNMENT = {
   'olko-web-ops': {
     description: 'Operate a website: WAF rules, search console audits, analytics bootstrap, docs indexes.',
     skills: ['cloudflare-block-countries', 'search-console-indexing-audit',
-             'docs-index-keeper', 'website-analytics-bootstrap', 'evidence-dashboards'],
+             'docs-index-keeper', 'website-analytics-bootstrap', 'evidence-dashboards', 'grafana-live-query-check'],
   },
   'olko-beautiful-evidence': {
     description: 'Create and review evidence displays across charts, images, diagrams, reports, and slides.',
