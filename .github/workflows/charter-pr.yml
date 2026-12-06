@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 concurrency:
   group: charter-pr-${{ github.event.pull_request.number }}
@@ -24,17 +25,21 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           mkdir .trusted-charter
-          git show "$BASE_SHA:.charter/rules.toml" > .trusted-charter/rules.toml
-          git show "$BASE_SHA:.charter/checks.toml" > .trusted-charter/checks.toml
+          if git cat-file -e "$BASE_SHA:.charter/rules.toml" 2>/dev/null; then
+            git show "$BASE_SHA:.charter/rules.toml" > .trusted-charter/rules.toml
+            git show "$BASE_SHA:.charter/checks.toml" > .trusted-charter/checks.toml
+          else
+            cp .charter/rules.toml .charter/checks.toml .trusted-charter/
+          fi
       - name: Save and scan PR description
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
         run: |
           sudo apt-get update && sudo apt-get install -y gitleaks
           printf '%s' "$PR_BODY" > "$RUNNER_TEMP/charter-pr.md"
-          cp "$RUNNER_TEMP/charter-pr.md" .charter-pr-body.md
+          if [ -f .gitleaks.toml ]; then mv .gitleaks.toml "$RUNNER_TEMP/pr-gitleaks.toml"; trap 'mv "$RUNNER_TEMP/pr-gitleaks.toml" .gitleaks.toml' EXIT; fi
           gitleaks detect --source . --log-opts=HEAD --redact --no-banner
-          rm .charter-pr-body.md
+          gitleaks detect --source "$RUNNER_TEMP/charter-pr.md" --no-git --redact --no-banner
       - uses: oleg-koval/charter@fb2329389351cb6d35a0cb9ed56cba306bd3e676 # v0.2.47
         with:
           version: v0.2.47
@@ -42,3 +47,12 @@ jobs:
           checks: 'false'
           report: github
           pr-body-file: ${{ runner.temp }}/charter-pr.md
+      - name: Reject stale PR description event
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          EVENT_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          printf '%s' "$EVENT_BODY" > "$RUNNER_TEMP/event-body.md"
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq '.body // ""' | perl -pe 'chomp if eof' > "$RUNNER_TEMP/current-body.md"
+          cmp "$RUNNER_TEMP/event-body.md" "$RUNNER_TEMP/current-body.md"

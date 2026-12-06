@@ -585,7 +585,7 @@ and Gitleaks, then run `npm ci`, `charter doctor`, and `charter check` from the
 repository root. CI uses Charter to build the adapters, run the test suite,
 and scan the Git history reachable from `HEAD`.
 
-Fill out the [PR template](.github/pull_request_template.md) and validate a
+Fill out the [PR template](.github/PULL_REQUEST_TEMPLATE.md) and validate a
 saved description with `charter verify-pr path/to/body.md`. The Charter PR job
 checks PRs, including description edits. PRs created with `GITHUB_TOKEN` do not
 trigger `pull_request` workflows; automation must use an app or PAT token when

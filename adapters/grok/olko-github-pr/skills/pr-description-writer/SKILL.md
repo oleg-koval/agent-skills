@@ -35,7 +35,7 @@ create or update the PR so reviewers and AI tools have full context.
 
 - **Base branch** (optional, default: `main` or `master`, detect from `gh repo view`)
 - **Draft mode** (optional, default: off)
-- **Template** (optional): if `.github/pull_request_template.md` exists, use its section headings
+- **Template** (optional): if `.github/PULL_REQUEST_TEMPLATE.md` exists, use its section headings
 
 ## Workflow
 
@@ -84,7 +84,7 @@ before running `gh pr create` or `gh pr edit`.
 ### 3. Check for a PR template
 
 ```bash
-cat .github/pull_request_template.md 2>/dev/null \
+cat .github/PULL_REQUEST_TEMPLATE.md 2>/dev/null \
   || cat .github/PULL_REQUEST_TEMPLATE.md 2>/dev/null \
   || cat PULL_REQUEST_TEMPLATE.md 2>/dev/null
 ```

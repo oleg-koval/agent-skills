@@ -43,8 +43,12 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.sha }}
         run: |
           mkdir .trusted-charter
-          git show "$BASE_SHA:.charter/rules.toml" > .trusted-charter/rules.toml
-          git show "$BASE_SHA:.charter/checks.toml" > .trusted-charter/checks.toml
+          if git cat-file -e "$BASE_SHA:.charter/rules.toml" 2>/dev/null; then
+            git show "$BASE_SHA:.charter/rules.toml" > .trusted-charter/rules.toml
+            git show "$BASE_SHA:.charter/checks.toml" > .trusted-charter/checks.toml
+          else
+            cp .charter/rules.toml .charter/checks.toml .trusted-charter/
+          fi
       - name: ShellCheck
         run: |
           sudo apt-get update && sudo apt-get install -y shellcheck gitleaks

@@ -1,13 +1,13 @@
 [[check]]
 id = "build-test"
 rules = ["C7"]
-run = "for commit in $(git rev-list --reverse ${GITHUB_BASE_REF:+origin/$GITHUB_BASE_REF..}HEAD); do git checkout --detach \"$commit\" && npm ci && npm run build && npm test || exit 1; done"
+run = "range=\"${GITHUB_BASE_REF:+origin/$GITHUB_BASE_REF..HEAD}\"; range=\"${range:-HEAD^..HEAD}\"; for commit in $(git rev-list --reverse \"$range\"); do git checkout --detach \"$commit\" && npm ci && npm run build && npm test || exit 1; done"
 output = "exit"
 
 [[check]]
 id = "secrets"
 rules = ["C10"]
-run = "trap 'rm -f .charter-pr-body.md' EXIT; printf '%s' \"$PR_BODY\" > .charter-pr-body.md; gitleaks detect --source . --log-opts=HEAD --redact --no-banner"
+run = "printf '%s' \"$PR_BODY\" > \"$RUNNER_TEMP/charter-pr.md\"; if [ -f .gitleaks.toml ]; then mv .gitleaks.toml \"$RUNNER_TEMP/pr-gitleaks.toml\"; trap 'mv \"$RUNNER_TEMP/pr-gitleaks.toml\" .gitleaks.toml; rm -f \"$RUNNER_TEMP/charter-pr.md\"' EXIT; else trap 'rm -f \"$RUNNER_TEMP/charter-pr.md\"' EXIT; fi; gitleaks detect --source . --log-opts=HEAD --redact --no-banner && gitleaks detect --source \"$RUNNER_TEMP/charter-pr.md\" --no-git --redact --no-banner"
 output = "exit"
 
 [[waive]]
