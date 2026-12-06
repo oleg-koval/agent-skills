@@ -38,12 +38,13 @@ jobs:
           node-version: "22"
           cache: npm
       - run: npm ci
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ github.event.pull_request.base.sha || github.sha }}
-          path: trusted-base
-          sparse-checkout: .charter
-          persist-credentials: false
+      - name: Load trusted Charter policy
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.sha }}
+        run: |
+          mkdir .trusted-charter
+          git show "$BASE_SHA:.charter/rules.toml" > .trusted-charter/rules.toml
+          git show "$BASE_SHA:.charter/checks.toml" > .trusted-charter/checks.toml
       - name: ShellCheck
         run: |
           sudo apt-get update && sudo apt-get install -y shellcheck gitleaks
@@ -51,7 +52,7 @@ jobs:
       - uses: oleg-koval/charter@fb2329389351cb6d35a0cb9ed56cba306bd3e676 # v0.2.47
         with:
           version: v0.2.47
-          dir: trusted-base/.charter
+          dir: .trusted-charter
           report: github
 
   skill-validator:

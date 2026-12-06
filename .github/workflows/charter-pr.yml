@@ -19,12 +19,13 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ github.event.pull_request.base.sha }}
-          path: trusted-base
-          sparse-checkout: .charter
-          persist-credentials: false
+      - name: Load trusted Charter policy
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          mkdir .trusted-charter
+          git show "$BASE_SHA:.charter/rules.toml" > .trusted-charter/rules.toml
+          git show "$BASE_SHA:.charter/checks.toml" > .trusted-charter/checks.toml
       - name: Save and scan PR description
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
@@ -37,7 +38,7 @@ jobs:
       - uses: oleg-koval/charter@fb2329389351cb6d35a0cb9ed56cba306bd3e676 # v0.2.47
         with:
           version: v0.2.47
-          dir: trusted-base/.charter
+          dir: .trusted-charter
           checks: 'false'
           report: github
           pr-body-file: ${{ runner.temp }}/charter-pr.md
