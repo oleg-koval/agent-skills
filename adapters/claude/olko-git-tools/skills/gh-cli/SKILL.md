@@ -919,7 +919,7 @@ gh pr create \
   --body "This PR adds..."
 
 # Fill body from template
-gh pr create --body-file .github/PULL_REQUEST_TEMPLATE.md
+gh pr create --body-file .github/pull_request_template.md
 
 # Set base branch
 gh pr create --base main

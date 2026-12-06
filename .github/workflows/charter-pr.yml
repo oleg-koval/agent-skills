@@ -14,18 +14,30 @@ concurrency:
 
 jobs:
   pr-body:
-    if: github.event.pull_request.user.type != 'Bot'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: trusted-base
           sparse-checkout: .charter
           persist-credentials: false
-      - name: Save PR description
-        run: jq -r '.pull_request.body // ""' "$GITHUB_EVENT_PATH" > "$RUNNER_TEMP/charter-pr.md"
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Save and scan PR description
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          sudo apt-get update && sudo apt-get install -y gitleaks
+          printf '%s' "$PR_BODY" > "$RUNNER_TEMP/charter-pr.md"
+          cp "$RUNNER_TEMP/charter-pr.md" .charter-pr-body.md
+          gitleaks detect --source . --log-opts=HEAD --redact --no-banner
+          rm .charter-pr-body.md
       - uses: oleg-koval/charter@fb2329389351cb6d35a0cb9ed56cba306bd3e676 # v0.2.47
         with:
           version: v0.2.47
+          dir: trusted-base/.charter
           checks: 'false'
           report: github
           pr-body-file: ${{ runner.temp }}/charter-pr.md

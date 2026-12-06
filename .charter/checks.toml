@@ -1,13 +1,13 @@
 [[check]]
 id = "build-test"
 rules = ["C7"]
-run = "npm run build && npm test"
+run = "for commit in $(git rev-list --reverse ${GITHUB_BASE_REF:+origin/$GITHUB_BASE_REF..}HEAD); do git checkout --detach \"$commit\" && npm ci && npm run build && npm test || exit 1; done"
 output = "exit"
 
 [[check]]
 id = "secrets"
 rules = ["C10"]
-run = "gitleaks detect --source . --log-opts=HEAD --redact --no-banner"
+run = "trap 'rm -f .charter-pr-body.md' EXIT; printf '%s' \"$PR_BODY\" > .charter-pr-body.md; gitleaks detect --source . --log-opts=HEAD --redact --no-banner"
 output = "exit"
 
 [[waive]]

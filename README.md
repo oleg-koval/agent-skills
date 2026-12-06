@@ -587,8 +587,9 @@ and scan the Git history reachable from `HEAD`.
 
 Fill out the [PR template](.github/pull_request_template.md) and validate a
 saved description with `charter verify-pr path/to/body.md`. The Charter PR job
-checks human-authored PRs, including description edits. Automated PRs still
-run the code checks. See [check mappings and waivers](.charter/checks.toml).
+checks PRs, including description edits. PRs created with `GITHUB_TOKEN` do not
+trigger `pull_request` workflows; automation must use an app or PAT token when
+it needs these checks. See [check mappings and waivers](.charter/checks.toml).
 
 Adding a skill:
 
