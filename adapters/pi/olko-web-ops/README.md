@@ -5,4 +5,5 @@
 Use the canonical skills directly:
 
 - `plugins/olko-web-ops/skills/search-console-indexing-audit/SKILL.md`
+- `plugins/olko-web-ops/skills/cloudflare-scheduled-job-migration/SKILL.md`
 - `plugins/olko-web-ops/skills/evidence-dashboards/SKILL.md`
