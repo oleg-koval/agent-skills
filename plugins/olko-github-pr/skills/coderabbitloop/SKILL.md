@@ -105,6 +105,7 @@ head, so threads left open on purpose cannot make the push look reviewed.
   read (no `--wait`) that says `clean` is good enough only when you have not pushed since CodeRabbit's
   last review.
 - Exit `30` (`limited`): stop now and report `blocked: rate-limited`; nothing more is coming.
+- Exit `40` (`closed` or `merged`): stop work on this PR.
 - Exit `1`: the read itself failed (often a transient GitHub 502). Retry once; if it fails again,
   stop and report it. An unknown state is not a clean one.
 

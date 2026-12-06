@@ -18,6 +18,10 @@ for loop in geminiloop copilotloop coderabbitloop qodoloop; do
     [ -x "$copy" ] || fail "$loop is missing an executable scripts/pr-review-state.sh"
     cmp -s "$SKILLS/geminiloop/scripts/pr-review-state.sh" "$copy" \
         || fail "$loop/scripts/pr-review-state.sh differs from the generic reviewer copy"
+    for host in claude cursor grok; do
+        cmp -s "$copy" "$ROOT/adapters/$host/olko-github-pr/skills/$loop/scripts/pr-review-state.sh" \
+            || fail "$loop adapter differs from its plugin source: $host"
+    done
 done
 
 # Codex alone accepts its official exact-head machine receipt; all host adapters must match it.
@@ -156,6 +160,29 @@ fixture merged
 page_head "$HEAD" false "[]" "[]" "[]" "[]" MERGED false true > "$TEST_ROOT/merged/1.json"
 run merged 40 merged --wait 2
 [ "$(cat "$TEST_ROOT/merged/count")" = 2 ] || fail "merged: waited after the PR merged"
+
+# Generic loops also stop on lifecycle changes, even with pending reviews or open findings.
+for loop in geminiloop copilotloop coderabbitloop qodoloop; do
+    SCRIPT="$SKILLS/$loop/scripts/pr-review-state.sh"
+    for state in CLOSED MERGED; do
+        name="${loop}_${state}"
+        fixture "$name"
+        merged=false verdict=closed
+        [ "$state" != MERGED ] || { merged=true; verdict=merged; }
+        page_head "$HEAD" false "[]" "[]" "[$(thread t1 false copilot Bot)]" "[]" "$state" false "$merged" \
+            > "$TEST_ROOT/$name/1.json"
+        run "$name" 40 "$verdict" --wait 2
+        [ "$(cat "$TEST_ROOT/$name/count")" = 2 ] || fail "$name: waited after termination"
+    done
+    name="${loop}_moving_lifecycle"
+    fixture "$name"
+    page false "[]" "[]" "[]" > "$TEST_ROOT/$name/1.json"
+    page_head "$HEAD" false "[]" "[]" "[]" "[]" CLOSED false false > "$TEST_ROOT/$name/2.json"
+    cp "$TEST_ROOT/$name/2.json" "$TEST_ROOT/$name/3.json"
+    run "$name" 40 closed
+    [ "$(cat "$TEST_ROOT/$name/count")" = 4 ] || fail "$name: did not retry stale lifecycle"
+done
+SCRIPT="$SKILLS/codexloop/scripts/pr-review-state.sh"
 
 # Lifecycle is checked after paginated thread verification, which can itself race with a close.
 fixture lifecycle_during_threads

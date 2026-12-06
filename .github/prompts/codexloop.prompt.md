@@ -122,7 +122,8 @@ Immediately before deciding, refetch the latest relevant reviews and
 re-evaluate their timestamps, states, and outcomes; if any changed, restart
 the comparison. Re-read the PR head, whether the PR is open, draft, or merged,
 and unresolved review threads with the state reader; it returns these lifecycle
-fields in `.pr`. Stop if the PR is closed or merged. If any gate-relevant value
+fields in `.pr`. If closed, stop work on this PR; if merged, route late findings through section 1's
+follow-up flow before stopping. If any gate-relevant value
 changed, discard the receipts and restart. The reader retries an unstable
 snapshot at most three times; if it reports its retry limit, stop as blocked
 instead of restarting it again.
@@ -209,7 +210,9 @@ head, so threads left open on purpose cannot make the push look reviewed.
   read (no `--wait`) that says `clean` is good enough only when you have not pushed since Codex's
   last review.
 - Exit `30` (`limited`): stop now and report `blocked: rate-limited`; nothing more is coming.
-- Exit `40` (`closed` or `merged`): stop; do not wait for reviewers or continue routing work on this PR.
+- Exit `40` (`closed` or `merged`): stop work on this PR. For `merged`, fetch the
+  latest findings using step B and route any unresolved inline or body findings through
+  section 1's merged-PR follow-up flow before stopping. Do not push to the merged branch.
 - Exit `1`: the read itself failed (often a transient GitHub 502). Retry once; if it fails again,
   stop and report it. An unknown state is not a clean one.
 
@@ -364,7 +367,9 @@ Stop when **any** is true:
 - **Max iterations (5)** reached: report what remains.
 - **Timeout**: still `pending` after the retry in step A. Report it honestly; do not claim success.
 - **Rate limited**: exit `30`. Report `blocked: rate-limited`.
-- **Closed or merged**: exit `40`. Stop work on this PR; merged findings are routed through section 1 before the loop starts.
+- **Closed or merged**: exit `40`. Stop work on this PR. For `merged`, fetch late inline and body findings
+  using step B and route them through section 1's follow-up flow before stopping, even if the PR
+  merged during the active loop.
 
 ## Keep the context small; resume instead of restarting
 

@@ -33,7 +33,7 @@ usage: pr-review-state.sh --repo OWNER/REPO --pr N --bot REGEX [--bot REGEX ...]
               (default 60 when --wait is set, else 0).
   --interval  seconds between polls (default 20).
 
-exit: 0 clean, 10 findings, 20 pending, 30 limited, 2 usage, 1 error
+exit: 0 clean, 10 findings, 20 pending, 30 limited, 40 closed/merged, 2 usage, 1 error
 EOF
   exit 2
 }
@@ -61,7 +61,7 @@ BOTS_JSON=$(printf '%s\n' "${BOTS[@]}" | jq -R . | jq -s .)
 
 QUERY='query($owner:String!,$name:String!,$pr:Int!,$cursor:String){
   repository(owner:$owner,name:$name){ pullRequest(number:$pr){
-    headRefOid
+    headRefOid state isDraft merged
     commits(last:1){ nodes{ commit{ oid committedDate } } }
     reviews(last:100){ nodes{ author{ login __typename } commit{ oid } submittedAt body } }
     comments(last:100){ nodes{ author{ login __typename } createdAt updatedAt body } }
@@ -76,15 +76,27 @@ QUERY='query($owner:String!,$name:String!,$pr:Int!,$cursor:String){
 
 # One full read: first page carries head/reviews/comments; every page carries threads.
 read_state() {
-  local cursor=null page first="" threads="[]"
-  while :; do
-    page=$(gh api graphql -f query="$QUERY" -f owner="$OWNER" -f name="$NAME" \
-      -F pr="$PR" -F cursor="$cursor")
-    [ -n "$first" ] || first="$page"
-    threads=$(jq -c --argjson acc "$threads" \
-      '$acc + .data.repository.pullRequest.reviewThreads.nodes' <<<"$page")
-    [ "$(jq -r '.data.repository.pullRequest.reviewThreads.pageInfo.hasNextPage' <<<"$page")" = "true" ] || break
-    cursor=$(jq -r '.data.repository.pullRequest.reviewThreads.pageInfo.endCursor' <<<"$page")
+  local cursor page first threads attempt snapshot_pr latest_pr
+  for attempt in 1 2 3; do
+    cursor=null first="" threads="[]"
+    while :; do
+      page=$(gh api graphql -f query="$QUERY" -f owner="$OWNER" -f name="$NAME" \
+        -F pr="$PR" -F cursor="$cursor")
+      [ -n "$first" ] || first="$page"
+      threads=$(jq -c --argjson acc "$threads" \
+        '$acc + .data.repository.pullRequest.reviewThreads.nodes' <<<"$page")
+      [ "$(jq -r '.data.repository.pullRequest.reviewThreads.pageInfo.hasNextPage' <<<"$page")" = "true" ] || break
+      cursor=$(jq -r '.data.repository.pullRequest.reviewThreads.pageInfo.endCursor' <<<"$page")
+    done
+    snapshot_pr=$(jq -c '.data.repository.pullRequest | {headRefOid,state,isDraft,merged}' <<<"$first")
+    latest_pr=$(gh api graphql -f query='query($owner:String!,$name:String!,$pr:Int!){repository(owner:$owner,name:$name){pullRequest(number:$pr){headRefOid state isDraft merged}}}' \
+      -f owner="$OWNER" -f name="$NAME" -F pr="$PR" | jq -c '.data.repository.pullRequest | {headRefOid,state,isDraft,merged}')
+    jq -n -e --argjson snapshot "$snapshot_pr" --argjson latest "$latest_pr" \
+      '$snapshot == $latest' >/dev/null && break
+    if [ "$attempt" = 3 ]; then
+      echo "PR head or lifecycle changed during pagination; retry limit reached" >&2
+      return 1
+    fi
   done
 
   jq -c --argjson bots "$BOTS_JSON" --argjson threads "$threads" --arg since "$SINCE" '
@@ -121,6 +133,7 @@ read_state() {
     | ($open | map(select(.is_bot))) as $open_bot
     | {
         head: $head,
+        pr: {state: $p.state, is_draft: $p.isDraft, merged: $p.merged},
         head_after: $after,
         bots: $per_bot,
         unresolved: $open,
@@ -130,7 +143,9 @@ read_state() {
           humans: ($open | map(select(.is_bot | not)) | length)
         },
         verdict: (
-          if any($per_bot[]; .limited) then "limited"
+          if $p.merged or $p.state == "MERGED" then "merged"
+          elif $p.state != "OPEN" then "closed"
+          elif any($per_bot[]; .limited) then "limited"
           elif ($open_bot | length) > 0 then "findings"
           elif any($per_bot[]; .acted_on_head | not) then "pending"
           else "clean" end)
@@ -138,13 +153,13 @@ read_state() {
 }
 
 exit_for() {
-  case "$1" in clean) echo 0 ;; findings) echo 10 ;; pending) echo 20 ;; limited) echo 30 ;; *) echo 1 ;; esac
+  case "$1" in clean) echo 0 ;; findings) echo 10 ;; pending) echo 20 ;; limited) echo 30 ;; closed|merged) echo 40 ;; *) echo 1 ;; esac
 }
 
 deadline=$(( SECONDS + WAIT ))
 state=$(read_state)
 verdict=$(jq -r .verdict <<<"$state")
-waiting() { jq -e '.verdict != "limited" and any(.bots[]; .acted_on_head | not)' >/dev/null <<<"$state"; }
+waiting() { jq -e '.pr.state == "OPEN" and (.pr.merged | not) and .verdict != "limited" and any(.bots[]; .acted_on_head | not)' >/dev/null <<<"$state"; }
 while :; do
   if waiting && [ "$SECONDS" -lt "$deadline" ]; then
     sleep "$INTERVAL"
