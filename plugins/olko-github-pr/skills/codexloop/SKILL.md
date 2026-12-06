@@ -129,7 +129,7 @@ changed, discard the receipts and restart.
 ## 1. Identify the PR
 
 ```bash
-gh pr view --json number,headRefName,headRefOid,baseRefName -q '{number,branch:.headRefName,head:.headRefOid,base:.baseRefName}'
+gh pr view --json number,headRefName,headRefOid,baseRefName,baseRefOid -q '{number,branch:.headRefName,head:.headRefOid,base:.baseRefName,base_head:.baseRefOid}'
 ```
 
 Switch to the PR branch if not already on it. Capture `OWNER`/`REPO` (`gh repo view --json owner,name`).
@@ -137,18 +137,21 @@ Switch to the PR branch if not already on it. Capture `OWNER`/`REPO` (`gh repo v
 ### If the PR is already merged
 
 Codex may post a finding after the reviewed PR has merged. Do not push to or reopen its branch.
-Capture the source PR's `baseRefName` and base the follow-up branch and PR on that same branch; do
-not silently substitute the repository default. Use the deterministic branch
-`codexloop/pr-<SOURCE_PR>-follow-up` and put `<!-- codexloop-follow-up-for: #<SOURCE_PR> -->` in the
-PR body. Before reusing a PR found by marker, verify its base is the captured base, its head branch
-is the deterministic branch, and its head repository is this repository. Stop and report any
-conflicting marker match; never route a fix to a contributor-selected PR.
+Capture the source PR's `baseRefName` and `baseRefOid`; base the follow-up PR on that branch and
+start its branch from the captured base SHA. Do not silently substitute the repository default.
+Use the deterministic branch `codexloop/pr-<SOURCE_PR>-follow-up` and put
+`<!-- codexloop-follow-up-for: #<SOURCE_PR> -->` in the PR body. Before creating a PR, search all
+open PRs for that marker. Reuse a match only when it is open, its base is the captured base, its
+head branch is deterministic, and its head repository is this repository. Stop and report any
+conflicting marker match; never route a fix to a contributor-selected PR or create a duplicate.
 
-If the deterministic branch exists without a PR, fetch and inspect that branch, preserve its
-commits, and create the marked PR from it. If PR creation reports that the branch already has a PR,
-look it up and verify the marker, base, head branch, and head repository before reuse; otherwise
-stop and report the conflict. These checks make retries idempotent without trusting an unrelated
-PR merely because it contains the marker.
+If the deterministic branch exists without a PR, fetch it and verify the captured base SHA is an
+ancestor before creating the marked PR. If its history differs, stop or transfer only the intended
+fix commits onto a branch from the captured base. If PR creation reports that the branch already
+has a PR, look it up and verify it is open and has the marker, captured base, deterministic head
+branch, and same-repository head before reuse; otherwise stop and report the conflict. These checks
+make retries idempotent without trusting an unrelated or closed PR merely because it contains the
+marker.
 
 Run the normal review, test, push, reply, resolve, and re-review steps on the follow-up PR. Keep
 the original Codex thread open until the fix is pushed to the follow-up; then reply with its PR
@@ -282,13 +285,14 @@ finding marked resolved, and nobody looks at it again.
 
 If step D changed code:
 
-Re-read the PR state immediately before pushing. If it merged while the finding was being fixed,
-do not push its branch. Compare the merged PR's head with the pushed fix commit, checking ancestry
-when they differ. If the merged head includes the fix, do not create a redundant follow-up; if it
-does not, transfer the verified changes to the follow-up workflow above and make that PR the active
-target. If inclusion cannot be verified, stop and report the uncertainty. Recheck state and head
-after every push as well. Keep the source thread unresolved until the required fix is present on the
-active PR.
+Commit the verified fix locally and record its SHA before the final state check. Re-read the PR
+state immediately before pushing. If it merged while the finding was being fixed, inspect its
+`mergeCommit.oid` and verify the fix in that merged commit's tree; do not infer inclusion from the
+PR's current head, which may have moved after merge. If the merged tree includes the fix, do not
+create a redundant follow-up. If it does not, transfer the local fix commit to the follow-up
+workflow above and make that PR the active target. If inclusion cannot be verified, stop and report
+the uncertainty. Recheck state and head after every push as well. Keep the source thread unresolved
+until the required fix is present on the active PR.
 
 ```bash
 # Stage ONLY the files your fixes touched: never `git add -A`, which sweeps up
