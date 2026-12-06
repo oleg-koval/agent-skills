@@ -1,3 +1,10 @@
+## [1.107.3](https://github.com/oleg-koval/agent-skills/compare/v1.107.2...v1.107.3) (2026-12-06)
+
+
+### ♻️ Chores
+
+* **ci:** enforce the Charter contract in agent-skills ([#275](https://github.com/oleg-koval/agent-skills/issues/275)) ([c8167f0](https://github.com/oleg-koval/agent-skills/commit/c8167f06adc7f2a092baa5246de3efb22a5ee548))
+
 ## [1.107.2](https://github.com/oleg-koval/agent-skills/compare/v1.107.1...v1.107.2) (2026-12-06)
 
 
