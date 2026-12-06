@@ -121,10 +121,15 @@ When unsure, choose `keep open` and say what evidence would settle it. Never rep
 
 Use the report below, keeping it brief for a small change and adding detail only where evidence or risk warrants it. State what was executed and what still needs confirmation. If a PR is appropriate, draft its motivation, changes, testing evidence, rollout and rollback considerations, and reviewer notes; do not publish it without authorization. Suggest a conventional commit message without committing.
 
-```markdown
-### Wrap-up report
+Open with a three-line ASCII frame in a fenced `text` block. Replace `<verdict>` with `CAN CLOSE` or `KEEP OPEN` according to step 6. Put one space on each side of the label and use one `-` per character between the `+` corners. Size the frame to the label only. Leave a blank line after the frame, then give the reason and the rest of the report.
 
-**Session: can close | keep open**
+````markdown
+```text
++---------------------+
+| WRAP-UP / <verdict> |
++---------------------+
+```
+
 <one plain sentence: why, and for keep open, the first thing to do>
 
 **To do, in priority order**
@@ -179,4 +184,4 @@ Use the report below, keeping it brief for a small change and adding detail only
 
 **Handoff**
 <2 to 5 sentences with the evidence and next step a teammate needs>
-```
+````
