@@ -142,7 +142,7 @@ touch "$TEST_ROOT/large_comments/cursor-map"
 large_comments_page=$(jq -nc '[range(0;2) | {author:{login:"alice",__typename:"User"},
   createdAt:"2026-10-12T10:06:00Z",updatedAt:"2026-10-12T10:06:00Z",body:("x" * 50000)}]')
 large_receipt=$(receipt_comment chatgpt-codex-connector Bot $HEAD completed false false | \
-  jq -c '.body += ("x" * 50000)')
+  jq -c '.body |= (("x" * 50000) + "\n" + .)')
 large_receipt_page="[$large_receipt]"
 comment_page true "$large_comments_page" "[]" > "$TEST_ROOT/large_comments/primary-null-null-1.json"
 comment_page false "$large_receipt_page" "[]" > "$TEST_ROOT/large_comments/primary-threads-end-comments-next-1.json"
