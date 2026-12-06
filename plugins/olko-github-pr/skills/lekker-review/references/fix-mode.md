@@ -90,9 +90,14 @@ PRs in all states for the exact head. Reuse a verified match, stop on a
 conflict or failed lookup, and create only when none exists:
 `gh pr create --repo <REPO_SLUG> --base <BASE_BRANCH> --head <FOLLOWUP_BRANCH>
 --title <TITLE> --body-file <BODY_FILE>`. Verify the resulting PR's state,
-base, head SHA, source metadata, body link and URL. On a failed or ambiguous
-create, look up the PR again before any retry. Never overwrite a remote branch
-or duplicate a PR.
+base, head SHA, source metadata, body link and URL. If its head SHA differs from
+the verified remote tip, re-fetch the branch and PR head and inspect ancestry.
+When the PR head equals the new remote tip and the verified fix tip is its
+ancestor, preserve the PR, invalidate the old receipt, and restart validation
+against the new tip before treating it as verified or posting. Otherwise, close
+and quarantine the PR created by this invocation, preserve the remote branch,
+and report the mismatch. On a failed or ambiguous create, look up the PR again
+before any retry. Never overwrite a remote branch or duplicate a PR.
 
 Use `FIX_BASE_SHA=headSha` for OPEN fixes; use the selected worktree's baseline
 through Steps 5-8.
@@ -101,6 +106,17 @@ Only explicit `--post` may post after an open follow-up is verified. Return its
 number, URL and head SHA to SKILL.md Step 5. Fetch and revalidate against the
 follow-up's own diff, then pass that diff and the verified follow-up number to
 `github-post.md`. If there is no verified open follow-up, report post skipped.
+
+When changing this workflow, verify these scenarios in a disposable repository:
+
+- Squash-merge and delete the source branch. Scan and full review still use the
+  pinned PR head and historical base, and the fix starts on the current base.
+- Interrupt after a verified push and before PR creation. A retry with the
+  matching receipt creates one linked PR at that tip without another push.
+- Merge an open PR during verification. The run refreshes state, checks the
+  finding on the current base, and follows the merged-PR publication rules.
+- Advance the base before publication or invalidate the receipt. The run
+  stops publication and preserves the existing refs and any local fix.
 
 ---
 
@@ -281,6 +297,15 @@ report. Skipped is a state, not a pass.
 ---
 
 ## Step 5b -- Proof flip (red → green)
+
+For browser findings, reproduce through the production route with the same
+fixture and interaction sequence on the fix baseline and candidate. For Undo,
+apply a preset that changes two fields, edit one manually, then verify that Undo
+preserves the manual edit and restores the other field. For a missing browser
+API, suppress it before initialization and assert that the form opens and
+submits the expected value. Report the browser and the simulated capability
+separately from native-device QA. For screenshots, use the interactive PR
+comparison in `beautiful-evidence`.
 
 For every group that is still `committable` after Step 5, collect the
 findings in that group that carry `proof.proven === true` (the

@@ -22,4 +22,19 @@ Start with the reader's question, the observations available, and the comparison
 3. Give the strongest conclusion the evidence supports. Distinguish association and sequence from causal evidence. Name the missing data or study design needed to make a stronger judgment.
 4. Lead with the highest-impact fix. Supply a revised headline, chart specification, or slide arrangement when that makes the change concrete.
 
+## Capture an interactive PR comparison
+
+- Render the recorded baseline and the candidate. Replay the same route, fixture, consent state, viewport and interaction sequence for each desktop and applicable mobile pair.
+- Capture the state that proves the change, such as a form's field values after Undo. Use an assertion for outcomes a screenshot cannot show, such as the submitted value.
+- Use synthetic or sanitized fixture values. Inspect every capture for personal data, credentials and other sensitive values, remove any that appear, and have a human review the sanitized images before external publication.
+- Run the shared [`pr-visual-evidence.py` recipe](https://github.com/oleg-koval/shared-agent-knowledge/blob/7c999f13e6a519cc4f7182fe32daa3e1989379fa/recipes/tools/pr-visual-evidence.py) only after verifying its SHA-256 is `0426280e4474fe75b7417a76add84e837c223c50a1026d7cd2067ccc1eef1aa9`. For a managed checkout, verify that file before execution. Otherwise, obtain the shared repository at commit `7c999f13e6a519cc4f7182fe32daa3e1989379fa` and verify the same hash before execution:
+
+  ```sh
+  git clone https://github.com/oleg-koval/shared-agent-knowledge.git shared-agent-knowledge
+  git -C shared-agent-knowledge checkout --detach 7c999f13e6a519cc4f7182fe32daa3e1989379fa
+  printf '%s  %s\n' '0426280e4474fe75b7417a76add84e837c223c50a1026d7cd2067ccc1eef1aa9' 'shared-agent-knowledge/recipes/tools/pr-visual-evidence.py' | shasum -a 256 -c -
+  ```
+
+  Validate the manifest, then publish with `--repo OWNER/REPO --pr NUMBER --manifest PATH --publish`. Verify the uploaded bytes and the same-PR comment against the candidate SHA before counting the evidence.
+
 Use the [sources and worked examples](./references/evidence-design.md) for attribution and examples of these decisions. For Grafana provisioning and live verification, use `olko:evidence-dashboards`.
