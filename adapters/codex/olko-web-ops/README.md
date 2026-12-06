@@ -9,3 +9,4 @@ Use the canonical skills directly:
 - `plugins/olko-web-ops/skills/docs-index-keeper/SKILL.md`
 - `plugins/olko-web-ops/skills/cloudflare-scheduled-job-migration/SKILL.md`
 - `plugins/olko-web-ops/skills/evidence-dashboards/SKILL.md`
+- `plugins/olko-web-ops/skills/grafana-live-query-check/SKILL.md`

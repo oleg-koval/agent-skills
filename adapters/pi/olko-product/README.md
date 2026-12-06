@@ -5,3 +5,4 @@
 Use the canonical skills directly:
 
 - `plugins/olko-product/skills/frontend-direction/SKILL.md`
+- `plugins/olko-product/skills/inbound-to-product/SKILL.md`
