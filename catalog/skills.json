@@ -1379,7 +1379,7 @@
     },
     {
       "name": "olko-creative",
-      "description": "Creative and personal projects: photo galleries, music players, listings, wiki editing.",
+      "description": "Creative and personal projects: photo galleries, music players, listings, wiki editing, product ad storyboards, and TikTok reach diagnosis.",
       "skills": [
         {
           "name": "gallery",
@@ -1480,6 +1480,22 @@
           "path": "plugins/olko-creative/skills/marketplace-relist",
           "description": "Back up Vinted and Marktplaats listing data and photos, then restore, renew, or recreate eligible unsold adverts through the signed-in browser.",
           "tags": ["vinted", "marktplaats", "marketplace", "relisting", "backup"],
+          "adapters": ["codex", "claude", "cursor", "copilot", "grok", "hermes"]
+        },
+        {
+          "name": "product-ad-storyboard",
+          "lookupName": "olko:product-ad-storyboard",
+          "path": "plugins/olko-creative/skills/product-ad-storyboard",
+          "description": "Develop or repair a short product ad when the viewer benefit, opening hook, product demonstration, or ending is unclear. Use before writing generation prompts or spending render credits.",
+          "tags": ["advertising", "product", "storyboard"],
+          "adapters": ["codex", "claude", "cursor", "copilot", "grok", "hermes"]
+        },
+        {
+          "name": "tiktok-reach-diagnosis",
+          "lookupName": "olko:tiktok-reach-diagnosis",
+          "path": "plugins/olko-creative/skills/tiktok-reach-diagnosis",
+          "description": "Investigate zero TikTok views, inconsistent Studio counts, suspected bans or missing For You traffic for a specific account or post. Use when the user needs a diagnosis from account evidence.",
+          "tags": ["tiktok", "analytics", "diagnosis"],
           "adapters": ["codex", "claude", "cursor", "copilot", "grok", "hermes"]
         },
         {
