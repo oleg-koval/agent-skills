@@ -44,6 +44,10 @@ when overriding numbers. Voice `bm_george` (default, scripture and quotes), `am_
 "assets/voice.m4a" }` with `say` lines matching it in order. `"voice": "none"` for music only. Music
 `mood`: `tender`, `hopeful`, `night`, `wonder`, `playful`, `none`, or a track path. `SA looks` lists all.
 
+### Review a product promo opening
+
+For a new promo, show three distinct opening options with the first shot and exact opening line. Get the owner's approval before rendering. In the first two seconds, show a person taking an action the viewer recognizes. For example, show a reader pulling a neglected book off a shelf while asking, “Still mean to read this one?” Then show the actual product in use, the result the viewer can expect, and one next step. If approved product assets are missing, ask for them or get the owner's approval for a clearly labeled mockup before planning the reveal. Use the Clarity skill, when available, for the spoken hook, on-screen text and caption.
+
 ## 2. Write the plan and the drawings
 
 ```bash
@@ -83,6 +87,8 @@ Images are the expensive part of this loop; do not reopen a sheet you have alrea
 ```bash
 SA render "$WORK"    # about a minute for 40 s -> <title>.mp4, renders/vN.mp4 (+ its short.json), qa/sheet.jpg
 ```
+
+For a product promo, play the rendered opening in a phone-sized preview, including once with the sound off. Check that the first action and question are clear, the payoff is visible, and the captions and next step are readable. Show the rendered cut to the owner for approval before publishing.
 
 Read `qa/sheet.jpg` only if the render printed a warning or they report a problem. Tell them in two
 lines what it is (look, length, shots) and: "Tell me what to change, one sentence is enough."
