@@ -1,3 +1,10 @@
+# [1.107.0](https://github.com/oleg-koval/agent-skills/compare/v1.106.0...v1.107.0) (2026-12-06)
+
+
+### ✨ Features
+
+* **creative:** add product ad storyboards and TikTok reach diagnosis ([#264](https://github.com/oleg-koval/agent-skills/issues/264)) ([6c277b9](https://github.com/oleg-koval/agent-skills/commit/6c277b955191e49767c34bd7642b97f10a6fd569))
+
 # [1.106.0](https://github.com/oleg-koval/agent-skills/compare/v1.105.1...v1.106.0) (2026-12-06)
 
 
