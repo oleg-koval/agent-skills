@@ -12,10 +12,7 @@ suggestion applied is worse than the comment itself.
 
 ## How Codex differs from Greptile / Gemini
 
-- **No check-run, no score.** Codex does not publish an `X/5` confidence or a named check. It posts
-  a **PR review** (state `COMMENTED`) plus inline review comments. Detection is by polling the
-  *reviews* endpoint. "Satisfied" = Codex has reviewed the latest push and no bot comment is left unresolved (each
-  either fixed or rebutted).
+- **Review proof.** Require a formal Codex review or an official connector summary with a `completed` code review for the full current head SHA and no unresolved findings. Independently check unresolved threads. If a delivery controller misses a verified summary, record the mismatch and avoid requesting a duplicate review.
 - **Trigger phrase is `@codex review`.** Codex reviews automatically when a PR opens or gets new
   commits if auto-review is enabled on the repo; the mention forces a fresh pass. Other useful
   mentions: `@codex review focus on <area>` for a scoped re-review.

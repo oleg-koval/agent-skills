@@ -6,18 +6,27 @@ set -eu
 
 ROOT="$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)"
 SKILLS="$ROOT/plugins/olko-github-pr/skills"
-LOOPS="codexloop geminiloop copilotloop coderabbitloop qodoloop"
 SCRIPT="$SKILLS/codexloop/scripts/pr-review-state.sh"
 TEST_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/pr-review-state-test.XXXXXX")"
 trap 'rm -rf "$TEST_ROOT"' EXIT
 
 fail() { echo "FAIL: $*" >&2; exit 1; }
 
-# Every loop ships a byte-identical copy: a fix in one must land in all.
-for loop in $LOOPS; do
+# Generic reviewer loops retain a shared, provider-neutral implementation.
+for loop in geminiloop copilotloop coderabbitloop qodoloop; do
     copy="$SKILLS/$loop/scripts/pr-review-state.sh"
     [ -x "$copy" ] || fail "$loop is missing an executable scripts/pr-review-state.sh"
-    cmp -s "$SCRIPT" "$copy" || fail "$loop/scripts/pr-review-state.sh differs from codexloop's copy"
+    cmp -s "$SKILLS/geminiloop/scripts/pr-review-state.sh" "$copy" \
+        || fail "$loop/scripts/pr-review-state.sh differs from the generic reviewer copy"
+done
+
+# Codex alone accepts its official exact-head machine receipt; all host adapters must match it.
+for copy in \
+    "$ROOT/adapters/claude/olko-github-pr/skills/codexloop/scripts/pr-review-state.sh" \
+    "$ROOT/adapters/cursor/olko-github-pr/skills/codexloop/scripts/pr-review-state.sh" \
+    "$ROOT/adapters/grok/olko-github-pr/skills/codexloop/scripts/pr-review-state.sh"; do
+    [ -x "$copy" ] || fail "missing executable Codexloop adapter: $copy"
+    cmp -s "$SCRIPT" "$copy" || fail "Codexloop adapter differs from its plugin source: $copy"
 done
 
 mkdir -p "$TEST_ROOT/bin"
@@ -33,7 +42,7 @@ cat "$f"
 EOF
 chmod +x "$TEST_ROOT/bin/gh"
 
-HEAD=aaa111
+HEAD=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 OLD=zzz999
 
 # page HAS_NEXT REVIEWS COMMENTS THREADS [REACTIONS] -> one GraphQL response
@@ -50,6 +59,11 @@ review() { # LOGIN COMMIT SUBMITTED
 }
 comment() { # LOGIN TYPENAME UPDATED BODY
     printf '{"author":{"login":"%s","__typename":"%s"},"createdAt":"%s","updatedAt":"%s","body":"%s"}' "$1" "$2" "$3" "$3" "$4"
+}
+receipt_comment() { # LOGIN TYPENAME SHA STATUS ANY_FINDINGS UNRESOLVED
+    jq -nc --arg login "$1" --arg typename "$2" --arg sha "$3" --arg status "$4" \
+        --argjson findings "$5" --argjson unresolved "$6" \
+        '{author:{login:$login,__typename:$typename},createdAt:"2026-10-12T10:06:00Z",updatedAt:"2026-10-12T10:06:00Z",body:("<!-- codex-pull-request-review-summary -->\n<!-- codex-review-state:v1 " + ({code_review:{commit_sha:$sha,status:$status,has_any_findings:$findings,has_unresolved_findings:$unresolved},security_review:{commit_sha:null,has_any_findings:null,has_unresolved_findings:null,status:null}}|tojson) + " -->\n\nCodex review summary.")}'
 }
 reaction() { # LOGIN CONTENT CREATED
     printf '{"content":"%s","createdAt":"%s","user":{"login":"%s"}}' "$2" "$3" "$1"
@@ -86,11 +100,36 @@ page false "[$(review chatgpt-codex-connector $HEAD 2026-10-12T10:05:00Z)]" "[]"
     "[$(thread t1 true chatgpt-codex-connector Bot)]" > "$TEST_ROOT/clean/1.json"
 run clean 0 clean
 
-# 3. A "no issues" issue comment after the head counts as acting on it, a progress notice does not.
+# 2a. The official machine receipt proves a completed, clean review of the exact full SHA.
+fixture receiptclean
+page false "[]" "[$(receipt_comment chatgpt-codex-connector Bot $HEAD completed false false)]" \
+    "[$(thread t1 true chatgpt-codex-connector Bot)]" > "$TEST_ROOT/receiptclean/1.json"
+run receiptclean 0 clean
+
+# Receipts from the wrong author, a stale head, an active review, or unresolved findings are not proof.
+for case in spoofed stale_receipt running_receipt unresolved_receipt receiptfindings receipt_user malformed_receipt malformed_schema duplicate_receipt; do fixture "$case"; done
+page false "[]" "[$(receipt_comment someoneelse Bot $HEAD completed false false)]" "[]" > "$TEST_ROOT/spoofed/1.json"
+page false "[]" "[$(receipt_comment chatgpt-codex-connector Bot $OLD completed false false)]" "[]" > "$TEST_ROOT/stale_receipt/1.json"
+page false "[]" "[$(receipt_comment chatgpt-codex-connector Bot $HEAD running false false)]" "[]" > "$TEST_ROOT/running_receipt/1.json"
+page false "[]" "[$(receipt_comment chatgpt-codex-connector Bot $HEAD completed true false)]" \
+    "[$(thread resolved-finding true chatgpt-codex-connector Bot)]" > "$TEST_ROOT/receiptfindings/1.json"
+run receiptfindings 0 clean
+page false "[]" "[$(receipt_comment chatgpt-codex-connector Bot $HEAD completed false true)]" "[]" > "$TEST_ROOT/unresolved_receipt/1.json"
+page false "[]" "[$(receipt_comment chatgpt-codex-connector User $HEAD completed false false)]" "[]" > "$TEST_ROOT/receipt_user/1.json"
+page false "[]" "[$(comment chatgpt-codex-connector Bot 2026-10-12T10:06:00Z '<!-- codex-review-state:v1 {malformed} -->')]" "[]" > "$TEST_ROOT/malformed_receipt/1.json"
+scalar=$(jq -nc '{author:{login:"chatgpt-codex-connector",__typename:"Bot"},createdAt:"2026-10-12T10:06:00Z",updatedAt:"2026-10-12T10:06:00Z",body:"<!-- codex-review-state:v1 \"scalar\" -->"}')
+page false "[]" "[$scalar]" "[]" > "$TEST_ROOT/malformed_schema/1.json"
+duplicate=$(receipt_comment chatgpt-codex-connector Bot $HEAD completed false false | jq -c '.body as $body | .body += "\n" + ($body | split("\n")[1])')
+page false "[]" "[$duplicate]" "[]" > "$TEST_ROOT/duplicate_receipt/1.json"
+for case in spoofed stale_receipt running_receipt unresolved_receipt receipt_user malformed_receipt malformed_schema duplicate_receipt; do run "$case" 20 pending; done
+
+# 3. Codex requires an exact-head review or official receipt; generic comments are not proof.
 fixture noissues
 page false "[]" "[$(comment chatgpt-codex-connector Bot 2026-10-12T10:06:00Z "Codex Review: no major issues")]" \
     "[]" > "$TEST_ROOT/noissues/1.json"
-run noissues 0 clean
+run noissues 20 pending
+ [ "$(printf '%s' "$LAST_OUT" | jq '.bots[0] | .reviewed_head == false and .activity_after_head == true and .acted_on_head == false')" = true ] \
+    || fail "noissues: generic Codex comment counted as an exact-head review"
 fixture busy
 page false "[]" "[$(comment chatgpt-codex-connector Bot 2026-10-12T10:06:00Z "Codex is busy working")]" \
     "[]" > "$TEST_ROOT/busy/1.json"
@@ -147,7 +186,7 @@ run twobots 20 pending --bot gemini-code-assist
 fixture thumbsup
 page false "[]" "[]" "[]" "[$(reaction 'chatgpt-codex-connector[bot]' THUMBS_UP 2026-10-12T10:06:00Z)]" \
     > "$TEST_ROOT/thumbsup/1.json"
-run thumbsup 0 clean
+run thumbsup 20 pending
 fixture eyes
 page false "[]" "[]" "[]" "[$(reaction 'chatgpt-codex-connector[bot]' EYES 2026-10-12T10:06:00Z)]" \
     > "$TEST_ROOT/eyes/1.json"

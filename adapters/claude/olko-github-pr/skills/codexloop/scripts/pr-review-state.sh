@@ -99,16 +99,35 @@ read_state() {
       | ($p.reviews.nodes  | map(select((.author.login // "") | test($re; "i")))) as $revs
       | ($p.comments.nodes | map(select((.author.login // "") | test($re; "i")))) as $coms
       | ($coms | map(select(.updatedAt >= $after))) as $fresh
+      | ($p.comments.nodes | map(select(
+          (.author.login // "") == "chatgpt-codex-connector"
+          and (.author.__typename // "") == "Bot"
+          and (([.body | split("\n")[] | sub("\r$"; "")
+            | select(startswith("<!-- codex-review-state:v1 ") and endswith(" -->"))
+            | .[("<!-- codex-review-state:v1 " | length):-(" -->" | length)]]) as $markers
+            | (if ($markers | length) == 1 then (try ($markers[0] | fromjson) catch null) else null end) as $receipt
+            | try (
+                ($receipt | type) == "object"
+                and ($receipt.code_review | type) == "object"
+                and ($receipt.code_review.commit_sha // "") == $head
+                and (($receipt.code_review.commit_sha // "") | test("^[0-9a-f]{40}$"))
+                and $receipt.code_review.status == "completed"
+                and ($receipt.code_review.has_any_findings == true or $receipt.code_review.has_any_findings == false)
+                and $receipt.code_review.has_unresolved_findings == false
+              ) catch false
+          )
+        ))) as $receipts
       | ($p.reactions.nodes | map(select(((.user.login // "") | test($re; "i"))
                                          and .content != "EYES" and .createdAt >= $after))) as $reacts
       | {
           bot: $re,
-          reviewed_head: any($revs[]; .commit.oid == $head),
+          reviewed_head: (any($revs[]; .commit.oid == $head) or ($receipts | length) > 0),
           activity_after_head: (any($fresh[]; (.body | progress) | not)
                                 or ($reacts | length) > 0),
           limited: any($fresh[]; .body | limited)
         }
-      | .acted_on_head = (.reviewed_head or .activity_after_head)
+      | .acted_on_head = (if (.bot | test("codex"; "i")) then .reviewed_head
+                         else (.reviewed_head or .activity_after_head) end)
     ] as $per_bot
     | [ $threads[] | select(.isResolved | not)
         | .comments.nodes[0] as $c
