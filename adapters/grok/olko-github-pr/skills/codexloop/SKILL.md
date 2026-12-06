@@ -147,11 +147,12 @@ head branch is deterministic, and its head repository is this repository. Stop a
 conflicting marker match; never route a fix to a contributor-selected PR or create a duplicate.
 
 If the deterministic branch exists without a PR, fetch it and verify the captured base SHA is an
-ancestor before creating the marked PR. If its history differs, stop or transfer only the intended
-fix commits onto a branch from the captured base. If PR creation reports that the branch already
-has a PR, look it up and verify it is open and has the marker, captured base, deterministic head
-branch, and same-repository head before reuse; otherwise stop and report the conflict. These checks
-make retries idempotent without trusting an unrelated or closed PR merely because it contains the
+ancestor. Inspect its commits and diff from that base before creating the marked PR; if it contains
+unrelated commits, stop without rewriting the branch, or transfer only the intended fix commits to
+a clean branch from the captured base. If PR creation reports that the branch already has a PR,
+look it up and verify it is open and has the marker, captured base, deterministic head branch, and
+same-repository head before reuse; otherwise stop and report the conflict. These checks make
+retries idempotent without trusting an unrelated or closed PR merely because it contains the
 marker.
 
 Run the normal review, test, push, reply, resolve, and re-review steps on the follow-up PR. Keep
