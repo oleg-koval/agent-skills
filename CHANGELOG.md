@@ -1,3 +1,10 @@
+## [1.107.2](https://github.com/oleg-koval/agent-skills/compare/v1.107.1...v1.107.2) (2026-12-06)
+
+
+### 🐛 Bug Fixes
+
+* **codexloop:** harden reviewer receipt gates ([#271](https://github.com/oleg-koval/agent-skills/issues/271)) ([a36e9a8](https://github.com/oleg-koval/agent-skills/commit/a36e9a85c96d4bb0b2e68c7ae8bb7a7fddfefcef))
+
 ## [1.107.1](https://github.com/oleg-koval/agent-skills/compare/v1.107.0...v1.107.1) (2026-12-06)
 
 
