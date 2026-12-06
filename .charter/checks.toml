@@ -1,0 +1,72 @@
+[[check]]
+id = "build-test"
+rules = ["C7"]
+run = "npm run build && npm test"
+output = "exit"
+
+[[check]]
+id = "secrets"
+rules = ["C10"]
+run = "gitleaks detect --source . --log-opts=HEAD --redact --no-banner"
+output = "exit"
+
+[[waive]]
+rule = "C1"
+reason = "The catalog and embedded scripts have no domain mutation analyzer. Independent review still applies."
+
+[[waive]]
+rule = "C2"
+reason = "Embedded TypeScript scripts lack a shared lint configuration that rejects assertions. Independent review still applies."
+
+[[waive]]
+rule = "C3"
+reason = "Embedded TypeScript scripts lack a shared lint configuration that rejects explicit any. Independent review still applies."
+
+[[waive]]
+rule = "C4"
+reason = "Skill scripts have no repository-wide import boundary checker. Independent review still applies."
+
+[[waive]]
+rule = "C5"
+reason = "Native checks validate outputs but do not distinguish domain code from I/O. Independent review still applies."
+
+[[waive]]
+rule = "C23"
+reason = "Native checks do not measure function structure across the catalog's languages. Independent review still applies."
+
+[[artifact]]
+heading = "TL;DR (for humans)"
+rules = ["C39"]
+first = true
+
+[[artifact]]
+heading = "Problem"
+rules = ["C11"]
+
+[[artifact]]
+heading = "Data design"
+rules = ["C12"]
+
+[[artifact]]
+heading = "Reuse"
+rules = ["C16"]
+
+[[artifact]]
+heading = "Alternatives"
+rules = ["C17"]
+
+[[artifact]]
+heading = "Rule conflicts"
+rules = ["C18"]
+
+[[artifact]]
+heading = "Performance"
+rules = ["C28", "C29"]
+
+[[artifact]]
+heading = "Scope"
+rules = ["C30", "C32"]
+
+[[artifact]]
+heading = "Proof"
+rules = ["C37"]

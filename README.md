@@ -580,6 +580,16 @@ Run both build and validate before pushing marketplace updates:
 
 ## Contributing
 
+Install [Charter v0.2.47](https://github.com/oleg-koval/charter/releases/tag/v0.2.47)
+and Gitleaks, then run `npm ci`, `charter doctor`, and `charter check` from the
+repository root. CI uses Charter to build the adapters, run the test suite,
+and scan the Git history reachable from `HEAD`.
+
+Fill out the [PR template](.github/pull_request_template.md) and validate a
+saved description with `charter verify-pr path/to/body.md`. The Charter PR job
+checks human-authored PRs, including description edits. Automated PRs still
+run the code checks. See [check mappings and waivers](.charter/checks.toml).
+
 Adding a skill:
 
 1. Create `plugins/olko-<plugin>/skills/<skill>/SKILL.md` with valid frontmatter.

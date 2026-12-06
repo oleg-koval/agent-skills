@@ -1,0 +1,31 @@
+name: Charter PR
+
+on:
+  pull_request:
+    branches: [main, beta]
+    types: [opened, reopened, synchronize, edited, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: charter-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  pr-body:
+    if: github.event.pull_request.user.type != 'Bot'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: .charter
+          persist-credentials: false
+      - name: Save PR description
+        run: jq -r '.pull_request.body // ""' "$GITHUB_EVENT_PATH" > "$RUNNER_TEMP/charter-pr.md"
+      - uses: oleg-koval/charter@fb2329389351cb6d35a0cb9ed56cba306bd3e676 # v0.2.47
+        with:
+          version: v0.2.47
+          checks: 'false'
+          report: github
+          pr-body-file: ${{ runner.temp }}/charter-pr.md

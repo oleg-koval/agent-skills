@@ -28,6 +28,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # Gitleaks scans the commits reachable from HEAD.
+          persist-credentials: false
       - uses: actions/setup-node@v7.1.0
         with:
           node-version: "22"
@@ -35,10 +38,12 @@ jobs:
       - run: npm ci
       - name: ShellCheck
         run: |
-          sudo apt-get update && sudo apt-get install -y shellcheck
+          sudo apt-get update && sudo apt-get install -y shellcheck gitleaks
           shellcheck scripts/*.sh tests/*.sh
-      - run: npm run build
-      - run: npm test
+      - uses: oleg-koval/charter@fb2329389351cb6d35a0cb9ed56cba306bd3e676 # v0.2.47
+        with:
+          version: v0.2.47
+          report: github
 
   skill-validator:
     name: Skill validator
