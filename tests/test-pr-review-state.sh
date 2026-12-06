@@ -75,8 +75,10 @@ OLD=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 # page HAS_NEXT REVIEWS COMMENTS THREADS [REACTIONS] -> one GraphQL response
 page_head() {
     jq -n --arg head "$1" --argjson next "$2" --argjson reviews "$3" \
-        --argjson comments "$4" --argjson threads "$5" --argjson reactions "${6:-[]}" '{data:{repository:{pullRequest:{
+        --argjson comments "$4" --argjson threads "$5" --argjson reactions "${6:-[]}" \
+        --arg state "${7:-OPEN}" --argjson is_draft "${8:-false}" --argjson merged "${9:-false}" '{data:{repository:{pullRequest:{
           headRefOid:$head,
+          state:$state,isDraft:$is_draft,merged:$merged,
           commits:{nodes:[{commit:{oid:$head, committedDate:"2026-10-12T10:00:00Z"}}]},
           reviews:{nodes:$reviews}, comments:{pageInfo:{hasPreviousPage:false,startCursor:"comments-start"},nodes:$comments}, reactions:{nodes:$reactions},
           reviewThreads:{pageInfo:{hasNextPage:$next, endCursor:"c1"}, nodes:$threads}}}}}'
@@ -85,7 +87,7 @@ page() { page_head "$HEAD" "$@"; }
 comment_page() { # HAS_PREVIOUS COMMENTS [THREADS] [CURSOR]
     jq -n --arg head "$HEAD" --argjson next "$1" --argjson comments "$2" --argjson threads "${3:-[]}" \
       --arg cursor "${4:-comments-next}" '{data:{repository:{pullRequest:{
-      headRefOid:$head,
+      headRefOid:$head,state:"OPEN",isDraft:false,merged:false,
       commits:{nodes:[{commit:{oid:$head, committedDate:"2026-10-12T10:00:00Z"}}]},
       reviews:{nodes:[]}, comments:{pageInfo:{hasPreviousPage:$next,startCursor:(if $next then $cursor else "comments-start" end)},nodes:$comments},
       reactions:{nodes:[]}, reviewThreads:{pageInfo:{hasNextPage:false,endCursor:"threads-end"},nodes:$threads}}}}}'
@@ -135,6 +137,8 @@ fixture clean
 page false "[$(review chatgpt-codex-connector $HEAD 2026-10-12T10:05:00Z)]" "[]" \
     "[$(thread t1 true chatgpt-codex-connector Bot)]" > "$TEST_ROOT/clean/1.json"
 run clean 0 clean
+[ "$(printf '%s' "$LAST_OUT" | jq -r '.pr == {state:"OPEN",is_draft:false,merged:false}')" = true ] \
+    || fail "clean: lifecycle fields were not returned"
 
 # A receipt after large comment bodies is still found without crossing the OS argument-size limit.
 fixture large_comments
@@ -146,7 +150,7 @@ large_receipt=$(receipt_comment chatgpt-codex-connector Bot $HEAD completed fals
 large_receipt_page="[$large_receipt]"
 comment_page true "$large_comments_page" "[]" > "$TEST_ROOT/large_comments/primary-null-null-1.json"
 comment_page false "$large_receipt_page" "[]" > "$TEST_ROOT/large_comments/primary-threads-end-comments-next-1.json"
-jq -n --arg head "$HEAD" '{data:{repository:{pullRequest:{headRefOid:$head}}}}' \
+jq -n --arg head "$HEAD" '{data:{repository:{pullRequest:{headRefOid:$head,state:"OPEN",isDraft:false,merged:false}}}}' \
     > "$TEST_ROOT/large_comments/head.json"
 run large_comments 0 clean
 
@@ -215,7 +219,7 @@ page false "[]" "[]" "[$(thread t2 false greptile-apps Bot)]" > "$TEST_ROOT/othe
 cp "$TEST_ROOT/otherbot/primary-c1-null.json" "$TEST_ROOT/otherbot/primary-c1-comments-start.json"
 page true "[]" "[]" "[$(thread t1 true chatgpt-codex-connector Bot)]" > "$TEST_ROOT/otherbot/threads-null.json"
 page false "[]" "[]" "[$(thread t2 false greptile-apps Bot)]" > "$TEST_ROOT/otherbot/threads-c1.json"
-jq -n --arg head "$HEAD" '{data:{repository:{pullRequest:{headRefOid:$head}}}}' > "$TEST_ROOT/otherbot/head.json"
+jq -n --arg head "$HEAD" '{data:{repository:{pullRequest:{headRefOid:$head,state:"OPEN",isDraft:false,merged:false}}}}' > "$TEST_ROOT/otherbot/head.json"
 run otherbot 10 findings
 [ "$(printf '%s' "$LAST_OUT" | jq '.counts.other_bots')" = 1 ] || fail "otherbot: other_bots count"
 [ "$(printf '%s' "$LAST_OUT" | jq -r '.unresolved[0].thread_id')" = t2 ] || fail "otherbot: page-2 thread missing"
@@ -228,7 +232,7 @@ comment_page true "$newer_comments" "[$(thread t1 false greptile-apps Bot)]" > "
 comment_page true "[$(receipt_comment chatgpt-codex-connector Bot $HEAD completed false false)]" "[]" comments-older \
     > "$TEST_ROOT/receipt_comment_page/primary-threads-end-comments-next.json"
 page false "[]" "[]" "[]" > "$TEST_ROOT/receipt_comment_page/threads-null.json"
-jq -n --arg head "$HEAD" '{data:{repository:{pullRequest:{headRefOid:$head}}}}' > "$TEST_ROOT/receipt_comment_page/head.json"
+jq -n --arg head "$HEAD" '{data:{repository:{pullRequest:{headRefOid:$head,state:"OPEN",isDraft:false,merged:false}}}}' > "$TEST_ROOT/receipt_comment_page/head.json"
 run receipt_comment_page 10 findings
 [ "$(printf '%s' "$LAST_OUT" | jq '.counts.other_bots')" = 1 ] \
     || fail "receipt_comment_page: exhausted thread page was counted twice"
@@ -245,7 +249,41 @@ run moving_head 0 clean
 [ "$(printf '%s' "$LAST_OUT" | jq -r .head)" = "$OLD" ] || fail "moving_head: stale head was reported"
 [ "$(cat "$TEST_ROOT/moving_head/count")" = 6 ] || fail "moving_head: expected a retry after the head changed"
 
-# 4c. A thread created between pages is detected by the verification pass and retried.
+# 4c. A lifecycle change with an unchanged head forces a fresh snapshot.
+fixture moving_lifecycle
+page_head "$HEAD" false "[$(review chatgpt-codex-connector $HEAD 2026-10-12T10:05:00Z)]" "[]" "[]" "[]" OPEN false false > "$TEST_ROOT/moving_lifecycle/1.json"
+page_head "$HEAD" false "[]" "[]" "[]" "[]" CLOSED false true > "$TEST_ROOT/moving_lifecycle/2.json"
+page_head "$HEAD" false "[$(review chatgpt-codex-connector $HEAD 2026-10-12T10:05:00Z)]" "[]" "[]" "[]" OPEN false false > "$TEST_ROOT/moving_lifecycle/3.json"
+page_head "$HEAD" false "[$(review chatgpt-codex-connector $HEAD 2026-10-12T10:05:00Z)]" "[]" "[]" "[]" OPEN false false > "$TEST_ROOT/moving_lifecycle/4.json"
+run moving_lifecycle 0 clean
+[ "$(printf '%s' "$LAST_OUT" | jq -r '.pr == {state:"OPEN",is_draft:false,merged:false}')" = true ] \
+    || fail "moving_lifecycle: stale lifecycle was reported"
+[ "$(cat "$TEST_ROOT/moving_lifecycle/count")" = 4 ] \
+    || fail "moving_lifecycle: expected a retry after lifecycle changed"
+
+# Repeated lifecycle changes stop after three snapshots instead of looping forever.
+fixture unstable_lifecycle
+page_head "$HEAD" false "[]" "[]" "[]" "[]" OPEN false false > "$TEST_ROOT/unstable_lifecycle/1.json"
+page_head "$HEAD" false "[]" "[]" "[]" "[]" CLOSED false true > "$TEST_ROOT/unstable_lifecycle/2.json"
+cp "$TEST_ROOT/unstable_lifecycle/1.json" "$TEST_ROOT/unstable_lifecycle/3.json"
+cp "$TEST_ROOT/unstable_lifecycle/2.json" "$TEST_ROOT/unstable_lifecycle/4.json"
+cp "$TEST_ROOT/unstable_lifecycle/1.json" "$TEST_ROOT/unstable_lifecycle/5.json"
+cp "$TEST_ROOT/unstable_lifecycle/2.json" "$TEST_ROOT/unstable_lifecycle/6.json"
+set +e
+PATH="$TEST_ROOT/bin:$PATH" FAKE_GH_DIR="$TEST_ROOT/unstable_lifecycle" \
+    bash "$SCRIPT" --repo o/r --pr 7 --bot codex --interval 0 \
+    > "$TEST_ROOT/unstable_lifecycle.out" 2> "$TEST_ROOT/unstable_lifecycle.err"
+code=$?
+set -e
+[ "$code" = 1 ] || fail "unstable_lifecycle: exit $code, want bounded error"
+[ "$(cat "$TEST_ROOT/unstable_lifecycle/count")" = 6 ] \
+    || fail "unstable_lifecycle: retries were not capped at three snapshots"
+case "$(cat "$TEST_ROOT/unstable_lifecycle.err")" in
+    *"PR head, lifecycle or review threads changed during pagination; retry limit reached"*) ;;
+    *) fail "unstable_lifecycle: missing retry-limit error" ;;
+esac
+
+# 4d. A thread created between pages is detected by the verification pass and retried.
 fixture moving_threads
 touch "$TEST_ROOT/moving_threads/cursor-map"
 page_head "$HEAD" true "[$(review chatgpt-codex-connector $HEAD 2026-10-12T10:05:00Z)]" "[]" \
@@ -258,7 +296,7 @@ page_head "$HEAD" false "[]" "[]" "[$(thread t3 false greptile-apps Bot)]" > "$T
 cp "$TEST_ROOT/moving_threads/primary-c1-null-2.json" "$TEST_ROOT/moving_threads/primary-c1-comments-start-2.json"
 page true "[]" "[]" "[$(thread t1 true chatgpt-codex-connector Bot)]" > "$TEST_ROOT/moving_threads/threads-null.json"
 page false "[]" "[]" "[$(thread t3 false greptile-apps Bot)]" > "$TEST_ROOT/moving_threads/threads-c1.json"
-jq -n --arg head "$HEAD" '{data:{repository:{pullRequest:{headRefOid:$head}}}}' > "$TEST_ROOT/moving_threads/head.json"
+jq -n --arg head "$HEAD" '{data:{repository:{pullRequest:{headRefOid:$head,state:"OPEN",isDraft:false,merged:false}}}}' > "$TEST_ROOT/moving_threads/head.json"
 run moving_threads 10 findings
 [ "$(printf '%s' "$LAST_OUT" | jq -r '.unresolved[0].thread_id')" = t3 ] \
     || fail "moving_threads: changed thread snapshot was not retried"

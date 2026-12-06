@@ -116,15 +116,20 @@ that head. An older `APPROVED` cannot override a newer `COMMENTED` or
 `DISMISSED` review. The latest review must have a state that satisfies the gate.
 Treat this manual comparison as advisory. Before merging, require GitHub's
 merge-time protection to enforce the same expected reviewer or team
-requirements; a generic approval count is insufficient. If matching protection
-is absent or unsatisfied, keep the reviewer-specific gate unresolved.
+requirements and dismiss stale approvals on new commits or require approval of
+the latest reviewable push; a generic approval count is insufficient. If
+matching protection is absent or unsatisfied, keep the reviewer-specific gate
+unresolved.
 Conversation comments have no commit SHA and never satisfy a reviewer or
 approval gate. Require a submitted review record for reviewer outcomes.
 Immediately before deciding, refetch the latest relevant reviews and
 re-evaluate their timestamps, states, and outcomes; if any changed, restart
 the comparison. Re-read the PR head, whether the PR is open, draft, or merged,
-and unresolved review threads with the state reader; if any gate-relevant value
-changed, discard the receipts and restart.
+and unresolved review threads with the state reader; it returns these lifecycle
+fields in `.pr`. Stop if the PR is closed or merged. If any gate-relevant value
+changed, discard the receipts and restart. The reader retries an unstable
+snapshot at most three times; if it reports its retry limit, stop as blocked
+instead of restarting it again.
 
 ## 1. Identify the PR
 

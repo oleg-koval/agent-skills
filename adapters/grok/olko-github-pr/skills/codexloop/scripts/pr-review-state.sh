@@ -62,7 +62,7 @@ trap 'rm -rf -- "$STATE_TMP_DIR"' EXIT
 
 QUERY='query($owner:String!,$name:String!,$pr:Int!,$cursor:String,$commentCursor:String){
   repository(owner:$owner,name:$name){ pullRequest(number:$pr){
-    headRefOid
+    headRefOid state isDraft merged
     commits(last:1){ nodes{ commit{ oid committedDate } } }
     reviews(last:100){ nodes{ author{ login __typename } commit{ oid } submittedAt body } }
     comments(last:100,before:$commentCursor){
@@ -121,10 +121,10 @@ read_threads() {
   done
 }
 
-# Read all review threads and enough recent comments, then confirm the head stayed fixed.
+# Read all review threads and enough recent comments, then confirm PR state stayed fixed.
 read_state() {
-  local cursor comment_cursor page first latest_head attempt threads_next comments_next
-  local threads_done comments_done codex_requested threads_match thread_paginated
+  local cursor comment_cursor page first latest_pr snapshot_pr attempt threads_next comments_next
+  local threads_done comments_done codex_requested threads_match pr_match thread_paginated
   local threads_file comments_file verified_threads_file
   threads_file="$STATE_TMP_DIR/threads.json"
   comments_file="$STATE_TMP_DIR/comments.json"
@@ -162,8 +162,14 @@ read_state() {
       [ "$threads_done" = true ] && [ "$comments_done" = true ] && break
     done
 
-    latest_head=$(gh api graphql -f query='query($owner:String!,$name:String!,$pr:Int!){repository(owner:$owner,name:$name){pullRequest(number:$pr){headRefOid}}}' \
-      -f owner="$OWNER" -f name="$NAME" -F pr="$PR" | jq -r '.data.repository.pullRequest.headRefOid')
+    snapshot_pr=$(jq -c '.data.repository.pullRequest | {headRefOid,state,isDraft,merged}' <<<"$first")
+    latest_pr=$(gh api graphql -f query='query($owner:String!,$name:String!,$pr:Int!){repository(owner:$owner,name:$name){pullRequest(number:$pr){headRefOid state isDraft merged}}}' \
+      -f owner="$OWNER" -f name="$NAME" -F pr="$PR" | jq -c '.data.repository.pullRequest | {headRefOid,state,isDraft,merged}')
+    pr_match=true
+    if ! jq -n -e --argjson snapshot "$snapshot_pr" --argjson latest "$latest_pr" \
+      '$snapshot == $latest' >/dev/null; then
+      pr_match=false
+    fi
     if [ "$thread_paginated" = true ]; then
       read_threads "$verified_threads_file"
       if ! jq -n -e --slurpfile original "$threads_file" --slurpfile verified "$verified_threads_file" \
@@ -171,12 +177,11 @@ read_state() {
         threads_match=false
       fi
     fi
-    if [ "$latest_head" = "$(jq -r '.data.repository.pullRequest.headRefOid' <<<"$first")" ] \
-      && [ "$threads_match" = true ]; then
+    if [ "$pr_match" = true ] && [ "$threads_match" = true ]; then
       break
     fi
     if [ "$attempt" = 3 ]; then
-      echo "PR head or review threads changed during pagination; retry limit reached" >&2
+      echo "PR head, lifecycle or review threads changed during pagination; retry limit reached" >&2
       return 1
     fi
   done
@@ -235,6 +240,7 @@ read_state() {
     | ($open | map(select(.is_bot))) as $open_bot
     | {
         head: $head,
+        pr: {state: $p.state, is_draft: $p.isDraft, merged: $p.merged},
         head_after: $after,
         bots: $per_bot,
         unresolved: $open,
