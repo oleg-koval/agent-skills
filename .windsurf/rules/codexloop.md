@@ -65,10 +65,9 @@ repository settings before calling it absent.
 ## Review state comes from the PR, not from memory
 
 `scripts/pr-review-state.sh` reads the PR and prints one JSON object: the current head, whether
-Codex reviewed that exact SHA (a formal review or a validated official receipt found by searching PR comments backward), and every
-unresolved review thread with its author. Every "is there work / are we done" decision in this
-loop comes from its exit code, never from what you remember resolving. The script lives in this
-skill's directory, `SKILL_ROOT`: the directory holding this `SKILL.md` (Claude Code prints it as the
+Codex reviewed that exact SHA (a formal review or a validated official receipt), and every
+unresolved review thread with its author. Use its exit code for lifecycle and inline thread state.
+Check review-body findings in step B before reporting clean. The script lives in this skill's directory, `SKILL_ROOT`: the directory holding this `SKILL.md` (Claude Code prints it as the
 skill's base directory when the skill loads; in Codex, derive it from the selected `SKILL.md` path).
 
 | Exit | `verdict`  | Meaning                                                             | Do                                   |
@@ -77,6 +76,7 @@ skill's base directory when the skill loads; in Codex, derive it from the select
 | 10   | `findings` | unresolved threads from Codex **or any other review bot**          | run an iteration                     |
 | 20   | `pending`  | Codex has not acted on the current head yet                        | trigger if needed, then wait         |
 | 30   | `limited`  | a rate-limit or paused notice from Codex after the current head    | stop, report `blocked: rate-limited` |
+| 40   | `closed` or `merged` | PR is no longer active                                  | stop; do not wait or work on it      |
 
 Resolving the last thread does not make a PR clean: Codex has not reviewed your push yet. Earlier
 versions of this loop exited at exactly that moment, while the next round of comments was still on
@@ -93,7 +93,7 @@ author, timestamp, body and commit it refers to:
 
 ```bash
 gh api --paginate repos/{owner}/{repo}/pulls/<PR>/reviews \
-  --jq '.[] | {user:.user.login,submitted_at,state,body,commit_id}'
+  --jq '.[] | {user:.user.login,submitted_at,state,body,commit_id,html_url}'
 gh api --paginate repos/{owner}/{repo}/issues/<PR>/comments \
   --jq '.[] | {user:.user.login,created_at,updated_at,body,html_url}'
 ```
@@ -107,16 +107,23 @@ snapshotted head, then evaluate that reviewer's latest `submitted_at` review on
 that head. An older `APPROVED` cannot override a newer `COMMENTED` or
 `DISMISSED` review. The latest review must have a state that satisfies the gate.
 Treat this manual comparison as advisory. Before merging, require GitHub's
-merge-time protection to enforce the same expected reviewer or team
-requirements; a generic approval count is insufficient. If matching protection
-is absent or unsatisfied, keep the reviewer-specific gate unresolved.
+merge-time protection to enforce the expected reviewer or team and dismiss
+stale approvals on new commits; a generic approval of the latest push is
+insufficient. Require a current-head approval from the expected reviewer or
+team. If
+matching protection is absent or unsatisfied, keep the reviewer-specific gate
+unresolved.
 Conversation comments have no commit SHA and never satisfy a reviewer or
 approval gate. Require a submitted review record for reviewer outcomes.
 Immediately before deciding, refetch the latest relevant reviews and
 re-evaluate their timestamps, states, and outcomes; if any changed, restart
 the comparison. Re-read the PR head, whether the PR is open, draft, or merged,
-and unresolved review threads with the state reader; if any gate-relevant value
-changed, discard the receipts and restart.
+and unresolved review threads with the state reader; it returns these lifecycle
+fields in `.pr`. If closed, stop work on this PR; if merged, route late findings through section 1's
+follow-up flow before stopping. If any gate-relevant value
+changed, discard the receipts and restart. The reader retries an unstable
+snapshot at most three times; if it reports its retry limit, stop as blocked
+instead of restarting it again.
 
 ## 1. Identify the PR
 
@@ -202,13 +209,15 @@ head, so threads left open on purpose cannot make the push look reviewed.
   re-invoked when it exits) so ten minutes of polling never sits in the conversation. Still `20`
   after the wait: stop and report the timeout and the request already posted. A repeat mention
   can start another billable review; do not retry it automatically or claim success.
-- Exit `0` (`clean`): go to the exit check. A `--wait` call returns `clean` only after a settle
-  re-read 60 seconds later, so a comment landing right behind the review is still caught. A bare
-  read (no `--wait`) that says `clean` is good enough only when you have not pushed since Codex's
-  last review.
+- Exit `0` (`clean`): check review bodies in step B before the exit check. A `--wait` call
+  re-reads after 60 seconds to catch late comments. Use a bare read only when there has been no
+  push since Codex's last review.
 - Exit `30` (`limited`): stop now and report `blocked: rate-limited`; nothing more is coming.
-- Exit `1`: the read itself failed (often a transient GitHub 502). Retry once; if it fails again,
-  stop and report it. An unknown state is not a clean one.
+- Exit `40` (`closed` or `merged`): stop work on this PR. For `merged`, use step B to
+  route unresolved findings through section 1's follow-up flow. Rerun this skill on the source
+  PR when a new finding is reported after exit. Do not push to the merged branch.
+- Exit `1`: if stderr says `retry limit reached`, report blocked immediately.
+  Retry other read failures once, then report blocked if the retry fails.
 
 ### B. Fetch the findings
 
@@ -218,8 +227,11 @@ fix for one bot often draws a comment from another, and leaving those open is ho
 leaves a PR that is not clean. Treat another bot's thread with exactly the same verify-first rules
 below. Never act on a human's thread (`is_bot: false`); list it in the report.
 
-- **Summary**: the latest review `.body` from this bot (`gh pr view <PR> --json reviews`): read the overall take and the priority
-  spread.
+- **Review-body findings**: read all reviews by this bot with the paginated reviews query above
+  and retain each review URL (`.html_url`). Track each actionable finding by URL and its heading
+  or position. Group duplicates with their source references. Check previous loop summaries and
+  linked follow-ups for dispositions. Keep findings open until a fix or rebuttal is verified.
+  A later review without the finding does not close it.
 - **Unresolved inline comments**: `.unresolved[] | select(.is_bot)` in step A's state JSON lists
   each thread's `thread_id`, `comment_id`, `path`, `line` and a short excerpt, across every page of
   threads. Read the full comment before judging it:
@@ -348,6 +360,10 @@ as fixed or rebutted until its thread is confirmed resolved.
 Threads you are **rebutting** need no push, so they may be replied to and resolved regardless of
 whether step D changed code.
 
+Review-body findings have no thread to resolve. Record their references and fix links or rebuttals
+in the source PR's loop summary. For merged-PR follow-ups, record the dispositions together on
+the source PR and link the follow-up so a rerun can verify them.
+
 ### G. Back to A
 
 Go back to **A**. After a push, A waits for Codex's review of the new head (pushing re-triggers
@@ -359,11 +375,14 @@ rebutted), there is no new head to wait for: A's fresh read says `clean` or show
 Decide from a fresh state read, never from what you remember resolving.
 
 Stop when **any** is true:
-- **Done**: the latest `pr-review-state.sh --wait 600` call, made after your last push, exited `0`
-  (`clean`); with no push since the bot's last review, a bare read that exits `0` is enough. Open human threads do not block this; list them in the report.
+- **Done**: the latest state read exited `0` (`clean`), with `--wait 600` after a push, and
+  step B found no outstanding review-body findings. List any open human threads in the report.
 - **Max iterations (5)** reached: report what remains.
 - **Timeout**: still `pending` after the retry in step A. Report it honestly; do not claim success.
 - **Rate limited**: exit `30`. Report `blocked: rate-limited`.
+- **Closed or merged**: exit `40`. Stop work on this PR. For `merged`, fetch late inline and body findings
+  using step B and route them through section 1's follow-up flow before stopping, even if the PR
+  merged during the active loop. Rerun this skill on the source PR when a later finding is reported.
 
 ## Keep the context small; resume instead of restarting
 
@@ -374,8 +393,8 @@ Stop when **any** is true:
   or a bot commented after the loop ended, run this skill again in a fresh session: step A picks up
   from the PR as it is now. Starting fresh is cheaper than dragging a long session through more
   rounds.
-- After reporting done, if the host can schedule a follow-up (Claude Code: `/loop` or a scheduled
-  wakeup), offer one re-check about 20 minutes later for bots that comment late.
+- If a new finding is reported after exit, rerun this skill on the source PR. The merged-PR
+  follow-up flow handles findings on a PR that has since merged.
 
 ## 4. Report
 
