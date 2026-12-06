@@ -1,3 +1,10 @@
+## [1.107.4](https://github.com/oleg-koval/agent-skills/compare/v1.107.3...v1.107.4) (2026-12-06)
+
+
+### 🐛 Bug Fixes
+
+* **codexloop:** stabilize approval review gate ([#274](https://github.com/oleg-koval/agent-skills/issues/274)) ([7dbfeec](https://github.com/oleg-koval/agent-skills/commit/7dbfeec8e8d1ba785c2bda9fcd85022ebfd8821c))
+
 ## [1.107.3](https://github.com/oleg-koval/agent-skills/compare/v1.107.2...v1.107.3) (2026-12-06)
 
 
