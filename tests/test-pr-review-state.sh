@@ -136,19 +136,19 @@ page false "[$(review chatgpt-codex-connector $HEAD 2026-10-12T10:05:00Z)]" "[]"
     "[$(thread t1 true chatgpt-codex-connector Bot)]" > "$TEST_ROOT/clean/1.json"
 run clean 0 clean
 
-# Large comment bodies stay file-backed instead of crossing the OS argument-size limit.
+# A receipt after large comment bodies is still found without crossing the OS argument-size limit.
 fixture large_comments
-jq -n --arg head "$HEAD" '{data:{repository:{pullRequest:{
-  headRefOid:$head,
-  commits:{nodes:[{commit:{oid:$head,committedDate:"2026-10-12T10:00:00Z"}}]},
-  reviews:{nodes:[]},
-  comments:{pageInfo:{hasPreviousPage:false,startCursor:"comments-start"},nodes:[range(0;3) | {
-    author:{login:"alice",__typename:"User"},createdAt:"2026-10-12T10:06:00Z",
-    updatedAt:"2026-10-12T10:06:00Z",body:("x" * 50000)}]},
-  reactions:{nodes:[]},
-  reviewThreads:{pageInfo:{hasNextPage:false,endCursor:"threads-end"},nodes:[]}
-}}}}' > "$TEST_ROOT/large_comments/1.json"
-run large_comments 20 pending
+touch "$TEST_ROOT/large_comments/cursor-map"
+large_comments_page=$(jq -nc '[range(0;2) | {author:{login:"alice",__typename:"User"},
+  createdAt:"2026-10-12T10:06:00Z",updatedAt:"2026-10-12T10:06:00Z",body:("x" * 50000)}]')
+large_receipt=$(receipt_comment chatgpt-codex-connector Bot $HEAD completed false false | \
+  jq -c '.body += ("x" * 50000)')
+large_receipt_page="[$large_receipt]"
+comment_page true "$large_comments_page" "[]" > "$TEST_ROOT/large_comments/primary-null-null-1.json"
+comment_page false "$large_receipt_page" "[]" > "$TEST_ROOT/large_comments/primary-threads-end-comments-next-1.json"
+jq -n --arg head "$HEAD" '{data:{repository:{pullRequest:{headRefOid:$head}}}}' \
+    > "$TEST_ROOT/large_comments/head.json"
+run large_comments 0 clean
 
 # 2a. The official machine receipt proves a completed, clean review of the exact full SHA.
 fixture receiptclean
