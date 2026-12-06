@@ -4,7 +4,7 @@ Start with the project's existing components and motion tools. Browse by the mis
 
 ## UI libraries
 
-Seeded by two overlapping screenshots of a LinkedIn resource list. Official project pages or repositories were checked on 2026-12-06. affectUI also appeared in Nero's list below.
+Seeded by two overlapping screenshots of a LinkedIn resource list. Official project pages or repositories were checked on 2026-12-06.
 
 | Source | Start here when exploring |
 | --- | --- |
@@ -21,7 +21,7 @@ Seeded by two overlapping screenshots of a LinkedIn resource list. Official proj
 
 ## Other design references
 
-Seed: [Nero's resource post](https://x.com/neropursue/status/2109514246853677192), retrieved on 2026-10-12 through [FxTwitter](https://api.fxtwitter.com/status/2109514246853677192) after X returned 403.
+Seed: [Nero's resource post](https://x.com/neropursue/status/2109514246853677192), retrieved on 2026-10-12 through [FxTwitter](https://api.fxtwitter.com/status/2109514246853677192) after X returned 403. The post also featured affectUI, listed under UI libraries.
 
 | Source | Start here when exploring |
 | --- | --- |

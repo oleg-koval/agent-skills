@@ -17,6 +17,8 @@ Make a deliberate visual choice before writing interface code. Deliver a recogni
 
 For a new page or substantial redesign, use the workflow below. For a small fix, reuse the established components and tokens and verify the affected state. Do not turn a spacing correction into a redesign or browse libraries on every turn. If another design skill supplies an approved direction, use it and perform the component selection here without repeating discovery.
 
+For new or changed motion, including a small fix, enable the platform's reduced-motion preference and exercise the affected interaction during visual verification. Verify that final content, focus and feedback are preserved.
+
 Read the relevant application instructions, stack, existing components and visual conventions. Inspect the current screen when available. Infer the audience, primary action, content density and constraints from the task. Ask only when a missing decision materially changes the result; otherwise state the assumption and proceed within the user's authorization.
 
 ## State the direction and component choices before coding
@@ -65,8 +67,6 @@ Implement one representative section with realistic content before repeating it 
 Use motion to explain a transition or provide feedback. Preserve keyboard focus, semantics and immediate response; support reduced motion and interruption. Never hide essential content behind hover or animation.
 
 Inspect the rendered screen at desktop and narrow mobile sizes when browser tools are available. Check the primary action, text hierarchy, contrast, keyboard use, overflow, long content and relevant failure states. Compare the result with the chosen direction: does its composition still express it, or did it collapse into repeated generic cards? Is the signature treatment useful and proportionate?
-
-For new or changed motion, enable the platform's reduced-motion preference and exercise the affected interaction. Verify that final content, focus and feedback are preserved.
 
 Make one focused correction pass for observed issues. Continue only for a specific unresolved defect, rather than redesigning indefinitely. Run the project's relevant checks. If visual inspection is unavailable, report that limit explicitly and distinguish code checks from visual acceptance.
 
