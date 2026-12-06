@@ -88,21 +88,25 @@ If the delivery controller still reports pending review after CI passes, check
 the exact head, PR conversation receipts and unresolved threads with the state
 reader before requesting another review. Record any disagreement with the
 controller and name the evidence needed to clear the outstanding gate.
-The state reader does not return receipt bodies. Read the PR review and
-conversation endpoints directly to identify the receipt, author, timestamp,
-body and commit it refers to:
+The state reader does not return receipt bodies. Snapshot the current PR head,
+then read the PR review and conversation endpoints to identify the receipt,
+author, timestamp, body and commit it refers to:
 
 ```bash
 gh api --paginate repos/{owner}/{repo}/pulls/<PR>/reviews \
   --jq '.[] | {user:.user.login,submitted_at,state,body,commit_id}'
 gh api --paginate repos/{owner}/{repo}/issues/<PR>/comments \
-  --jq '.[] | {user:.user.login,created_at,body,html_url}'
+  --jq '.[] | {user:.user.login,created_at,updated_at,body,html_url}'
 ```
 
-Reviews include the commit SHA they cover. Conversation comments have no commit
-SHA, so compare their timestamp with the push being verified and inspect the
-body. Match the receipt to the current PR head and expected reviewer before
-counting it; use the state reader for unresolved review threads.
+Only count a review when its `commit_id` equals the snapshotted head and its
+`state` satisfies the gate; `COMMENTED` is not approval, and `DISMISSED` is not
+valid evidence. Conversation comments have no commit SHA: count one only when
+the expected reviewer explicitly names that full head SHA and states the review
+outcome in its body. Use `updated_at` when checking whether an edited comment
+postdates the push. Re-read the PR head and state after fetching receipts; if
+the head changed, discard the receipts and restart the comparison. Use the state
+reader for unresolved review threads.
 
 ## 1. Identify the PR
 
