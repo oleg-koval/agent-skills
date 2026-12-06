@@ -136,6 +136,20 @@ page false "[$(review chatgpt-codex-connector $HEAD 2026-10-12T10:05:00Z)]" "[]"
     "[$(thread t1 true chatgpt-codex-connector Bot)]" > "$TEST_ROOT/clean/1.json"
 run clean 0 clean
 
+# Large comment bodies stay file-backed instead of crossing the OS argument-size limit.
+fixture large_comments
+jq -n --arg head "$HEAD" '{data:{repository:{pullRequest:{
+  headRefOid:$head,
+  commits:{nodes:[{commit:{oid:$head,committedDate:"2026-10-12T10:00:00Z"}}]},
+  reviews:{nodes:[]},
+  comments:{pageInfo:{hasPreviousPage:false,startCursor:"comments-start"},nodes:[range(0;3) | {
+    author:{login:"alice",__typename:"User"},createdAt:"2026-10-12T10:06:00Z",
+    updatedAt:"2026-10-12T10:06:00Z",body:("x" * 50000)}]},
+  reactions:{nodes:[]},
+  reviewThreads:{pageInfo:{hasNextPage:false,endCursor:"threads-end"},nodes:[]}
+}}}}' > "$TEST_ROOT/large_comments/1.json"
+run large_comments 20 pending
+
 # 2a. The official machine receipt proves a completed, clean review of the exact full SHA.
 fixture receiptclean
 page false "[]" "[$(receipt_comment chatgpt-codex-connector Bot $HEAD completed false false)]" \
