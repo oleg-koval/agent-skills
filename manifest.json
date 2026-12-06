@@ -1,0 +1,48 @@
+{
+  "before": "4c385b4c7611ebd6ad74fac04e17b423dade0224",
+  "after": "68f59110e3800a9ec53a98383678824d861c7e0a",
+  "parts": [
+    {
+      "name": "Catalog total",
+      "desktop_before": "hero-desktop-before.png",
+      "desktop_after": "hero-desktop-after.png",
+      "mobile_before": "hero-mobile-before.png",
+      "mobile_after": "hero-mobile-after.png"
+    },
+    {
+      "name": "Web Ops marketplace card",
+      "desktop_before": "marketplace-desktop-before.png",
+      "desktop_after": "marketplace-desktop-after.png",
+      "mobile_before": "marketplace-mobile-before.png",
+      "mobile_after": "marketplace-mobile-after.png"
+    },
+    {
+      "name": "Cloudflare search results",
+      "desktop_before": "catalog-desktop-before.png",
+      "desktop_after": "catalog-desktop-after.png",
+      "mobile_before": "catalog-mobile-before.png",
+      "mobile_after": "catalog-mobile-after.png"
+    },
+    {
+      "name": "Migration skill detail",
+      "desktop_before": "detail-desktop-before.png",
+      "desktop_after": "detail-desktop-after.png",
+      "mobile_before": "detail-mobile-before.png",
+      "mobile_after": "detail-mobile-after.png"
+    },
+    {
+      "name": "Previous skill navigation",
+      "desktop_before": "previous-desktop-before.png",
+      "desktop_after": "previous-desktop-after.png",
+      "mobile_before": "previous-mobile-before.png",
+      "mobile_after": "previous-mobile-after.png"
+    },
+    {
+      "name": "Next skill navigation",
+      "desktop_before": "next-desktop-before.png",
+      "desktop_after": "next-desktop-after.png",
+      "mobile_before": "next-mobile-before.png",
+      "mobile_after": "next-mobile-after.png"
+    }
+  ]
+}
