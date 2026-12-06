@@ -4,7 +4,8 @@
 
 Read [.agents/shared/olko/roles/olko-team.md](.agents/shared/olko/roles/olko-team.md)
 for role routing and the linked delivery, review, and Charter pipelines. Apply
-those workflows subject to this repository's instructions below.
+those workflows subject to this repository's instructions below. Charter
+checks and PR artifacts are configured in [`.charter/checks.toml`](.charter/checks.toml).
 
 
 ## Review findings
