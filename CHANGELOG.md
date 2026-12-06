@@ -1,3 +1,10 @@
+# [1.106.0](https://github.com/oleg-koval/agent-skills/compare/v1.105.1...v1.106.0) (2026-12-06)
+
+
+### ✨ Features
+
+* **skills:** turn inbound enquiries into experiments and verify live Grafana queries ([#266](https://github.com/oleg-koval/agent-skills/issues/266)) ([f3a6eb4](https://github.com/oleg-koval/agent-skills/commit/f3a6eb423d3cee0724aa9436672c628f17793bca))
+
 ## [1.105.1](https://github.com/oleg-koval/agent-skills/compare/v1.105.0...v1.105.1) (2026-12-06)
 
 
