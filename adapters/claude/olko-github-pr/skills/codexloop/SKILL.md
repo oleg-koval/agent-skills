@@ -138,11 +138,20 @@ Switch to the PR branch if not already on it. Capture `OWNER`/`REPO` (`gh repo v
 ### If the PR is already merged
 
 Codex may post a finding after the reviewed PR has merged. Do not push to or reopen its branch.
-Create a follow-up branch from the current base and a new PR containing the verified fix. Make that
-follow-up PR the loop's active target, then run the normal review, test, push, reply, resolve, and
-re-review steps there. Keep the original Codex thread open until the fix is pushed to the follow-up;
-then reply with the follow-up PR link, react 👍, and resolve the original thread. Post the single
-top-level loop summary on the follow-up PR and identify the source PR in it.
+Capture the source PR's `baseRefName` and base the follow-up branch and PR on that same branch; do
+not silently substitute the repository default branch. Before creating a PR, search all open PRs
+for the follow-up marker. Reuse an existing match on the captured base; stop and report a match on
+another base. Otherwise use the deterministic branch `codexloop/pr-<SOURCE_PR>-follow-up` and put
+`<!-- codexloop-follow-up-for: #<SOURCE_PR> -->` in the new PR body. If creation reports that the
+PR already exists, look it up and reuse it; never create another branch to bypass the follow-up.
+For concurrent sessions, the marker lookup and deterministic branch are the coordination key: if
+the branch exists but the PR is not visible yet, fetch and inspect it, then retry the lookup rather
+than creating another branch or PR.
+
+Run the normal review, test, push, reply, resolve, and re-review steps on the follow-up PR. Keep
+the original Codex thread open until the fix is pushed to the follow-up; then reply with its PR
+link, react 👍, and resolve the original thread. Post the single top-level loop summary on the
+follow-up PR and identify the source PR in it.
 
 Before triggering a review, inspect `gh pr view <PR> --json additions,deletions,changedFiles`
 and `gh pr diff <PR> --name-only`. State the one
@@ -270,6 +279,12 @@ succeed before the claim is made: otherwise a failed commit or push leaves the P
 finding marked resolved, and nobody looks at it again.
 
 If step D changed code:
+
+Re-read the PR state immediately before pushing. If it merged while the finding was being fixed,
+do not push its branch; move the verified changes to the follow-up workflow above and make that PR
+the active target. Recheck state and head after every push as well. If a merge races with the push,
+the push did not update the merged PR: transfer the commit to a follow-up PR from the captured base
+and keep the source thread unresolved until the follow-up contains the fix.
 
 ```bash
 # Stage ONLY the files your fixes touched: never `git add -A`, which sweeps up
