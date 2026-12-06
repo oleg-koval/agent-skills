@@ -91,11 +91,13 @@ conflict or failed lookup, and create only when none exists:
 `gh pr create --repo <REPO_SLUG> --base <BASE_BRANCH> --head <FOLLOWUP_BRANCH>
 --title <TITLE> --body-file <BODY_FILE>`. Verify the resulting PR's state,
 base, head SHA, source metadata, body link and URL. If its head SHA differs from
-the verified remote tip, close and quarantine that newly created PR, preserve
-the remote branch, and report the mismatch; do not treat it as a valid follow-up
-or retry creation until the conflict is resolved. On a failed or ambiguous
-create, look up the PR again before any retry. Never overwrite a remote branch
-or duplicate a PR.
+the verified remote tip, re-fetch the branch and PR head and inspect ancestry.
+When the PR head equals the new remote tip and the verified fix tip is its
+ancestor, preserve the PR, invalidate the old receipt, and restart validation
+against the new tip before treating it as verified or posting. Otherwise, close
+and quarantine the PR created by this invocation, preserve the remote branch,
+and report the mismatch. On a failed or ambiguous create, look up the PR again
+before any retry. Never overwrite a remote branch or duplicate a PR.
 
 Use `FIX_BASE_SHA=headSha` for OPEN fixes; use the selected worktree's baseline
 through Steps 5-8.
