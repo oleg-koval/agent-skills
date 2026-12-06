@@ -10,9 +10,8 @@
 #   findings  at least one unresolved thread from any bot (target or not): work to do
 #   pending   some --bot has not acted on the current head yet
 #
-# "Acted on the head" = a review of the head commit, or after the head was pushed: a
-# comment that is not a progress notice, or a PR reaction other than 👀 (Codex signals a clean
-# review with only a 👍 on the PR, and edits a "**Running**" summary comment while it works).
+# Codex exact-head proof is a head review or its official completed receipt. Other bots may use
+# non-progress comments or non-👀 reactions as activity; those signals do not prove Codex reviewed the head.
 #   limited   a --bot posted a rate-limit / paused notice after the current head
 set -euo pipefail
 
@@ -96,20 +95,20 @@ read_state() {
       def progress: test("busy working|in progress|currently processing|currently reviewing|\\*\\*(running|queued)\\*\\*"; "i");
       def limited: test("review limit reached|reached your (pr )?review limit|reviews are paused|rate limit (exceeded|reached)|been rate[- ]limited"; "i");
     [ $bots[] as $re
+      | ("chatgpt-codex-connector" | test($re; "i")) as $is_codex
       | ($p.reviews.nodes  | map(select((.author.login // "") | test($re; "i")))) as $revs
       | ($p.comments.nodes | map(select((.author.login // "") | test($re; "i")))) as $coms
       | ($coms | map(select(.updatedAt >= $after))) as $fresh
       | ($p.comments.nodes | map(select(
-          (.author.login // "") == "chatgpt-codex-connector"
+          $is_codex
+          and (.author.login // "") == "chatgpt-codex-connector"
           and (.author.__typename // "") == "Bot"
           and (([.body | split("\n")[] | sub("\r$"; "")
             | select(startswith("<!-- codex-review-state:v1 ") and endswith(" -->"))
             | .[("<!-- codex-review-state:v1 " | length):-(" -->" | length)]]) as $markers
             | (if ($markers | length) == 1 then (try ($markers[0] | fromjson) catch null) else null end) as $receipt
             | try (
-                ($receipt | type) == "object"
-                and ($receipt.code_review | type) == "object"
-                and ($receipt.code_review.commit_sha // "") == $head
+                ($receipt.code_review.commit_sha // "") == $head
                 and (($receipt.code_review.commit_sha // "") | test("^[0-9a-f]{40}$"))
                 and $receipt.code_review.status == "completed"
                 and ($receipt.code_review.has_any_findings == true or $receipt.code_review.has_any_findings == false)
@@ -126,7 +125,7 @@ read_state() {
                                 or ($reacts | length) > 0),
           limited: any($fresh[]; .body | limited)
         }
-      | .acted_on_head = (if (.bot | test("codex"; "i")) then .reviewed_head
+      | .acted_on_head = (if $is_codex then .reviewed_head
                          else (.reviewed_head or .activity_after_head) end)
     ] as $per_bot
     | [ $threads[] | select(.isResolved | not)

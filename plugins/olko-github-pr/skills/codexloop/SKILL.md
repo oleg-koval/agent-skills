@@ -20,7 +20,10 @@ suggestion applied is worse than the comment itself.
 
 ## How Codex differs from Greptile / Gemini
 
-- **Review proof.** Require a formal Codex review or an official connector summary with a `completed` code review for the full current head SHA and no unresolved findings. Independently check unresolved threads. If a delivery controller misses a verified summary, record the mismatch and avoid requesting a duplicate review.
+- **No check-run, no score.** Codex does not publish an `X/5` confidence or a named check. It posts
+  a **PR review** (state `COMMENTED`) plus inline review comments. Detection is by polling the
+  *reviews* endpoint. "Satisfied" = Codex has reviewed the latest push and no bot comment is left unresolved (each
+  either fixed or rebutted).
 - **Trigger phrase is `@codex review`.** Codex reviews automatically when a PR opens or gets new
   commits if auto-review is enabled on the repo; the mention forces a fresh pass. Other useful
   mentions: `@codex review focus on <area>` for a scoped re-review.
@@ -70,7 +73,7 @@ repository settings before calling it absent.
 ## Review state comes from the PR, not from memory
 
 `scripts/pr-review-state.sh` reads the PR and prints one JSON object: the current head, whether
-Codex has acted on that head (a review of it, or any comment after it was pushed), and every
+Codex reviewed that exact SHA (a formal review or an official completed connector summary from the latest 100 conversation comments), and every
 unresolved review thread with its author. Every "is there work / are we done" decision in this
 loop comes from its exit code, never from what you remember resolving. The script lives in this
 skill's directory, `SKILL_ROOT`: the directory holding this `SKILL.md` (Claude Code prints it as the

@@ -21,10 +21,8 @@ for loop in geminiloop copilotloop coderabbitloop qodoloop; do
 done
 
 # Codex alone accepts its official exact-head machine receipt; all host adapters must match it.
-for copy in \
-    "$ROOT/adapters/claude/olko-github-pr/skills/codexloop/scripts/pr-review-state.sh" \
-    "$ROOT/adapters/cursor/olko-github-pr/skills/codexloop/scripts/pr-review-state.sh" \
-    "$ROOT/adapters/grok/olko-github-pr/skills/codexloop/scripts/pr-review-state.sh"; do
+for host in claude cursor grok; do
+    copy="$ROOT/adapters/$host/olko-github-pr/skills/codexloop/scripts/pr-review-state.sh"
     [ -x "$copy" ] || fail "missing executable Codexloop adapter: $copy"
     cmp -s "$SCRIPT" "$copy" || fail "Codexloop adapter differs from its plugin source: $copy"
 done
@@ -105,6 +103,13 @@ fixture receiptclean
 page false "[]" "[$(receipt_comment chatgpt-codex-connector Bot $HEAD completed false false)]" \
     "[$(thread t1 true chatgpt-codex-connector Bot)]" > "$TEST_ROOT/receiptclean/1.json"
 run receiptclean 0 clean
+
+# A Codex receipt cannot satisfy a second requested bot in codexloop's multi-bot mode.
+fixture receipt_multibot
+cp "$TEST_ROOT/receiptclean/1.json" "$TEST_ROOT/receipt_multibot/1.json"
+run receipt_multibot 20 pending --bot gemini-code-assist
+[ "$(printf '%s' "$LAST_OUT" | jq '.bots[0].reviewed_head and (.bots[1].reviewed_head | not) and (.bots[1].acted_on_head | not)')" = true ] \
+    || fail "receipt_multibot: Codex receipt satisfied the Gemini reviewer"
 
 # Receipts from the wrong author, a stale head, an active review, or unresolved findings are not proof.
 for case in spoofed stale_receipt running_receipt unresolved_receipt receiptfindings receipt_user malformed_receipt malformed_schema duplicate_receipt; do fixture "$case"; done
@@ -187,6 +192,8 @@ fixture thumbsup
 page false "[]" "[]" "[]" "[$(reaction 'chatgpt-codex-connector[bot]' THUMBS_UP 2026-10-12T10:06:00Z)]" \
     > "$TEST_ROOT/thumbsup/1.json"
 run thumbsup 20 pending
+[ "$(printf '%s' "$LAST_OUT" | jq '.bots[0].activity_after_head and (.bots[0].acted_on_head | not)')" = true ] \
+    || fail "thumbsup: Codex reaction counted as exact-head review proof"
 fixture eyes
 page false "[]" "[]" "[]" "[$(reaction 'chatgpt-codex-connector[bot]' EYES 2026-10-12T10:06:00Z)]" \
     > "$TEST_ROOT/eyes/1.json"
