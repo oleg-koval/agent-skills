@@ -30,7 +30,36 @@ done
 mkdir -p "$TEST_ROOT/bin"
 cat > "$TEST_ROOT/bin/gh" <<'EOF'
 #!/bin/sh
-# Serve the next fixture in $FAKE_GH_DIR (1.json, 2.json, ...); repeat the last one when exhausted.
+# Cursor fixtures are selected by GraphQL cursor; other fixtures are served by call order.
+query= cursor=null comment_cursor=null
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -f) case "$2" in query=*) query=${2#query=} ;; esac; shift 2 ;;
+    -F) case "$2" in cursor=*) cursor=${2#cursor=} ;; commentCursor=*) comment_cursor=${2#commentCursor=} ;; esac; shift 2 ;;
+    *) shift ;;
+  esac
+done
+if [ -f "$FAKE_GH_DIR/cursor-map" ]; then
+  case "$query" in
+    *'comments(last:100'*)
+      if [ "$cursor" = null ] && [ "$comment_cursor" = null ]; then
+        run=$(cat "$FAKE_GH_DIR/primary-run" 2>/dev/null || echo 0)
+        run=$((run + 1))
+        echo "$run" > "$FAKE_GH_DIR/primary-run"
+        echo "$run" > "$FAKE_GH_DIR/current-run"
+      else
+        run=$(cat "$FAKE_GH_DIR/current-run")
+      fi
+      f="$FAKE_GH_DIR/primary-$cursor-$comment_cursor-$run.json"
+      [ -f "$f" ] || f="$FAKE_GH_DIR/primary-$cursor-$comment_cursor.json"
+      ;;
+    *'reviewThreads(first:100'*) f="$FAKE_GH_DIR/threads-$cursor.json" ;;
+    *) f="$FAKE_GH_DIR/head.json" ;;
+  esac
+  [ -f "$f" ] || { echo "missing cursor fixture for cursor=$cursor commentCursor=$comment_cursor" >&2; exit 1; }
+  cat "$f"
+  exit
+fi
 n=$(cat "$FAKE_GH_DIR/count" 2>/dev/null || echo 0)
 n=$((n + 1))
 echo "$n" > "$FAKE_GH_DIR/count"
@@ -41,7 +70,7 @@ EOF
 chmod +x "$TEST_ROOT/bin/gh"
 
 HEAD=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-OLD=zzz999
+OLD=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 
 # page HAS_NEXT REVIEWS COMMENTS THREADS [REACTIONS] -> one GraphQL response
 page_head() {
@@ -53,12 +82,13 @@ page_head() {
           reviewThreads:{pageInfo:{hasNextPage:$next, endCursor:"c1"}, nodes:$threads}}}}}'
 }
 page() { page_head "$HEAD" "$@"; }
-comment_page() { # HAS_PREVIOUS COMMENTS
-    jq -n --arg head "$HEAD" --argjson next "$1" --argjson comments "$2" '{data:{repository:{pullRequest:{
+comment_page() { # HAS_PREVIOUS COMMENTS [THREADS] [CURSOR]
+    jq -n --arg head "$HEAD" --argjson next "$1" --argjson comments "$2" --argjson threads "${3:-[]}" \
+      --arg cursor "${4:-comments-next}" '{data:{repository:{pullRequest:{
       headRefOid:$head,
       commits:{nodes:[{commit:{oid:$head, committedDate:"2026-10-12T10:00:00Z"}}]},
-      reviews:{nodes:[]}, comments:{pageInfo:{hasPreviousPage:$next,startCursor:(if $next then "comments-next" else "comments-start" end)},nodes:$comments},
-      reactions:{nodes:[]}, reviewThreads:{pageInfo:{hasNextPage:false,endCursor:"threads-end"},nodes:[]}}}}}'
+      reviews:{nodes:[]}, comments:{pageInfo:{hasPreviousPage:$next,startCursor:(if $next then $cursor else "comments-start" end)},nodes:$comments},
+      reactions:{nodes:[]}, reviewThreads:{pageInfo:{hasNextPage:false,endCursor:"threads-end"},nodes:$threads}}}}}'
 }
 review() { # LOGIN COMMIT SUBMITTED
     printf '{"author":{"login":"%s","__typename":"Bot"},"commit":{"oid":"%s"},"submittedAt":"%s","body":""}' "$1" "$2" "$3"
@@ -116,7 +146,15 @@ run receiptclean 0 clean
 fixture official_codex_receipt
 page false "[]" "[$(receipt_comment codex Bot $HEAD completed false false)]" "[]" \
     > "$TEST_ROOT/official_codex_receipt/1.json"
-run official_codex_receipt 0 clean
+run official_codex_receipt 0 clean --bot '^codex$'
+
+# An anchored codex login regex still requires exact-head proof, not a generic comment.
+fixture anchored_codex_activity
+page false "[]" "[$(comment codex Bot 2026-10-12T10:06:00Z "Codex review started") ]" "[]" \
+    > "$TEST_ROOT/anchored_codex_activity/1.json"
+run anchored_codex_activity 20 pending --bot '^codex$'
+[ "$(printf '%s' "$LAST_OUT" | jq '.bots[1].activity_after_head and (.bots[1].acted_on_head | not)')" = true ] \
+    || fail "anchored_codex_activity: generic codex activity counted as review"
 
 # A Codex receipt cannot satisfy a second requested bot in codexloop's multi-bot mode.
 fixture receipt_multibot
@@ -156,21 +194,30 @@ run busy 20 pending
 
 # 4. Another bot left an unresolved thread on page 2: the target is clean, the PR is not.
 fixture otherbot
+touch "$TEST_ROOT/otherbot/cursor-map"
 page true "[$(review chatgpt-codex-connector $HEAD 2026-10-12T10:05:00Z)]" "[]" \
-    "[$(thread t1 true chatgpt-codex-connector Bot)]" > "$TEST_ROOT/otherbot/1.json"
-page false "[]" "[]" "[$(thread t2 false greptile-apps Bot)]" > "$TEST_ROOT/otherbot/2.json"
+    "[$(thread t1 true chatgpt-codex-connector Bot)]" > "$TEST_ROOT/otherbot/primary-null-null.json"
+page false "[]" "[]" "[$(thread t2 false greptile-apps Bot)]" > "$TEST_ROOT/otherbot/primary-c1-null.json"
+cp "$TEST_ROOT/otherbot/primary-c1-null.json" "$TEST_ROOT/otherbot/primary-c1-comments-start.json"
+page true "[]" "[]" "[$(thread t1 true chatgpt-codex-connector Bot)]" > "$TEST_ROOT/otherbot/threads-null.json"
+page false "[]" "[]" "[$(thread t2 false greptile-apps Bot)]" > "$TEST_ROOT/otherbot/threads-c1.json"
+jq -n --arg head "$HEAD" '{data:{repository:{pullRequest:{headRefOid:$head}}}}' > "$TEST_ROOT/otherbot/head.json"
 run otherbot 10 findings
 [ "$(printf '%s' "$LAST_OUT" | jq '.counts.other_bots')" = 1 ] || fail "otherbot: other_bots count"
 [ "$(printf '%s' "$LAST_OUT" | jq -r '.unresolved[0].thread_id')" = t2 ] || fail "otherbot: page-2 thread missing"
 
 # 4a. A valid Codex receipt beyond the first 100 comments still proves the current head.
 fixture receipt_comment_page
+touch "$TEST_ROOT/receipt_comment_page/cursor-map"
 newer_comments=$(jq -nc '[range(0;100) | {author:{login:"someone",__typename:"User"},createdAt:"2026-10-12T10:06:00Z",updatedAt:"2026-10-12T10:06:00Z",body:"later comment"}]')
-comment_page true "$newer_comments" > "$TEST_ROOT/receipt_comment_page/1.json"
-comment_page false "[$(receipt_comment chatgpt-codex-connector Bot $HEAD completed false false)]" \
-    > "$TEST_ROOT/receipt_comment_page/2.json"
-run receipt_comment_page 0 clean
-[ "$(cat "$TEST_ROOT/receipt_comment_page/count")" = 3 ] || fail "receipt_comment_page: expected pagination and head recheck"
+comment_page true "$newer_comments" "[$(thread t1 false greptile-apps Bot)]" > "$TEST_ROOT/receipt_comment_page/primary-null-null.json"
+comment_page true "[$(receipt_comment chatgpt-codex-connector Bot $HEAD completed false false)]" "[]" comments-older \
+    > "$TEST_ROOT/receipt_comment_page/primary-threads-end-comments-next.json"
+page false "[]" "[]" "[]" > "$TEST_ROOT/receipt_comment_page/threads-null.json"
+jq -n --arg head "$HEAD" '{data:{repository:{pullRequest:{headRefOid:$head}}}}' > "$TEST_ROOT/receipt_comment_page/head.json"
+run receipt_comment_page 10 findings
+[ "$(printf '%s' "$LAST_OUT" | jq '.counts.other_bots')" = 1 ] \
+    || fail "receipt_comment_page: exhausted thread page was counted twice"
 
 # 4b. A head advance during thread pagination forces a fresh read of the new head.
 fixture moving_head
@@ -182,7 +229,25 @@ page_head "$OLD" false "[$(review chatgpt-codex-connector $OLD 2026-10-12T10:05:
     > "$TEST_ROOT/moving_head/4.json"
 run moving_head 0 clean
 [ "$(printf '%s' "$LAST_OUT" | jq -r .head)" = "$OLD" ] || fail "moving_head: stale head was reported"
-[ "$(cat "$TEST_ROOT/moving_head/count")" = 5 ] || fail "moving_head: expected a retry after the head changed"
+[ "$(cat "$TEST_ROOT/moving_head/count")" = 6 ] || fail "moving_head: expected a retry after the head changed"
+
+# 4c. A thread created between pages is detected by the verification pass and retried.
+fixture moving_threads
+touch "$TEST_ROOT/moving_threads/cursor-map"
+page_head "$HEAD" true "[$(review chatgpt-codex-connector $HEAD 2026-10-12T10:05:00Z)]" "[]" \
+    "[$(thread t1 true chatgpt-codex-connector Bot)]" > "$TEST_ROOT/moving_threads/primary-null-null-1.json"
+page_head "$HEAD" false "[]" "[]" "[$(thread t2 true greptile-apps Bot)]" > "$TEST_ROOT/moving_threads/primary-c1-null-1.json"
+cp "$TEST_ROOT/moving_threads/primary-c1-null-1.json" "$TEST_ROOT/moving_threads/primary-c1-comments-start-1.json"
+page_head "$HEAD" true "[$(review chatgpt-codex-connector $HEAD 2026-10-12T10:05:00Z)]" "[]" \
+    "[$(thread t1 true chatgpt-codex-connector Bot)]" > "$TEST_ROOT/moving_threads/primary-null-null-2.json"
+page_head "$HEAD" false "[]" "[]" "[$(thread t3 false greptile-apps Bot)]" > "$TEST_ROOT/moving_threads/primary-c1-null-2.json"
+cp "$TEST_ROOT/moving_threads/primary-c1-null-2.json" "$TEST_ROOT/moving_threads/primary-c1-comments-start-2.json"
+page true "[]" "[]" "[$(thread t1 true chatgpt-codex-connector Bot)]" > "$TEST_ROOT/moving_threads/threads-null.json"
+page false "[]" "[]" "[$(thread t3 false greptile-apps Bot)]" > "$TEST_ROOT/moving_threads/threads-c1.json"
+jq -n --arg head "$HEAD" '{data:{repository:{pullRequest:{headRefOid:$head}}}}' > "$TEST_ROOT/moving_threads/head.json"
+run moving_threads 10 findings
+[ "$(printf '%s' "$LAST_OUT" | jq -r '.unresolved[0].thread_id')" = t3 ] \
+    || fail "moving_threads: changed thread snapshot was not retried"
 
 # 5. A human's open thread is reported but neither blocks nor counts as a bot finding.
 fixture human

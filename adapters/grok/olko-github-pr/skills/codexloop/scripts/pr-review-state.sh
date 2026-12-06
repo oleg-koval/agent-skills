@@ -75,32 +75,93 @@ QUERY='query($owner:String!,$name:String!,$pr:Int!,$cursor:String,$commentCursor
     }
   } }
 }'
+THREAD_QUERY='query($owner:String!,$name:String!,$pr:Int!,$cursor:String){
+  repository(owner:$owner,name:$name){ pullRequest(number:$pr){
+    reviewThreads(first:100,after:$cursor){
+      pageInfo{ hasNextPage endCursor }
+      nodes{ id isResolved isOutdated path line
+        comments(first:1){ nodes{ databaseId url author{ login __typename } body } } }
+    }
+  } }
+}'
+
+receipt_exists() {
+  jq -e --arg head "$1" '
+    any(.[]; ((.author.login // "") == "chatgpt-codex-connector" or (.author.login // "") == "codex")
+      and (.author.__typename // "") == "Bot"
+      and (([.body | split("\n")[] | sub("\r$"; "")
+        | select(startswith("<!-- codex-review-state:v1 ") and endswith(" -->"))
+        | .[("<!-- codex-review-state:v1 " | length):-(" -->" | length)]]) as $markers
+        | (if ($markers | length) == 1 then (try ($markers[0] | fromjson) catch null) else null end) as $receipt
+        | try (
+            ($receipt.code_review.commit_sha // "") == $head
+            and (($receipt.code_review.commit_sha // "") | test("^[0-9a-f]{40}$"))
+            and $receipt.code_review.status == "completed"
+            and ($receipt.code_review.has_any_findings == true or $receipt.code_review.has_any_findings == false)
+            and $receipt.code_review.has_unresolved_findings == false
+          ) catch false
+      ))
+  ' <<<"$2" >/dev/null
+}
+
+read_threads() {
+  local cursor=null page threads="[]" next
+  while :; do
+    page=$(gh api graphql -f query="$THREAD_QUERY" -f owner="$OWNER" -f name="$NAME" \
+      -F pr="$PR" -F cursor="$cursor")
+    threads=$(jq -c --argjson acc "$threads" '$acc + .data.repository.pullRequest.reviewThreads.nodes' <<<"$page")
+    cursor=$(jq -r '.data.repository.pullRequest.reviewThreads.pageInfo.endCursor // "null"' <<<"$page")
+    next=$(jq -r '.data.repository.pullRequest.reviewThreads.pageInfo.hasNextPage' <<<"$page")
+    [ "$next" = "true" ] || break
+  done
+  printf '%s\n' "$threads"
+}
 
 # Read all review threads and enough recent comments, then confirm the head stayed fixed.
 read_state() {
   local cursor comment_cursor page first threads comments latest_head attempt threads_next comments_next
+  local threads_done comments_done codex_requested verified_threads thread_paginated
+  codex_requested=$(jq -r 'any(.[]; . as $re | (["chatgpt-codex-connector", "codex"] | any(.[]; test($re; "i"))))' <<<"$BOTS_JSON")
   for attempt in 1 2 3; do
     cursor=null comment_cursor=null first="" threads="[]" comments="[]"
+    threads_done=false comments_done=false thread_paginated=false
     while :; do
       page=$(gh api graphql -f query="$QUERY" -f owner="$OWNER" -f name="$NAME" \
         -F pr="$PR" -F cursor="$cursor" -F commentCursor="$comment_cursor")
       [ -n "$first" ] || first="$page"
-      threads=$(jq -c --argjson acc "$threads" \
-        '$acc + .data.repository.pullRequest.reviewThreads.nodes' <<<"$page")
-      comments=$(jq -c --argjson acc "$comments" \
-        '$acc + .data.repository.pullRequest.comments.nodes' <<<"$page")
-      cursor=$(jq -r '.data.repository.pullRequest.reviewThreads.pageInfo.endCursor // "null"' <<<"$page")
-      comment_cursor=$(jq -r '.data.repository.pullRequest.comments.pageInfo.startCursor // "null"' <<<"$page")
-      threads_next=$(jq -r '.data.repository.pullRequest.reviewThreads.pageInfo.hasNextPage' <<<"$page")
-      comments_next=$(jq -r '.data.repository.pullRequest.comments.pageInfo.hasPreviousPage' <<<"$page")
-      [ "$threads_next" = "true" ] || [ "$comments_next" = "true" ] || break
+      if [ "$threads_done" = false ]; then
+        threads=$(jq -c --argjson acc "$threads" \
+          '$acc + .data.repository.pullRequest.reviewThreads.nodes' <<<"$page")
+        cursor=$(jq -r '.data.repository.pullRequest.reviewThreads.pageInfo.endCursor // "null"' <<<"$page")
+        threads_next=$(jq -r '.data.repository.pullRequest.reviewThreads.pageInfo.hasNextPage' <<<"$page")
+        [ "$threads_next" = "true" ] && thread_paginated=true
+        [ "$threads_next" = "true" ] || threads_done=true
+      fi
+      if [ "$comments_done" = false ]; then
+        comments=$(jq -c --argjson acc "$comments" \
+          '$acc + .data.repository.pullRequest.comments.nodes' <<<"$page")
+        comment_cursor=$(jq -r '.data.repository.pullRequest.comments.pageInfo.startCursor // "null"' <<<"$page")
+        comments_next=$(jq -r '.data.repository.pullRequest.comments.pageInfo.hasPreviousPage' <<<"$page")
+        [ "$comments_next" = "true" ] || comments_done=true
+        if [ "$codex_requested" = false ] || receipt_exists "$(jq -r '.data.repository.pullRequest.headRefOid' <<<"$first")" "$comments"; then
+          comments_done=true
+        fi
+      fi
+      [ "$threads_done" = true ] && [ "$comments_done" = true ] && break
     done
 
     latest_head=$(gh api graphql -f query='query($owner:String!,$name:String!,$pr:Int!){repository(owner:$owner,name:$name){pullRequest(number:$pr){headRefOid}}}' \
       -f owner="$OWNER" -f name="$NAME" -F pr="$PR" | jq -r '.data.repository.pullRequest.headRefOid')
-    [ "$latest_head" = "$(jq -r '.data.repository.pullRequest.headRefOid' <<<"$first")" ] && break
+    verified_threads=$threads
+    if [ "$thread_paginated" = true ]; then
+      verified_threads=$(read_threads)
+    fi
+    if [ "$latest_head" = "$(jq -r '.data.repository.pullRequest.headRefOid' <<<"$first")" ] \
+      && [ "$thread_paginated" = false -o "$(jq -cS . <<<"$threads")" = "$(jq -cS . <<<"$verified_threads")" ]; then
+      break
+    fi
     if [ "$attempt" = 3 ]; then
-      echo "PR head changed during review-state pagination; retry limit reached" >&2
+      echo "PR head or review threads changed during pagination; retry limit reached" >&2
       return 1
     fi
   done
