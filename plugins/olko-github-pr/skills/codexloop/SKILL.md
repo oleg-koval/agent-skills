@@ -274,6 +274,12 @@ finding marked resolved, and nobody looks at it again.
 
 If step D changed code:
 
+Re-read the PR state immediately before pushing. If it merged while the finding was being fixed,
+do not push its branch; move the verified changes to the follow-up workflow above and make that PR
+the active target. Recheck state and head after every push as well. If a merge races with the push,
+the push did not update the merged PR: transfer the commit to a follow-up PR from the captured base
+and keep the source thread unresolved until the follow-up contains the fix.
+
 ```bash
 # Stage ONLY the files your fixes touched: never `git add -A`, which sweeps up
 # unrelated work and untracked secrets sitting in the worktree.
