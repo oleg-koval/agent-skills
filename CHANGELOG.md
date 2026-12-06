@@ -1,3 +1,10 @@
+## [1.104.2](https://github.com/oleg-koval/agent-skills/compare/v1.104.1...v1.104.2) (2026-12-06)
+
+
+### 🐛 Bug Fixes
+
+* **olko-product:** guide frontend component and motion selection ([#262](https://github.com/oleg-koval/agent-skills/issues/262)) ([af681d5](https://github.com/oleg-koval/agent-skills/commit/af681d5549f53dde95766ff668e74d042aa99dc6))
+
 ## [1.104.1](https://github.com/oleg-koval/agent-skills/compare/v1.104.0...v1.104.1) (2026-12-05)
 
 
