@@ -95,7 +95,7 @@ Use a real browser with an appropriate authorized user. Inspect light and dark t
 
 When deployment is authorized, read the dashboard by UID from the intended Grafana instance before writing. If it is absent, confirm it is registered in the provisioner and capture the missing-dashboard route as the baseline. For an existing dashboard, back up the live definition and provisioning. Record the rollback method and scope the apply to the intended UID.
 
-Apply through the existing deployment workflow. Confirm the live definitions match the intended generated source, provisioned ownership is correct, every panel query succeeds, and the rendered result still passes. If verification fails, repair the scoped change or restore the backup; report the actual resulting state.
+Apply through the existing deployment workflow. For an existing dashboard, recheck its live revision immediately before applying and reconcile intervening edits. Confirm the live definitions match the intended generated source, provisioned ownership is correct, every panel query succeeds, and the rendered result still passes. If verification fails, repair the scoped change or restore the backup and report the resulting state.
 
 If live access or authority is unavailable, complete reviewable local work and report the exact remaining gate. Do not claim deployment or visual acceptance from source tests.
 
