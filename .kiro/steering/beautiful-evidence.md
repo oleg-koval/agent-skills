@@ -27,6 +27,7 @@ Start with the reader's question, the observations available, and the comparison
 
 - Render the recorded baseline and the candidate. Replay the same route, fixture, consent state, viewport and interaction sequence for each desktop and applicable mobile pair.
 - Capture the state that proves the change, such as a form's field values after Undo. Use an assertion for outcomes a screenshot cannot show, such as the submitted value.
-- Publish with the shared `pr-visual-evidence.py` recipe. Verify the uploaded bytes and the same-PR comment against the candidate SHA before counting the evidence.
+- Use synthetic or sanitized fixture values, and inspect every capture for personal data, credentials and other sensitive values before publication. Remove sensitive content from the image before uploading.
+- Run the shared [`pr-visual-evidence.py` recipe](https://github.com/oleg-koval/shared-agent-knowledge/blob/main/recipes/tools/pr-visual-evidence.md) from the managed checkout at `~/Library/Application Support/AI Harness/repos/shared-agent-knowledge/recipes/tools/pr-visual-evidence.py`. Validate the manifest, then publish with `--repo OWNER/REPO --pr NUMBER --manifest PATH --publish`. Verify the uploaded bytes and the same-PR comment against the candidate SHA before counting the evidence.
 
 Use the [sources and worked examples](../../plugins/olko-beautiful-evidence/skills/beautiful-evidence/references/evidence-design.md) for attribution and examples of these decisions. For Grafana provisioning and live verification, use `olko:evidence-dashboards`.

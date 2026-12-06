@@ -88,6 +88,21 @@ If the delivery controller still reports pending review after CI passes, check
 the exact head, PR conversation receipts and unresolved threads with the state
 reader before requesting another review. Record any disagreement with the
 controller and name the evidence needed to clear the outstanding gate.
+The state reader does not return receipt bodies. Read the PR review and
+conversation endpoints directly to identify the receipt, author, timestamp,
+body and commit it refers to:
+
+```bash
+gh api --paginate repos/{owner}/{repo}/pulls/<PR>/reviews \
+  --jq '.[] | {user:.user.login,submitted_at,state,body,commit_id}'
+gh api --paginate repos/{owner}/{repo}/issues/<PR>/comments \
+  --jq '.[] | {user:.user.login,created_at,body,html_url}'
+```
+
+Reviews include the commit SHA they cover. Conversation comments have no commit
+SHA, so compare their timestamp with the push being verified and inspect the
+body. Match the receipt to the current PR head and expected reviewer before
+counting it; use the state reader for unresolved review threads.
 
 ## 1. Identify the PR
 

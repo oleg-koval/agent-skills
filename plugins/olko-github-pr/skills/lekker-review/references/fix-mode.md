@@ -90,7 +90,10 @@ PRs in all states for the exact head. Reuse a verified match, stop on a
 conflict or failed lookup, and create only when none exists:
 `gh pr create --repo <REPO_SLUG> --base <BASE_BRANCH> --head <FOLLOWUP_BRANCH>
 --title <TITLE> --body-file <BODY_FILE>`. Verify the resulting PR's state,
-base, head SHA, source metadata, body link and URL. On a failed or ambiguous
+base, head SHA, source metadata, body link and URL. If its head SHA differs from
+the verified remote tip, close and quarantine that newly created PR, preserve
+the remote branch, and report the mismatch; do not treat it as a valid follow-up
+or retry creation until the conflict is resolved. On a failed or ambiguous
 create, look up the PR again before any retry. Never overwrite a remote branch
 or duplicate a PR.
 
