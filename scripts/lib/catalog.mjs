@@ -45,7 +45,7 @@ export const PLUGIN_ASSIGNMENT = {
   },
   'olko-creative': {
     description: 'Creative and personal projects: photo galleries, music players, listings, wiki editing.',
-    skills: ['gallery', 'fill-music-player', 'music-to-plex', 'vinted-listing', 'marketplace-relist', 'wikipedia-uk-editor',
+    skills: ['gallery', 'fill-music-player', 'music-to-plex', 'vinted-listing', 'marketplace-relist', 'product-ad-storyboard', 'tiktok-reach-diagnosis', 'wikipedia-uk-editor',
              'shorts-animator', 'carousel-maker'],
   },
   'olko-web-ops': {

@@ -3,7 +3,7 @@
   <p><strong>Agent-agnostic skill catalog for Codex, Claude, Cursor, Grok, Copilot, Windsurf, Kiro, Hermes Agent, and other skill-aware tools.</strong></p>
   <p>
     <img src="https://img.shields.io/badge/license-MIT-16a34a" alt="MIT license">
-    <img src="https://img.shields.io/badge/skills-71-2563eb" alt="71 skills">
+    <img src="https://img.shields.io/badge/skills-73-2563eb" alt="73 skills">
     <img src="https://img.shields.io/badge/platforms-Codex%20%7C%20Claude%20%7C%20Cursor%20%7C%20Grok%20%7C%20Copilot%20%7C%20Windsurf%20%7C%20Kiro%20%7C%20Hermes-111827" alt="Codex Claude Cursor Grok Copilot Windsurf Kiro Hermes">
     <img src="https://img.shields.io/badge/status-public%20catalog-16a34a" alt="Public catalog">
   </p>
@@ -138,7 +138,7 @@ cd agent-skills
 ./scripts/install-hermes-symlinks.sh
 ```
 
-The installer links all 71 canonical skill packages under
+The installer links all 73 canonical skill packages under
 `${HERMES_HOME:-$HOME/.hermes}/skills/olko-agent-skills/`. It leaves existing paths untouched and
 fails on a collision. It reports obsolete catalog-owned links without removing them; after
 reviewing those links, run `./scripts/install-hermes-symlinks.sh --prune` to remove them.
@@ -212,7 +212,7 @@ plugins/{plugin}/skills/{skill}/SKILL.md
 
 ---
 
-## All 71 Skills
+## All 73 Skills
 
 Each entry links to its `SKILL.md`. Reference any skill by its `olko:*` lookup name in a new agent session. Skills are grouped by the plugin that owns them.
 
@@ -345,7 +345,7 @@ Build, test and publish Garmin Connect IQ watch faces.
 |-------|-------------|----------|
 | [garmin-watchface](plugins/olko-garmin-kit/skills/garmin-watchface/SKILL.md) | Designs, builds, tests, screenshots, and publishes Garmin Connect IQ watch faces in Monkey C | Working on a Connect IQ watch face, SVG design proposals, inspiration gathering, layout that clips or overlaps, simulator screenshots, app settings, device support, or store submission |
 
-### olko-creative (8)
+### olko-creative (10)
 
 Creative and personal projects: photo galleries, music players, Plex ingest, listings, wiki editing.
 
@@ -356,6 +356,8 @@ Creative and personal projects: photo galleries, music players, Plex ingest, lis
 | [music-to-plex](plugins/olko-creative/skills/music-to-plex/SKILL.md) | Acquires albums, DJ crates, and YouTube playlists for Plex/Plexamp with verified NAS delivery, Plex visibility, and source-backed Obsidian radio notes | Adding or downloading music to Plex/Plexamp, including an album request, DJ crate, or YouTube playlist |
 | [vinted-listing](plugins/olko-creative/skills/vinted-listing/SKILL.md) | Creates and safely publishes Vinted listings from verified item details and the seller's original photos, with automatic suggestions, duplicate checks, draft verification, and publish confirmation | Listing, selling, relisting, or pricing an item on Vinted, or editing and publishing an existing draft |
 | [marketplace-relist](plugins/olko-creative/skills/marketplace-relist/SKILL.md) | Backs up advert data and photos and handles eligible restoration, renewal, or recreation | Relisting or recovering the seller’s own Vinted or Marktplaats adverts |
+| [product-ad-storyboard](plugins/olko-creative/skills/product-ad-storyboard/SKILL.md) | Turns a verified buyer benefit into concepts, a timed storyboard and export checks | Planning an ad or repairing one whose product benefit is unclear |
+| [tiktok-reach-diagnosis](plugins/olko-creative/skills/tiktok-reach-diagnosis/SKILL.md) | Compares public visibility, account notices and scoped Studio metrics | Investigating zero views or suspected recommendation restrictions |
 | [wikipedia-uk-editor](plugins/olko-creative/skills/wikipedia-uk-editor/SKILL.md) | Drafts policy-compliant Ukrainian Wikipedia edits, en→uk translation, stub expansion, sourcing, backlog cleanup, returning ready-to-paste wikitext, an edit summary, and a verified source list | Editing, translating, or sourcing a uk.wikipedia.org article, or planning what to contribute next |
 | [shorts-animator](plugins/olko-creative/skills/shorts-animator/SKILL.md) | Makes narrated, painted animated shorts from a script and a look in words: scenes drawn in code, GPU-painted on twos, voiced locally, captioned and scored into an MP4 | Making a TikTok, Reels or YouTube Shorts animation, a painted quote or verse video, or any faceless short that should look drawn |
 | [carousel-maker](plugins/olko-creative/skills/carousel-maker/SKILL.md) | Makes Instagram or LinkedIn carousel slides from a topic or pasted copy: a brand template sets the text, a library of code-drawn illustrations made once per brand supplies the pictures, and every slide is measured for overflow before export | Making a carousel post, a swipeable slide series, or a set of on-brand social slides without image models |
@@ -536,8 +538,8 @@ The maintained `scripts/install-hermes-symlinks.sh` makes the Hermes pointers us
 When copying a standalone prompt or rule, keep any linked package references at their repository-relative paths.
 
 Generated adapter coverage follows each skill's `adapters` array in `catalog/skills.json`.
-Current counts are Claude 68, Grok 66, Cursor 64, Copilot 63, Codex 65, Windsurf 50, Kiro 50,
-Pi 5, and Hermes 71. The Claude marketplace also lists the canonical plugin packages.
+Current counts are Claude 70, Grok 68, Cursor 66, Copilot 65, Codex 67, Windsurf 50, Kiro 50,
+Pi 5, and Hermes 73. The Claude marketplace also lists the canonical plugin packages.
 
 ## Local validation
 
