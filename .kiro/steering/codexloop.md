@@ -107,11 +107,14 @@ For each expected reviewer, consider only reviews whose `commit_id` equals the
 snapshotted head, then evaluate that reviewer's latest `submitted_at` review on
 that head. An older `APPROVED` cannot override a newer `COMMENTED` or
 `DISMISSED` review. The latest review must have a state that satisfies the gate.
-Conversation comments have no commit SHA: count one only when the expected
-reviewer explicitly names that full head SHA and states the review outcome in
-its body. Use `updated_at` when checking whether an edited comment postdates the
-push. Re-read the PR head and state after fetching receipts; if the head changed,
-discard the receipts and restart the comparison. Use the state reader for
+Conversation comments have no commit SHA and never satisfy a formal GitHub
+approval gate. Count one only when that gate explicitly accepts comment-based
+outcomes and the expected reviewer names the full head SHA and states the
+outcome. Use `updated_at` when checking whether an edited comment postdates the
+push. Immediately before deciding, refetch the latest relevant review and
+conversation comment, and re-evaluate their timestamps, states, and outcomes;
+if any changed, restart the comparison. Re-read the PR head and state too; if
+the head changed, discard the receipts and restart. Use the state reader for
 unresolved review threads.
 
 ## 1. Identify the PR
