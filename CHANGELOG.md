@@ -1,3 +1,10 @@
+## [1.105.1](https://github.com/oleg-koval/agent-skills/compare/v1.105.0...v1.105.1) (2026-12-06)
+
+
+### 🐛 Bug Fixes
+
+* **skills:** verify squash subjects and installed revisions ([#265](https://github.com/oleg-koval/agent-skills/issues/265)) ([cd08aaf](https://github.com/oleg-koval/agent-skills/commit/cd08aaf5002c5ec96a3e05676fec5643516719d8))
+
 # [1.105.0](https://github.com/oleg-koval/agent-skills/compare/v1.104.2...v1.105.0) (2026-12-06)
 
 

@@ -13,3 +13,4 @@ into the active Hermes profile. The canonical packages are:
 - `plugins/olko-product/skills/starter-rules/SKILL.md`
 - `plugins/olko-product/skills/viral-launch/SKILL.md`
 - `plugins/olko-product/skills/claim-evidence-regression/SKILL.md`
+- `plugins/olko-product/skills/inbound-to-product/SKILL.md`
