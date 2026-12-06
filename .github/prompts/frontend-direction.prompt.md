@@ -47,6 +47,8 @@ Inspect the exact official component page and available source before copying or
 
 Prefer one primary component family per surface. Borrow an isolated interaction from another source only when it can share the same typography, spacing, radius, color and motion conventions. Never add a framework merely to use a decorative component. If browsing fails, label references unverified, use local primitives, and continue without claiming live checks.
 
+Use the project's existing motion tools or CSS when they cover the interaction. If a new motion dependency is needed, name the user interaction it enables and why the existing stack falls short in the pre-code record. Prefer a single motion runtime per surface.
+
 In the pre-code record, use a compact table for the component decisions when there are multiple UI roles:
 
 | UI role | Chosen component or pattern | Source or local path | Why it fits | Adaptation and cost |
@@ -62,6 +64,8 @@ Implement one representative section with realistic content before repeating it 
 Use motion to explain a transition or provide feedback. Preserve keyboard focus, semantics and immediate response; support reduced motion and interruption. Never hide essential content behind hover or animation.
 
 Inspect the rendered screen at desktop and narrow mobile sizes when browser tools are available. Check the primary action, text hierarchy, contrast, keyboard use, overflow, long content and relevant failure states. Compare the result with the chosen direction: does its composition still express it, or did it collapse into repeated generic cards? Is the signature treatment useful and proportionate?
+
+For new or changed motion, enable the platform's reduced-motion preference and exercise the affected interaction. Verify that final content, focus and feedback are preserved.
 
 Make one focused correction pass for observed issues. Continue only for a specific unresolved defect, rather than redesigning indefinitely. Run the project's relevant checks. If visual inspection is unavailable, report that limit explicitly and distinguish code checks from visual acceptance.
 
