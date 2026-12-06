@@ -718,6 +718,46 @@
             "codex",
             "hermes"
           ]
+        },
+        {
+          "name": "tooling-claim-check",
+          "lookupName": "olko:tooling-claim-check",
+          "path": "plugins/olko-product/skills/tooling-claim-check",
+          "description": "Check a tooling claim against primary evidence and distinguish demo costs from repeatable results.",
+          "tags": [
+            "tooling",
+            "product"
+          ],
+          "adapters": [
+            "claude",
+            "codex",
+            "cursor",
+            "copilot",
+            "grok",
+            "windsurf",
+            "kiro",
+            "hermes"
+          ]
+        },
+        {
+          "name": "tooling-pilot",
+          "lookupName": "olko:tooling-pilot",
+          "path": "plugins/olko-product/skills/tooling-pilot",
+          "description": "Design a small adoption experiment using existing workflows, measurable outcomes and a decision rule.",
+          "tags": [
+            "tooling",
+            "product"
+          ],
+          "adapters": [
+            "claude",
+            "codex",
+            "cursor",
+            "copilot",
+            "grok",
+            "windsurf",
+            "kiro",
+            "hermes"
+          ]
         }
       ]
     },

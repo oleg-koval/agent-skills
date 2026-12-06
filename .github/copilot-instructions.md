@@ -39,6 +39,8 @@ Available reusable prompt files:
 - frontend-direction: .github/prompts/frontend-direction.prompt.md
 - starter-rules: .github/prompts/starter-rules.prompt.md
 - viral-launch: .github/prompts/viral-launch.prompt.md
+- tooling-claim-check: .github/prompts/tooling-claim-check.prompt.md
+- tooling-pilot: .github/prompts/tooling-pilot.prompt.md
 - context-repo: .github/prompts/context-repo.prompt.md
 - add-to-my-skills: .github/prompts/add-to-my-skills.prompt.md
 - promptctl: .github/prompts/promptctl.prompt.md
