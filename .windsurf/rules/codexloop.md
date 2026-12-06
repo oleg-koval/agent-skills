@@ -106,19 +106,17 @@ For each expected reviewer, consider only reviews whose `commit_id` equals the
 snapshotted head, then evaluate that reviewer's latest `submitted_at` review on
 that head. An older `APPROVED` cannot override a newer `COMMENTED` or
 `DISMISSED` review. The latest review must have a state that satisfies the gate.
-Treat this manual comparison as advisory: a reviewer can dismiss an approval
-after it is read. Before merging, require GitHub's merge-time protection to
-enforce formal approval gates; a fetched receipt alone cannot establish that
-the gate is still satisfied.
-Conversation comments have no commit SHA and never satisfy a formal GitHub
-approval gate. Count one only when that gate explicitly accepts comment-based
-outcomes and the expected reviewer names the full head SHA and states the
-outcome. Use `updated_at` when checking whether an edited comment postdates the
-push. Immediately before deciding, refetch the latest relevant review and
-conversation comment, and re-evaluate their timestamps, states, and outcomes;
-if any changed, restart the comparison. Re-read the PR head and state too; if
-the head changed, discard the receipts and restart. Use the state reader for
-unresolved review threads.
+Treat this manual comparison as advisory. Before merging, require GitHub's
+merge-time protection to enforce the same expected reviewer or team
+requirements; a generic approval count is insufficient. If matching protection
+is absent or unsatisfied, keep the reviewer-specific gate unresolved.
+Conversation comments have no commit SHA and never satisfy a reviewer or
+approval gate. Require a submitted review record for reviewer outcomes.
+Immediately before deciding, refetch the latest relevant reviews and
+re-evaluate their timestamps, states, and outcomes; if any changed, restart
+the comparison. Re-read the PR head, whether the PR is open, draft, or merged,
+and unresolved review threads with the state reader; if any gate-relevant value
+changed, discard the receipts and restart.
 
 ## 1. Identify the PR
 
