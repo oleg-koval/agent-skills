@@ -53,8 +53,15 @@ if [ -f "$FAKE_GH_DIR/cursor-map" ]; then
       f="$FAKE_GH_DIR/primary-$cursor-$comment_cursor-$run.json"
       [ -f "$f" ] || f="$FAKE_GH_DIR/primary-$cursor-$comment_cursor.json"
       ;;
-    *'reviewThreads(first:100'*) f="$FAKE_GH_DIR/threads-$cursor.json" ;;
-    *) f="$FAKE_GH_DIR/head.json" ;;
+    *'reviewThreads(first:100'*)
+      f="$FAKE_GH_DIR/threads-$cursor.json"
+      [ ! -f "$FAKE_GH_DIR/close-during-thread-read" ] || touch "$FAKE_GH_DIR/threads-read"
+      ;;
+    *)
+      f="$FAKE_GH_DIR/head.json"
+      [ ! -f "$FAKE_GH_DIR/threads-read" ] || [ ! -f "$FAKE_GH_DIR/head-after-threads.json" ] \
+        || f="$FAKE_GH_DIR/head-after-threads.json"
+      ;;
   esac
   [ -f "$f" ] || { echo "missing cursor fixture for cursor=$cursor commentCursor=$comment_cursor" >&2; exit 1; }
   cat "$f"
@@ -139,6 +146,43 @@ page false "[$(review chatgpt-codex-connector $HEAD 2026-10-12T10:05:00Z)]" "[]"
 run clean 0 clean
 [ "$(printf '%s' "$LAST_OUT" | jq -r '.pr == {state:"OPEN",is_draft:false,merged:false}')" = true ] \
     || fail "clean: lifecycle fields were not returned"
+
+# Closed or merged PRs are terminal; they never report clean or keep waiting for a silent reviewer.
+fixture closed
+page_head "$HEAD" false "[]" "[]" "[]" "[]" CLOSED false false > "$TEST_ROOT/closed/1.json"
+run closed 40 closed --wait 2
+[ "$(cat "$TEST_ROOT/closed/count")" = 2 ] || fail "closed: waited after the PR closed"
+fixture merged
+page_head "$HEAD" false "[]" "[]" "[]" "[]" MERGED false true > "$TEST_ROOT/merged/1.json"
+run merged 40 merged --wait 2
+[ "$(cat "$TEST_ROOT/merged/count")" = 2 ] || fail "merged: waited after the PR merged"
+
+# Lifecycle is checked after paginated thread verification, which can itself race with a close.
+fixture lifecycle_during_threads
+touch "$TEST_ROOT/lifecycle_during_threads/cursor-map"
+touch "$TEST_ROOT/lifecycle_during_threads/close-during-thread-read"
+page_head "$HEAD" true "[]" "[]" "[$(thread t1 true chatgpt-codex-connector Bot)]" "[]" OPEN false false \
+    > "$TEST_ROOT/lifecycle_during_threads/primary-null-null-1.json"
+page_head "$HEAD" false "[]" "[]" "[]" "[]" OPEN false false \
+    > "$TEST_ROOT/lifecycle_during_threads/primary-c1-null-1.json"
+cp "$TEST_ROOT/lifecycle_during_threads/primary-c1-null-1.json" \
+    "$TEST_ROOT/lifecycle_during_threads/primary-c1-comments-start-1.json"
+page_head "$HEAD" true "[]" "[]" "[$(thread t1 true chatgpt-codex-connector Bot)]" "[]" CLOSED false false \
+    > "$TEST_ROOT/lifecycle_during_threads/primary-null-null-2.json"
+page_head "$HEAD" false "[]" "[]" "[]" "[]" CLOSED false false \
+    > "$TEST_ROOT/lifecycle_during_threads/primary-c1-null-2.json"
+cp "$TEST_ROOT/lifecycle_during_threads/primary-c1-null-2.json" \
+    "$TEST_ROOT/lifecycle_during_threads/primary-c1-comments-start-2.json"
+page true "[]" "[]" "[$(thread t1 true chatgpt-codex-connector Bot)]" \
+    > "$TEST_ROOT/lifecycle_during_threads/threads-null.json"
+page false "[]" "[]" "[]" > "$TEST_ROOT/lifecycle_during_threads/threads-c1.json"
+jq -n --arg head "$HEAD" '{data:{repository:{pullRequest:{headRefOid:$head,state:"OPEN",isDraft:false,merged:false}}}}' \
+    > "$TEST_ROOT/lifecycle_during_threads/head.json"
+jq -n --arg head "$HEAD" '{data:{repository:{pullRequest:{headRefOid:$head,state:"CLOSED",isDraft:false,merged:false}}}}' \
+    > "$TEST_ROOT/lifecycle_during_threads/head-after-threads.json"
+run lifecycle_during_threads 40 closed
+[ "$(cat "$TEST_ROOT/lifecycle_during_threads/primary-run")" = 2 ] \
+    || fail "lifecycle_during_threads: did not retry after lifecycle changed during thread verification"
 
 # A receipt after large comment bodies is still found without crossing the OS argument-size limit.
 fixture large_comments

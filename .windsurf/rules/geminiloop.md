@@ -46,6 +46,7 @@ skill's base directory when the skill loads; in Codex, derive it from the select
 | 10   | `findings` | unresolved threads from Gemini **or any other review bot**          | run an iteration                     |
 | 20   | `pending`  | Gemini has not acted on the current head yet                        | trigger if needed, then wait         |
 | 30   | `limited`  | a rate-limit or paused notice from Gemini after the current head    | stop, report `blocked: rate-limited` |
+| 40   | `closed` or `merged` | PR is no longer active                                  | stop; do not wait or work on it      |
 
 Resolving the last thread does not make a PR clean: Gemini has not reviewed your push yet. Earlier
 versions of this loop exited at exactly that moment, while the next round of comments was still on
@@ -89,6 +90,7 @@ head, so threads left open on purpose cannot make the push look reviewed.
   read (no `--wait`) that says `clean` is good enough only when you have not pushed since Gemini's
   last review.
 - Exit `30` (`limited`): stop now and report `blocked: rate-limited`; nothing more is coming.
+- Exit `40` (`closed` or `merged`): stop; do not wait for reviewers or continue work on this PR.
 - Exit `1`: the read itself failed (often a transient GitHub 502). Retry once; if it fails again,
   stop and report it. An unknown state is not a clean one.
 
@@ -227,6 +229,7 @@ Stop when **any** is true:
 - **Max iterations (5)** reached: report what remains.
 - **Timeout**: still `pending` after the retry in step A. Report it honestly; do not claim success.
 - **Rate limited**: exit `30`. Report `blocked: rate-limited`.
+- **Closed or merged**: exit `40`. Stop work on this PR.
 
 ## Keep the context small; resume instead of restarting
 
