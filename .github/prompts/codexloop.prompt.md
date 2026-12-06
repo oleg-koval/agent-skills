@@ -67,7 +67,7 @@ repository settings before calling it absent.
 ## Review state comes from the PR, not from memory
 
 `scripts/pr-review-state.sh` reads the PR and prints one JSON object: the current head, whether
-Codex has acted on that head (a review of it, or any comment after it was pushed), and every
+Codex reviewed that exact SHA (a formal review or a validated official receipt found by searching PR comments backward), and every
 unresolved review thread with its author. Every "is there work / are we done" decision in this
 loop comes from its exit code, never from what you remember resolving. The script lives in this
 skill's directory, `SKILL_ROOT`: the directory holding this `SKILL.md` (Claude Code prints it as the
