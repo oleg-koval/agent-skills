@@ -18,12 +18,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
-          path: trusted-base
-          sparse-checkout: .charter
           persist-credentials: false
       - uses: actions/checkout@v7
         with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: trusted-base
+          sparse-checkout: .charter
           persist-credentials: false
       - name: Save and scan PR description
         env:
