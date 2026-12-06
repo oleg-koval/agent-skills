@@ -99,6 +99,15 @@ gh pr view --json number,headRefName,headRefOid -q '{number,branch:.headRefName,
 
 Switch to the PR branch if not already on it. Capture `OWNER`/`REPO` (`gh repo view --json owner,name`).
 
+### If the PR is already merged
+
+Codex may post a finding after the reviewed PR has merged. Do not push to or reopen its branch.
+Create a follow-up branch from the current base and a new PR containing the verified fix. Make that
+follow-up PR the loop's active target, then run the normal review, test, push, reply, resolve, and
+re-review steps there. Keep the original Codex thread open until the fix is pushed to the follow-up;
+then reply with the follow-up PR link, react 👍, and resolve the original thread. Post the single
+top-level loop summary on the follow-up PR and identify the source PR in it.
+
 Before triggering a review, inspect `gh pr view <PR> --json additions,deletions,changedFiles`
 and `gh pr diff <PR> --name-only`. State the one
 purpose of the PR and identify unrelated changes, generated churn, or a broad formatting pass.
