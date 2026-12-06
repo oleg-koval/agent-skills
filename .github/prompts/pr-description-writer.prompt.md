@@ -57,8 +57,11 @@ preserve their meaning. Do not automatically delete or shorten existing policy t
 gh pr view --json number,title,body,state 2>/dev/null
 ```
 
-- If a PR exists in `OPEN` state: update it with `gh pr edit`.
-- If no PR exists: create one with `gh pr create`.
+- If a PR exists in `OPEN` state, record its number for the update in step 5.
+- If no PR exists, prepare to create one in step 5.
+
+Keep this lookup read-only. Finish drafting and checking the title in step 4
+before running `gh pr create` or `gh pr edit`.
 
 ### 3. Check for a PR template
 

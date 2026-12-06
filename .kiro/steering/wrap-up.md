@@ -25,8 +25,8 @@ Use this as a proportional end-of-task audit. Preserve pre-existing work and do 
   used by the target channel contains the expected change. When it includes
   using that change, resolve the exact invocation on the target host and
   record the selected skill file and version when available. Check the loaded
-  instructions against the intended release for that host. A standalone
-  `$wrap-up` and `$olko-reflection:wrap-up` can select different files on the
+  instructions against the intended release or local source for that host.
+  A standalone `$wrap-up` and `$olko-reflection:wrap-up` can select different files on the
   same host. Report publication and local availability as separate results.
 
 ## 3. Audit the diff, hygiene, and context
