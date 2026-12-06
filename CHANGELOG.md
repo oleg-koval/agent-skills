@@ -1,3 +1,10 @@
+# [1.105.0](https://github.com/oleg-koval/agent-skills/compare/v1.104.2...v1.105.0) (2026-12-06)
+
+
+### ✨ Features
+
+* **shorts-animator:** add a product promo opening review ([4c385b4](https://github.com/oleg-koval/agent-skills/commit/4c385b4c7611ebd6ad74fac04e17b423dade0224))
+
 ## [1.104.2](https://github.com/oleg-koval/agent-skills/compare/v1.104.1...v1.104.2) (2026-12-06)
 
 

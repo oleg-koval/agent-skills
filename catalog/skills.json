@@ -1655,6 +1655,26 @@
           ]
         },
         {
+          "name": "cloudflare-scheduled-job-migration",
+          "lookupName": "olko:cloudflare-scheduled-job-migration",
+          "path": "plugins/olko-web-ops/skills/cloudflare-scheduled-job-migration",
+          "description": "Move scheduled GitHub Actions jobs to Cloudflare Workers with runtime rehearsal, production shadow comparison, controlled cutover, and rollback.",
+          "tags": [
+            "cloudflare",
+            "cron",
+            "github-actions",
+            "operations"
+          ],
+          "adapters": [
+            "claude",
+            "codex",
+            "cursor",
+            "grok",
+            "pi",
+            "hermes"
+          ]
+        },
+        {
           "name": "evidence-dashboards",
           "lookupName": "olko:evidence-dashboards",
           "path": "plugins/olko-web-ops/skills/evidence-dashboards",
