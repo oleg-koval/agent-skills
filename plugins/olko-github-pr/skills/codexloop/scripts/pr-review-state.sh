@@ -115,13 +115,13 @@ read_state() {
       def progress: test("busy working|in progress|currently processing|currently reviewing|\\*\\*(running|queued)\\*\\*"; "i");
       def limited: test("review limit reached|reached your (pr )?review limit|reviews are paused|rate limit (exceeded|reached)|been rate[- ]limited"; "i");
     [ $bots[] as $re
-      | ("chatgpt-codex-connector" | test($re; "i")) as $is_codex
+      | (["chatgpt-codex-connector", "codex"] | any(.[]; test($re; "i"))) as $is_codex
       | ($p.reviews.nodes  | map(select((.author.login // "") | test($re; "i")))) as $revs
       | ($all_comments | map(select((.author.login // "") | test($re; "i")))) as $coms
       | ($coms | map(select(.updatedAt >= $after))) as $fresh
       | ($all_comments | map(select(
           $is_codex
-          and (.author.login // "") == "chatgpt-codex-connector"
+          and ((.author.login // "") == "chatgpt-codex-connector" or (.author.login // "") == "codex")
           and (.author.__typename // "") == "Bot"
           and (([.body | split("\n")[] | sub("\r$"; "")
             | select(startswith("<!-- codex-review-state:v1 ") and endswith(" -->"))

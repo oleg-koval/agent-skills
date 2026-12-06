@@ -112,6 +112,12 @@ page false "[]" "[$(receipt_comment chatgpt-codex-connector Bot $HEAD completed 
     "[$(thread t1 true chatgpt-codex-connector Bot)]" > "$TEST_ROOT/receiptclean/1.json"
 run receiptclean 0 clean
 
+# The documented codex[bot] login is also an official receipt author.
+fixture official_codex_receipt
+page false "[]" "[$(receipt_comment codex Bot $HEAD completed false false)]" "[]" \
+    > "$TEST_ROOT/official_codex_receipt/1.json"
+run official_codex_receipt 0 clean
+
 # A Codex receipt cannot satisfy a second requested bot in codexloop's multi-bot mode.
 fixture receipt_multibot
 cp "$TEST_ROOT/receiptclean/1.json" "$TEST_ROOT/receipt_multibot/1.json"
