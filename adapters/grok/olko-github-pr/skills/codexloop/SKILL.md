@@ -115,6 +115,10 @@ For each expected reviewer, consider only reviews whose `commit_id` equals the
 snapshotted head, then evaluate that reviewer's latest `submitted_at` review on
 that head. An older `APPROVED` cannot override a newer `COMMENTED` or
 `DISMISSED` review. The latest review must have a state that satisfies the gate.
+Treat this manual comparison as advisory: a reviewer can dismiss an approval
+after it is read. Before merging, require GitHub's merge-time protection to
+enforce formal approval gates; a fetched receipt alone cannot establish that
+the gate is still satisfied.
 Conversation comments have no commit SHA and never satisfy a formal GitHub
 approval gate. Count one only when that gate explicitly accepts comment-based
 outcomes and the expected reviewer names the full head SHA and states the
