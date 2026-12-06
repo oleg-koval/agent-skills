@@ -58,12 +58,15 @@ case "$REPO" in */*) ;; *) usage ;; esac
 OWNER="${REPO%%/*}" NAME="${REPO#*/}"
 BOTS_JSON=$(printf '%s\n' "${BOTS[@]}" | jq -R . | jq -s .)
 
-QUERY='query($owner:String!,$name:String!,$pr:Int!,$cursor:String){
+QUERY='query($owner:String!,$name:String!,$pr:Int!,$cursor:String,$commentCursor:String){
   repository(owner:$owner,name:$name){ pullRequest(number:$pr){
     headRefOid
     commits(last:1){ nodes{ commit{ oid committedDate } } }
     reviews(last:100){ nodes{ author{ login __typename } commit{ oid } submittedAt body } }
-    comments(last:100){ nodes{ author{ login __typename } createdAt updatedAt body } }
+    comments(last:100,before:$commentCursor){
+      pageInfo{ hasPreviousPage startCursor }
+      nodes{ author{ login __typename } createdAt updatedAt body }
+    }
     reactions(last:50){ nodes{ content createdAt user{ login } } }
     reviewThreads(first:100, after:$cursor){
       pageInfo{ hasNextPage endCursor }
@@ -73,20 +76,37 @@ QUERY='query($owner:String!,$name:String!,$pr:Int!,$cursor:String){
   } }
 }'
 
-# One full read: first page carries head/reviews/comments; every page carries threads.
+# Read all review threads and enough recent comments, then confirm the head stayed fixed.
 read_state() {
-  local cursor=null page first="" threads="[]"
-  while :; do
-    page=$(gh api graphql -f query="$QUERY" -f owner="$OWNER" -f name="$NAME" \
-      -F pr="$PR" -F cursor="$cursor")
-    [ -n "$first" ] || first="$page"
-    threads=$(jq -c --argjson acc "$threads" \
-      '$acc + .data.repository.pullRequest.reviewThreads.nodes' <<<"$page")
-    [ "$(jq -r '.data.repository.pullRequest.reviewThreads.pageInfo.hasNextPage' <<<"$page")" = "true" ] || break
-    cursor=$(jq -r '.data.repository.pullRequest.reviewThreads.pageInfo.endCursor' <<<"$page")
+  local cursor comment_cursor page first threads comments latest_head attempt threads_next comments_next
+  for attempt in 1 2 3; do
+    cursor=null comment_cursor=null first="" threads="[]" comments="[]"
+    while :; do
+      page=$(gh api graphql -f query="$QUERY" -f owner="$OWNER" -f name="$NAME" \
+        -F pr="$PR" -F cursor="$cursor" -F commentCursor="$comment_cursor")
+      [ -n "$first" ] || first="$page"
+      threads=$(jq -c --argjson acc "$threads" \
+        '$acc + .data.repository.pullRequest.reviewThreads.nodes' <<<"$page")
+      comments=$(jq -c --argjson acc "$comments" \
+        '$acc + .data.repository.pullRequest.comments.nodes' <<<"$page")
+      cursor=$(jq -r '.data.repository.pullRequest.reviewThreads.pageInfo.endCursor // "null"' <<<"$page")
+      comment_cursor=$(jq -r '.data.repository.pullRequest.comments.pageInfo.startCursor // "null"' <<<"$page")
+      threads_next=$(jq -r '.data.repository.pullRequest.reviewThreads.pageInfo.hasNextPage' <<<"$page")
+      comments_next=$(jq -r '.data.repository.pullRequest.comments.pageInfo.hasPreviousPage' <<<"$page")
+      [ "$threads_next" = "true" ] || [ "$comments_next" = "true" ] || break
+    done
+
+    latest_head=$(gh api graphql -f query='query($owner:String!,$name:String!,$pr:Int!){repository(owner:$owner,name:$name){pullRequest(number:$pr){headRefOid}}}' \
+      -f owner="$OWNER" -f name="$NAME" -F pr="$PR" | jq -r '.data.repository.pullRequest.headRefOid')
+    [ "$latest_head" = "$(jq -r '.data.repository.pullRequest.headRefOid' <<<"$first")" ] && break
+    if [ "$attempt" = 3 ]; then
+      echo "PR head changed during review-state pagination; retry limit reached" >&2
+      return 1
+    fi
   done
 
-  jq -c --argjson bots "$BOTS_JSON" --argjson threads "$threads" --arg since "$SINCE" '
+  jq -c --argjson bots "$BOTS_JSON" --argjson threads "$threads" \
+    --argjson all_comments "$comments" --arg since "$SINCE" '
     .data.repository.pullRequest as $p
     | $p.headRefOid as $head
     | ([$p.commits.nodes[0].commit.committedDate // "", $since] | max) as $after
@@ -97,9 +117,9 @@ read_state() {
     [ $bots[] as $re
       | ("chatgpt-codex-connector" | test($re; "i")) as $is_codex
       | ($p.reviews.nodes  | map(select((.author.login // "") | test($re; "i")))) as $revs
-      | ($p.comments.nodes | map(select((.author.login // "") | test($re; "i")))) as $coms
+      | ($all_comments | map(select((.author.login // "") | test($re; "i")))) as $coms
       | ($coms | map(select(.updatedAt >= $after))) as $fresh
-      | ($p.comments.nodes | map(select(
+      | ($all_comments | map(select(
           $is_codex
           and (.author.login // "") == "chatgpt-codex-connector"
           and (.author.__typename // "") == "Bot"

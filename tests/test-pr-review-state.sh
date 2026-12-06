@@ -44,13 +44,21 @@ HEAD=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 OLD=zzz999
 
 # page HAS_NEXT REVIEWS COMMENTS THREADS [REACTIONS] -> one GraphQL response
-page() {
-    jq -n --arg head "$HEAD" --argjson next "$1" --argjson reviews "$2" \
-        --argjson comments "$3" --argjson threads "$4" --argjson reactions "${5:-[]}" '{data:{repository:{pullRequest:{
+page_head() {
+    jq -n --arg head "$1" --argjson next "$2" --argjson reviews "$3" \
+        --argjson comments "$4" --argjson threads "$5" --argjson reactions "${6:-[]}" '{data:{repository:{pullRequest:{
           headRefOid:$head,
           commits:{nodes:[{commit:{oid:$head, committedDate:"2026-10-12T10:00:00Z"}}]},
-          reviews:{nodes:$reviews}, comments:{nodes:$comments}, reactions:{nodes:$reactions},
+          reviews:{nodes:$reviews}, comments:{pageInfo:{hasPreviousPage:false,startCursor:"comments-start"},nodes:$comments}, reactions:{nodes:$reactions},
           reviewThreads:{pageInfo:{hasNextPage:$next, endCursor:"c1"}, nodes:$threads}}}}}'
+}
+page() { page_head "$HEAD" "$@"; }
+comment_page() { # HAS_PREVIOUS COMMENTS
+    jq -n --arg head "$HEAD" --argjson next "$1" --argjson comments "$2" '{data:{repository:{pullRequest:{
+      headRefOid:$head,
+      commits:{nodes:[{commit:{oid:$head, committedDate:"2026-10-12T10:00:00Z"}}]},
+      reviews:{nodes:[]}, comments:{pageInfo:{hasPreviousPage:$next,startCursor:(if $next then "comments-next" else "comments-start" end)},nodes:$comments},
+      reactions:{nodes:[]}, reviewThreads:{pageInfo:{hasNextPage:false,endCursor:"threads-end"},nodes:[]}}}}}'
 }
 review() { # LOGIN COMMIT SUBMITTED
     printf '{"author":{"login":"%s","__typename":"Bot"},"commit":{"oid":"%s"},"submittedAt":"%s","body":""}' "$1" "$2" "$3"
@@ -149,6 +157,27 @@ run otherbot 10 findings
 [ "$(printf '%s' "$LAST_OUT" | jq '.counts.other_bots')" = 1 ] || fail "otherbot: other_bots count"
 [ "$(printf '%s' "$LAST_OUT" | jq -r '.unresolved[0].thread_id')" = t2 ] || fail "otherbot: page-2 thread missing"
 
+# 4a. A valid Codex receipt beyond the first 100 comments still proves the current head.
+fixture receipt_comment_page
+newer_comments=$(jq -nc '[range(0;100) | {author:{login:"someone",__typename:"User"},createdAt:"2026-10-12T10:06:00Z",updatedAt:"2026-10-12T10:06:00Z",body:"later comment"}]')
+comment_page true "$newer_comments" > "$TEST_ROOT/receipt_comment_page/1.json"
+comment_page false "[$(receipt_comment chatgpt-codex-connector Bot $HEAD completed false false)]" \
+    > "$TEST_ROOT/receipt_comment_page/2.json"
+run receipt_comment_page 0 clean
+[ "$(cat "$TEST_ROOT/receipt_comment_page/count")" = 3 ] || fail "receipt_comment_page: expected pagination and head recheck"
+
+# 4b. A head advance during thread pagination forces a fresh read of the new head.
+fixture moving_head
+page_head "$HEAD" true "[]" "[]" "[]" > "$TEST_ROOT/moving_head/1.json"
+page_head "$HEAD" false "[]" "[]" "[]" > "$TEST_ROOT/moving_head/2.json"
+page_head "$OLD" false "[$(review chatgpt-codex-connector $OLD 2026-10-12T10:05:00Z)]" "[]" "[]" \
+    > "$TEST_ROOT/moving_head/3.json"
+page_head "$OLD" false "[$(review chatgpt-codex-connector $OLD 2026-10-12T10:05:00Z)]" "[]" "[]" \
+    > "$TEST_ROOT/moving_head/4.json"
+run moving_head 0 clean
+[ "$(printf '%s' "$LAST_OUT" | jq -r .head)" = "$OLD" ] || fail "moving_head: stale head was reported"
+[ "$(cat "$TEST_ROOT/moving_head/count")" = 5 ] || fail "moving_head: expected a retry after the head changed"
+
 # 5. A human's open thread is reported but neither blocks nor counts as a bot finding.
 fixture human
 page false "[$(review chatgpt-codex-connector $HEAD 2026-10-12T10:05:00Z)]" "[]" \
@@ -173,7 +202,7 @@ fixture wait
 cp "$TEST_ROOT/stale/1.json" "$TEST_ROOT/wait/1.json"
 cp "$TEST_ROOT/clean/1.json" "$TEST_ROOT/wait/2.json"
 run wait 0 clean --wait 30 --settle 0
-[ "$(cat "$TEST_ROOT/wait/count")" = 2 ] || fail "wait: expected 2 reads"
+[ "$(cat "$TEST_ROOT/wait/count")" = 4 ] || fail "wait: expected two paginated reads and head checks"
 
 # 9. --settle re-reads after clean and catches a late finding.
 fixture settle
@@ -218,7 +247,7 @@ page false "[]" "[]" "[$(thread t5 false greptile-apps Bot)]" > "$TEST_ROOT/wait
 page false "[$(review chatgpt-codex-connector $HEAD 2026-10-12T10:05:00Z)]" "[]" \
     "[$(thread t5 false greptile-apps Bot)]" > "$TEST_ROOT/waitopen/2.json"
 run waitopen 10 findings --wait 30
-[ "$(cat "$TEST_ROOT/waitopen/count")" = 2 ] || fail "waitopen: expected 2 reads"
+[ "$(cat "$TEST_ROOT/waitopen/count")" = 4 ] || fail "waitopen: expected two paginated reads and head checks"
 [ "$(printf '%s' "$LAST_OUT" | jq '.bots[0].acted_on_head')" = true ] || fail "waitopen: head not acted on"
 
 # 14. A walkthrough that merely mentions rate limiting is not a limit notice.
