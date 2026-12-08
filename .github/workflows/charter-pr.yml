@@ -42,13 +42,19 @@ jobs:
           checks: 'false'
           report: github
           pr-body-file: ${{ runner.temp }}/charter-pr.md
-      - name: Reject stale PR description event
+      - name: Confirm description and policy base are current
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" | jq -j '.body // ""' > "$RUNNER_TEMP/current-body.md"
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" > "$RUNNER_TEMP/current-pr.json"
+          jq -j '.body // ""' "$RUNNER_TEMP/current-pr.json" > "$RUNNER_TEMP/current-body.md"
+          if [ "$(jq -r '.base.sha' "$RUNNER_TEMP/current-pr.json")" != "$BASE_SHA" ]; then
+            echo '::error::The PR base advanced during validation. Update the branch to validate against the current base.'
+            exit 1
+          fi
           cmp -s "$RUNNER_TEMP/charter-pr.md" "$RUNNER_TEMP/current-body.md" || {
             echo '::error::The PR description changed during validation. Wait for the check for the current description.'
             exit 1

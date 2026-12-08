@@ -586,8 +586,10 @@ repository root. CI uses Charter to build the adapters, run the test suite,
 and scan the Git history reachable from `HEAD`.
 
 Fill out the [PR template](.github/PULL_REQUEST_TEMPLATE.md) and validate a
-saved description with `charter verify-pr path/to/body.md`. The Charter PR job
-checks PRs, including description edits. PR runs triggered by `GITHUB_TOKEN`
+saved description with `charter verify-pr path/to/body.md`. The code job scans
+Git history. The separate Charter PR job checks description headings and scans
+the description for secrets, including on edits. Update the PR branch when it
+needs validation against a newer base revision. PR runs triggered by `GITHUB_TOKEN`
 on opening, reopening, or synchronizing require approval. Description edits
 made with that token do not start a run. Automation that needs checks to run
 automatically can use a GitHub App or personal access token. See
