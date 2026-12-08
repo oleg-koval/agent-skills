@@ -26,8 +26,6 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    env:
-      PR_BODY: ${{ github.event.pull_request.body }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -42,13 +40,10 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.sha }}
         run: |
-          mkdir .trusted-charter
-          if git cat-file -e "$BASE_SHA:.charter/rules.toml" 2>/dev/null; then
-            git show "$BASE_SHA:.charter/rules.toml" > .trusted-charter/rules.toml
-            git show "$BASE_SHA:.charter/checks.toml" > .trusted-charter/checks.toml
-          else
-            cp .charter/rules.toml .charter/checks.toml .trusted-charter/
-          fi
+          mkdir "$RUNNER_TEMP/charter-policy"
+          for file in rules.toml checks.toml; do
+            git show "$BASE_SHA:.charter/$file" > "$RUNNER_TEMP/charter-policy/$file"
+          done
       - name: ShellCheck
         run: |
           sudo apt-get update && sudo apt-get install -y shellcheck gitleaks
@@ -56,7 +51,7 @@ jobs:
       - uses: oleg-koval/charter@fb2329389351cb6d35a0cb9ed56cba306bd3e676 # v0.2.47
         with:
           version: v0.2.47
-          dir: .trusted-charter
+          dir: ${{ runner.temp }}/charter-policy
           report: github
 
   skill-validator:

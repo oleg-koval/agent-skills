@@ -587,9 +587,12 @@ and scan the Git history reachable from `HEAD`.
 
 Fill out the [PR template](.github/PULL_REQUEST_TEMPLATE.md) and validate a
 saved description with `charter verify-pr path/to/body.md`. The Charter PR job
-checks PRs, including description edits. PRs created with `GITHUB_TOKEN` do not
-trigger `pull_request` workflows; automation must use an app or PAT token when
-it needs these checks. See [check mappings and waivers](.charter/checks.toml).
+checks PRs, including description edits. PR runs triggered by `GITHUB_TOKEN`
+on opening, reopening, or synchronizing require approval. Description edits
+made with that token do not start a run. Automation that needs checks to run
+automatically can use a GitHub App or personal access token. See
+[GitHub's workflow trigger rules](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow)
+and [check mappings and waivers](.charter/checks.toml).
 
 Adding a skill:
 
