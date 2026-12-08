@@ -1,3 +1,10 @@
+## [1.107.5](https://github.com/oleg-koval/agent-skills/compare/v1.107.4...v1.107.5) (2026-12-08)
+
+
+### 🐛 Bug Fixes
+
+* **ci:** require trusted base policy for Charter ([#277](https://github.com/oleg-koval/agent-skills/issues/277)) ([4d28e1e](https://github.com/oleg-koval/agent-skills/commit/4d28e1e070513af024ec325262bc7f33707aa965))
+
 ## [1.107.4](https://github.com/oleg-koval/agent-skills/compare/v1.107.3...v1.107.4) (2026-12-06)
 
 
