@@ -52,7 +52,8 @@ Findings shape, open rule and stop rule: `references/findings.md`.
    A claim you cannot receipt is already a finding: mark it `unverifiable` yourself. A grep hit, a
    file name or an endpoint string is not a receipt for what code does. For a claim backed by a
    log or telemetry query (Axiom, Datadog, BigQuery and the like), the receipt is the exact query,
-   its dataset and its start and end time, so the critic can re-run it instead of rediscovering it.
+   its dataset and its start and end time as absolute timestamps (not `now`, `ago(1h)` or other
+   relative bounds), so the critic can re-run it instead of rediscovering it.
 
    **Replay pass.** Check the target against this skill's own rules. Resolve the memory dir as the
    auto-memory dir for the current project, else the repo's `.claude/memory`; if neither exists,
@@ -162,8 +163,10 @@ with nothing.
 >    over-confident? Where is symptom-level reasoning passing itself off as a proven root cause?
 > 4. Flag any claim you **could not verify** so it is not presented as fact.
 > 5. **Log and telemetry queries cost money per byte scanned.** When the author's receipt is a
->    query, read it first and judge whether it actually tests the claim. If it does, run it once,
->    unchanged, on the same time window. If it does not, write one narrow query of your own, no
+>    query, read it first and judge whether it actually tests the claim. If it does, run it once on
+>    the same time window, otherwise unchanged; replace any relative time predicate (`now`, `ago()`)
+>    with the author's recorded absolute bounds so the rerun covers the original window. If it
+>    does not, write one narrow query of your own, no
 >    wider than the window the claim covers. At most 5 such queries per round. A claim you cannot
 >    settle within that is `unverifiable`; name the query that would settle it.
 > 6. For each finding, set `author_claim_ids` to the exact IDs of author claims it addresses; use
