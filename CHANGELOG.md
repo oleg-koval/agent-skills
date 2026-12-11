@@ -1,3 +1,10 @@
+## [1.107.6](https://github.com/oleg-koval/agent-skills/compare/v1.107.5...v1.107.6) (2026-12-11)
+
+
+### 🐛 Bug Fixes
+
+* **self-critique:** re-run the author's log query instead of rediscovering it ([#278](https://github.com/oleg-koval/agent-skills/issues/278)) ([44898ec](https://github.com/oleg-koval/agent-skills/commit/44898ec6cb05579ebd39e05856a8134a296804e3))
+
 ## [1.107.5](https://github.com/oleg-koval/agent-skills/compare/v1.107.4...v1.107.5) (2026-12-08)
 
 
