@@ -69,8 +69,9 @@ Findings shape, open rule and stop rule: `references/findings.md`.
      with receipts. It re-verifies each claim and hunts for what is missing.
    - **Blind round 1** (task and target text only, empty claims section) only when the target is a
      single high-stakes recommendation the user will act on with real cost.
-   - Later rounds give the critic your receipts for what is still open, and the critic re-checks
-     only those: a claim verified in an earlier round whose wording did not change keeps its status.
+   - Later rounds give the critic your receipts for what is still open, changed, or new, and the
+     critic re-checks only those. A claim verified in an earlier round keeps its status only when
+     its wording and the code, data, or context its receipt cites are unchanged.
 
    It returns one fenced JSON block with `findings`, `where_wrong`, `shapes` and `verdict`. Save it
    verbatim as `$RUN/critic-r<N>.json`; nothing checks it.
