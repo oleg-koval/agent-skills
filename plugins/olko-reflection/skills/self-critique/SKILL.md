@@ -58,7 +58,9 @@ Findings shape, open rule and stop rule: `references/findings.md`.
    Write your claim list with a real receipt against each claim: a quoted field, a `file:line`
    whose body you opened, a command and its output. Give each author claim a stable ID for the run.
    A claim you cannot receipt is already a finding: mark it `unverifiable` yourself. A grep hit, a
-   file name or an endpoint string is not a receipt for what code does.
+   file name or an endpoint string is not a receipt for what code does. For a claim backed by a
+   log or telemetry query (Axiom, Datadog, BigQuery and the like), the receipt is the exact query,
+   its dataset and its start and end time, so the critic can re-run it instead of rediscovering it.
 
    **Replay pass.** Check the target against this skill's own rules. Resolve the memory dir as the
    auto-memory dir for the current project, else the repo's `.claude/memory`; if neither exists,
@@ -74,7 +76,8 @@ Findings shape, open rule and stop rule: `references/findings.md`.
      with receipts. It re-verifies each claim and hunts for what is missing.
    - **Blind round 1** (task and target text only, empty claims section) only when the target is a
      single high-stakes recommendation the user will act on with real cost.
-   - Later rounds give the critic your receipts for what is still open.
+   - Later rounds give the critic your receipts for what is still open, and the critic re-checks
+     only those: a claim verified in an earlier round whose wording did not change keeps its status.
 
    It returns one fenced JSON block with `findings`, `where_wrong`, `shapes` and `verdict`. Save it
    verbatim as `$RUN/critic-r<N>.json`; nothing checks it.
@@ -166,7 +169,12 @@ with nothing.
 > 3. Stress-test the **strongest** load-bearing claim and the text's biggest blind spot. Where is it
 >    over-confident? Where is symptom-level reasoning passing itself off as a proven root cause?
 > 4. Flag any claim you **could not verify** so it is not presented as fact.
-> 5. For each finding, set `author_claim_ids` to the exact IDs of author claims it addresses; use
+> 5. **Log and telemetry queries cost money per byte scanned.** When the author's receipt is a
+>    query, read it first and judge whether it actually tests the claim. If it does, run it once,
+>    unchanged, on the same time window. If it does not, write one narrow query of your own, no
+>    wider than the window the claim covers. At most 5 such queries per round. A claim you cannot
+>    settle within that is `unverifiable`; name the query that would settle it.
+> 6. For each finding, set `author_claim_ids` to the exact IDs of author claims it addresses; use
 >    `[]` when it addresses none. Never infer identity from shared filenames, paths, or generic words.
 >
 > **Output, terse, one fenced JSON block:**
