@@ -1,3 +1,16 @@
+# [1.108.0](https://github.com/oleg-koval/agent-skills/compare/v1.107.6...v1.108.0) (2026-12-12)
+
+
+### ✨ Features
+
+* **reflection:** offer a fresh chat after wrap-up ([#282](https://github.com/oleg-koval/agent-skills/issues/282)) ([956808a](https://github.com/oleg-koval/agent-skills/commit/956808a349f3e7abcdcb74361e68eb0a3c547adc))
+
+
+### 🐛 Bug Fixes
+
+* **reflection:** replace archive writes with approved evals ([#280](https://github.com/oleg-koval/agent-skills/issues/280)) ([9d60189](https://github.com/oleg-koval/agent-skills/commit/9d601899949f195a9e27e4fe18e81369569a7c0c))
+* **reflection:** use local sessions for performance reviews ([#279](https://github.com/oleg-koval/agent-skills/issues/279)) ([22ad250](https://github.com/oleg-koval/agent-skills/commit/22ad25044107b6e613f73d8eb8debd65bbc022b0))
+
 ## [1.107.6](https://github.com/oleg-koval/agent-skills/compare/v1.107.5...v1.107.6) (2026-12-11)
 
 

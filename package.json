@@ -1,6 +1,6 @@
 {
   "name": "@olegkoval/agent-skills",
-  "version": "1.107.6",
+  "version": "1.108.0",
   "private": false,
   "publishConfig": {
     "access": "public"
