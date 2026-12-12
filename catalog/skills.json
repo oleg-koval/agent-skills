@@ -833,6 +833,22 @@
           ]
         },
         {
+          "name": "prompt-rewrite-eval",
+          "lookupName": "olko:prompt-rewrite-eval",
+          "path": "plugins/olko-skill-meta/skills/prompt-rewrite-eval",
+          "description": "Evaluate whether a prompt rewrite improves actual answers using matched runs, blinded grading, and hard constraint checks.",
+          "tags": [
+            "prompts",
+            "evaluation",
+            "reproducibility"
+          ],
+          "adapters": [
+            "codex",
+            "claude",
+            "hermes"
+          ]
+        },
+        {
           "name": "veto-routing",
           "lookupName": "olko:veto-routing",
           "path": "plugins/olko-skill-meta/skills/veto-routing",
