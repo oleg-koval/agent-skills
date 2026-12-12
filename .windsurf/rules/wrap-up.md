@@ -14,6 +14,8 @@ Use this as a proportional end-of-task audit. Preserve pre-existing work and do 
 - Mark each outcome `completed`, `partially completed`, `intentionally deferred`, or `blocked`; mark unverified facts `unknown`. Give the reason and next action for anything incomplete.
 - Set overall status to `completed` only when every required criterion and check passes. If required evidence is missing or a check fails, report `partially completed` or `blocked` as appropriate. A deliberate deferral is complete only when it was outside the agreed acceptance criteria.
 
+- For host or browser operations, record a yes/no/unknown check in the receipt. Was the named host, account or browser surface verified before acting, along with where the requested outcome would be confirmed? Recheck both before retrying after a handoff or surface change. Record the number of retries caused by a wrong or lost target, and minutes spent correcting it when timestamps support that estimate.
+
 ## 2. Run applicable quality gates
 
 - Detect the project type and configured commands from local instructions, manifests, scripts, and CI before running anything. Choose checks proportional to the change, from focused checks to broader gates when warranted.

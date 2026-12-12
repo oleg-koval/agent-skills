@@ -12,21 +12,29 @@ Self-improvement loop. Analyze recent sessions, find durable patterns, propose f
 
 ## Step 1: Gather raw signals (run in parallel)
 
+Resolve one UTC review window before starting. Use the same inclusive start and exclusive end for all sources. Pass those bounds to the shell snippets as whole Unix seconds in `review_start_epoch` and `review_end_epoch`. Compare parsed creation or event timestamps with those bounds. Exclude out-of-window or undated records from current findings. Record how many sources yielded in-window evidence, which were empty, stale or unavailable, and how long collection took. If a bounded search returned only older matches, report no in-window matches in that sample.
+
 ```bash
-# B: Git activity last 24h across all repos the user works in
-git log --all --since="24 hours ago" --oneline --author="$(git config user.email 2>/dev/null)" 2>/dev/null | head -30 || echo "NO_GIT"
+# A: Git activity last 24h across all repos the user works in
+git log --all --since-as-filter="@$review_start_epoch" --until="@$((review_end_epoch - 1))" \
+  --format='%cI %h %s' --author="$(git config user.email 2>/dev/null)" -30
 ```
 
 **B. Local sessions.** Use up to three available sessions with activity in the window. For Codex, read the local session logs. Deduplicate session IDs and use timestamps, tool counts, and redacted completion summaries to identify errors, recoveries, and remaining gaps. Omit raw prompts and transcripts from the report.
 
 ```bash
-# D: Skill usage from gstack analytics (what skills were run, outcomes)
-tail -50 ~/.gstack/analytics/skill-usage.jsonl 2>/dev/null | jq -c 'select(.ts > (now - 86400 | todate))' 2>/dev/null || \
-  tail -50 ~/.gstack/analytics/skill-usage.jsonl 2>/dev/null | head -20 || echo "NO_ANALYTICS"
+# C: Skill usage from gstack analytics (what skills were run, outcomes)
+jq -c --argjson start "$review_start_epoch" --argjson end "$review_end_epoch" '
+  (.ts | try (sub("\\.[0-9]+Z$"; "Z") | fromdateiso8601) catch null) as $ts
+  | select($ts != null and $ts >= $start and $ts < $end)
+  | {ts, skill, outcome}
+' "${GSTACK_HOME:-$HOME/.gstack}/analytics/skill-usage.jsonl"
 ```
 
+Report skill usage as unknown if the log is missing or stale, or coverage is otherwise unavailable. A missing event cannot establish that a skill was skipped.
+
 ```bash
-# F: Recent learnings (gstack)
+# D: Recent learnings (gstack)
 _GSTACK_HOME="${GSTACK_HOME:-$HOME/.gstack}"
 eval "$($HOME/.slate/skills/gstack/bin/gstack-slug 2>/dev/null)" 2>/dev/null || true
 _LEARN_FILE="$_GSTACK_HOME/projects/${SLUG:-unknown}/learnings.jsonl"
@@ -53,6 +61,8 @@ Score each finding:
 - **Fixability**: easy (a new skill/memory fixes it), medium (needs a process change), hard (structural)
 
 Pick the top 1-3 findings by `frequency × time_cost × fixability_inverse`.
+
+For the next 10 eligible host or browser tasks, use wrap-up receipts to report target checks verified, tasks with a wrong-target retry, and correction minutes where known. Compare with the prior 10 eligible tasks if receipts support it. For the next three performance reviews, report evidence collection time, sources with in-window evidence, the number of local sessions that yielded usable evidence, and any out-of-window records admitted to current findings. Use these runs as the baseline when comparable older records are missing.
 
 ## Step 3: Formulate proposals
 
