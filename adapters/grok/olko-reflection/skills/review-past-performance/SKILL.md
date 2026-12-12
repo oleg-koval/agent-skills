@@ -1,15 +1,14 @@
 ---
 name: review-past-performance
-description: 'Self-improvement loop for coding sessions. Pulls the last 24h of ICM memories, git history, and available transcripts; detects patterns like repeated mistakes, slow workflows, untested changes, or missing skills; then proposes 1-3 concrete improvements (new skills, prompt tweaks, eval criteria). Nothing is written until you approve. Use when asked to "review my performance", "self-improve", "what am I repeating", "review past performance", or "what should I fix in my workflow".'
+description: 'Reviews the last 24 hours of Git activity, local session records, and available skill analytics. Identifies repeated mistakes, slow workflows, and coverage gaps, then proposes 1-3 improvements for approval. Use when asked to "review my performance", "self-improve", "what am I repeating", "review past performance", or "what should I fix in my workflow".'
 license: MIT
 allowed-tools: Bash, Read, Write, Grep, Glob, AskUserQuestion
-compatibility: Claude Code, Codex, Cursor, and other Agent Skills compatible tools. Requires ICM (https://github.com/rtk-ai/icm) for memory recall; degrades gracefully to git log + gstack analytics when ICM is unavailable.
+compatibility: Claude Code, Codex, Cursor, and other Agent Skills compatible tools. Uses Git, local session records, and gstack analytics when available.
 metadata:
   author: Oleg Koval
   tags:
     - self-improvement
     - performance-review
-    - icm
     - skills
     - workflow
     - ai-tools
@@ -23,30 +22,16 @@ Self-improvement loop. Analyze recent sessions, find durable patterns, propose f
 ## Step 1: Gather raw signals (run in parallel)
 
 ```bash
-# A: ICM memories from last 24h
-icm recall "mistakes errors repeated workflow" --limit 10 2>/dev/null || echo "ICM_UNAVAILABLE"
-icm recall "completed task feature fix" --limit 10 2>/dev/null || echo "ICM_UNAVAILABLE"
-```
-
-```bash
 # B: Git activity last 24h across all repos the user works in
 git log --all --since="24 hours ago" --oneline --author="$(git config user.email 2>/dev/null)" 2>/dev/null | head -30 || echo "NO_GIT"
 ```
 
-```bash
-# C: ICM transcripts (last 3 sessions)
-icm transcript search "" --limit 3 2>/dev/null || echo "TRANSCRIPTS_UNAVAILABLE"
-```
+**B. Local sessions.** Use up to three available sessions with activity in the window. For Codex, read the local session logs. Deduplicate session IDs and use timestamps, tool counts, and redacted completion summaries to identify errors, recoveries, and remaining gaps. Omit raw prompts and transcripts from the report.
 
 ```bash
 # D: Skill usage from gstack analytics (what skills were run, outcomes)
 tail -50 ~/.gstack/analytics/skill-usage.jsonl 2>/dev/null | jq -c 'select(.ts > (now - 86400 | todate))' 2>/dev/null || \
   tail -50 ~/.gstack/analytics/skill-usage.jsonl 2>/dev/null | head -20 || echo "NO_ANALYTICS"
-```
-
-```bash
-# E: ICM errors-resolved topic (what broke and was fixed)
-icm recall "error" -t "errors-resolved" --limit 5 2>/dev/null || echo "NO_ERROR_MEMORIES"
 ```
 
 ```bash
@@ -208,5 +193,4 @@ icm store -t "context-workflow" \
 
 - This skill reads only: no git mutations, no PR actions, no Notion/Linear writes.
 - Type A skills created here are skeletons. Run them once and tune before relying on them.
-- If ICM is unavailable (`ICM_UNAVAILABLE`), fall back to git log + gstack analytics only; note the limitation in findings.
 - If there are fewer than 3 signals available, say so and offer to run again after more sessions.
