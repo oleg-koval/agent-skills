@@ -79,9 +79,7 @@ For each finding, produce exactly one proposal. Proposal types:
 - What specific text to add/change (before/after diff)
 - Why this covers the gap
 
-**Type C, ICM memory / eval criteria**: A pattern should be captured as a durable memory or eval rule. Provide:
-- `icm store` command (with topic, content, importance)
-- Or: a yes/no eval question to add to an existing skill
+**Type C, Eval criterion**: Provide a yes/no eval question and identify the existing skill it belongs in.
 
 ## Step 4: Present findings (D1)
 
@@ -89,10 +87,9 @@ Use AskUserQuestion:
 
 ```
 D1, Performance review: N patterns found, N proposals
-Project/branch/task: 24h session review: git, ICM memories, skill analytics.
-ELI10: I looked at your last 24 hours of work: git commits, ICM memories,
-skill runs, and resolved errors. Here's what I found repeating and what
-I'd do about it. Approve proposals individually or skip any.
+Project/branch/task: 24h session review using Git, local sessions, and skill analytics.
+ELI10: I reviewed the available evidence from the last 24 hours. Here's what
+repeated and what I'd change. Approve proposals individually or skip any.
 Stakes if we pick wrong: skipping a proposal leaves the pattern unfixed;
 approving a bad proposal adds noise. You can always /skillify or rm a skill later.
 Recommendation: A, review each proposal and approve what resonates.
@@ -152,11 +149,8 @@ Print: "Skill /<name> created at ~/.claude/skills/<name>/SKILL.md. Invoke it wit
 **Type B (skill tweak):**
 Read the target skill file. Apply the diff. Print the before/after. Do NOT commit.
 
-**Type C (ICM memory):**
-```bash
-icm store -t "<topic>" -c "<content>" -i <importance> -k "<keywords>"
-```
-Print the stored memory ID.
+**Type C (eval criterion):**
+Add the approved yes/no question to the target skill and report its location.
 
 ## Step 7: Summary
 
@@ -171,15 +165,6 @@ What changed:
 - [list each applied change with one line]
 
 Run again tomorrow: /review-past-performance
-```
-
-Then:
-```bash
-# Store this review run as an ICM memory so future reviews have continuity
-icm store -t "context-workflow" \
-  -c "Performance review $(date +%Y-%m-%d): found [N] patterns, applied [N] proposals. Key findings: [one-line summary]" \
-  -i medium \
-  -k "performance-review,self-improvement" 2>/dev/null || true
 ```
 
 ```bash
