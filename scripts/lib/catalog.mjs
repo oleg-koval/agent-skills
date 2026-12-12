@@ -24,7 +24,7 @@ export const PLUGIN_ASSIGNMENT = {
   },
   'olko-skill-meta': {
     description: 'Author and maintain agent skills and the AI toolchain itself.',
-    skills: ['context-repo', 'add-to-my-skills', 'skill-budget-audit', 'promptctl', 'veto-routing', 'ai-tools-setup', '1password-agent-access',
+    skills: ['context-repo', 'add-to-my-skills', 'skill-budget-audit', 'promptctl', 'prompt-rewrite-eval', 'veto-routing', 'ai-tools-setup', '1password-agent-access',
              'ask-experts', 'relay', 'shared-knowledge-artifact', 'agterm-team', 'shared-verification-window'],
   },
   'olko-reflection': {

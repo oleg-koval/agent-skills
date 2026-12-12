@@ -7,6 +7,7 @@ Use the canonical skills directly:
 - `plugins/olko-skill-meta/skills/context-repo/SKILL.md`
 - `plugins/olko-skill-meta/skills/add-to-my-skills/SKILL.md`
 - `plugins/olko-skill-meta/skills/promptctl/SKILL.md`
+- `plugins/olko-skill-meta/skills/prompt-rewrite-eval/SKILL.md`
 - `plugins/olko-skill-meta/skills/veto-routing/SKILL.md`
 - `plugins/olko-skill-meta/skills/ai-tools-setup/SKILL.md`
 - `plugins/olko-skill-meta/skills/agterm-team/SKILL.md`
