@@ -109,6 +109,13 @@ Within one tier, put first the item that unblocks the most others. Mark each ite
 
 When unsure, choose `keep open` and say what evidence would settle it. Never report `can close` while a gate this session owns is `unknown`.
 
+### Continue after wrap-up
+
+- Keep the current chat for unfinished work on the same objective. Recommend compaction when its context is large and still useful. Put the recommendation and the next action near the top of the receipt.
+- Once delivery is verified and the chat can close, offer a fresh chat for a distinct, identified next objective. Prepare a short handoff with the verified workspace, objective, relevant evidence and constraints, first action, and acceptance check.
+- If the host can display a choice and start a chat in the correct workspace, offer **Start next task** and **Close here** while the choice is active. Only an explicit **Start next task** selection authorizes opening one fresh chat with the handoff as its first prompt. Fit the handoff to the host prompt limit. Report the new chat reference if the host provides one.
+- When the picker or launch control is unavailable, or the choice goes unanswered, include the copy-ready handoff in the receipt. Point to the host's New chat control or, in the Codex CLI, `/new`. If there is no distinct next objective, close without offering a choice.
+
 ## 7. Handoff
 
 Use the report below, keeping it brief for a small change and adding detail only where evidence or risk warrants it. State what was executed and what still needs confirmation. If a PR is appropriate, draft its motivation, changes, testing evidence, rollout and rollback considerations, and reviewer notes; do not publish it without authorization. Suggest a conventional commit message without committing.
