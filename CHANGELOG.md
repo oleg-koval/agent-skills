@@ -1,3 +1,10 @@
+## [1.108.1](https://github.com/oleg-koval/agent-skills/compare/v1.108.0...v1.108.1) (2026-12-12)
+
+
+### 🐛 Bug Fixes
+
+* **reflection:** measure review freshness and target verification ([#281](https://github.com/oleg-koval/agent-skills/issues/281)) ([2def01c](https://github.com/oleg-koval/agent-skills/commit/2def01c3f44da1c6fcaa8c5bf4f32c567985dcba))
+
 # [1.108.0](https://github.com/oleg-koval/agent-skills/compare/v1.107.6...v1.108.0) (2026-12-12)
 
 
