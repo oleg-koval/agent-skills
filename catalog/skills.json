@@ -1744,6 +1744,25 @@
             "pi",
             "hermes"
           ]
+        },
+        {
+          "name": "isolated-restore-drill",
+          "lookupName": "olko:isolated-restore-drill",
+          "path": "plugins/olko-web-ops/skills/isolated-restore-drill",
+          "description": "Verify an encrypted application backup in isolation before enabling automated changes. Use for off-host recovery, database and key pairing, or disaster recovery rehearsals.",
+          "tags": [
+            "backups",
+            "recovery",
+            "verification"
+          ],
+          "adapters": [
+            "claude",
+            "codex",
+            "cursor",
+            "grok",
+            "pi",
+            "hermes"
+          ]
         }
       ]
     },
