@@ -75,4 +75,5 @@ Available reusable prompt files:
 - search-console-indexing-audit: .github/prompts/search-console-indexing-audit.prompt.md
 - docs-index-keeper: .github/prompts/docs-index-keeper.prompt.md
 - website-analytics-bootstrap: .github/prompts/website-analytics-bootstrap.prompt.md
+- legacy-architecture-guide: .github/prompts/legacy-architecture-guide.prompt.md
 - beautiful-evidence: .github/prompts/beautiful-evidence.prompt.md

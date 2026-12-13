@@ -3,7 +3,7 @@
   <p><strong>Agent-agnostic skill catalog for Codex, Claude, Cursor, Grok, Copilot, Windsurf, Kiro, Hermes Agent, and other skill-aware tools.</strong></p>
   <p>
     <img src="https://img.shields.io/badge/license-MIT-16a34a" alt="MIT license">
-    <img src="https://img.shields.io/badge/skills-77-2563eb" alt="77 skills">
+    <img src="https://img.shields.io/badge/skills-78-2563eb" alt="78 skills">
     <img src="https://img.shields.io/badge/platforms-Codex%20%7C%20Claude%20%7C%20Cursor%20%7C%20Grok%20%7C%20Copilot%20%7C%20Windsurf%20%7C%20Kiro%20%7C%20Hermes-111827" alt="Codex Claude Cursor Grok Copilot Windsurf Kiro Hermes">
     <img src="https://img.shields.io/badge/status-public%20catalog-16a34a" alt="Public catalog">
   </p>
@@ -364,7 +364,7 @@ Creative and personal projects: photo galleries, music players, Plex ingest, lis
 | [shorts-animator](plugins/olko-creative/skills/shorts-animator/SKILL.md) | Makes narrated, painted animated shorts from a script and a look in words: scenes drawn in code, GPU-painted on twos, voiced locally, captioned and scored into an MP4 | Making a TikTok, Reels or YouTube Shorts animation, a painted quote or verse video, or any faceless short that should look drawn |
 | [carousel-maker](plugins/olko-creative/skills/carousel-maker/SKILL.md) | Makes Instagram or LinkedIn carousel slides from a topic or pasted copy: a brand template sets the text, a library of code-drawn illustrations made once per brand supplies the pictures, and every slide is measured for overflow before export | Making a carousel post, a swipeable slide series, or a set of on-brand social slides without image models |
 
-### olko-web-ops (7)
+### olko-web-ops (8)
 
 Operate a website: WAF rules, search console audits, analytics bootstrap, docs indexes.
 
@@ -377,6 +377,7 @@ Operate a website: WAF rules, search console audits, analytics bootstrap, docs i
 | [website-analytics-bootstrap](plugins/olko-web-ops/skills/website-analytics-bootstrap/SKILL.md) | Sets up persistent SerpBear rank tracking, Google Search Console, seeded keywords, read-only SEO audits, and Telegram alerts on a local host or NAS | Bootstrapping SEO analytics and monitoring for a site with no tracking yet; for diagnosing an existing indexing problem use search-console-indexing-audit |
 | [evidence-dashboards](plugins/olko-web-ops/skills/evidence-dashboards/SKILL.md) | Builds evidence-focused Grafana dashboards with honest metrics, restrained charts, and reproducible provisioning | Redesigning operational dashboards, catalog freshness, or pipeline visibility |
 | [grafana-live-query-check](plugins/olko-web-ops/skills/grafana-live-query-check/SKILL.md) | Verify production Grafana panel queries through their configured datasource after provisioning or deployment | Run `olko:grafana-live-query-check` |
+| [legacy-architecture-guide](plugins/olko-web-ops/skills/legacy-architecture-guide/SKILL.md) | Reconstructs runtime boundaries and execution flows from legacy source | Documenting a legacy system, preparing a migration, or mapping an event-driven archive |
 
 ### olko-beautiful-evidence (1)
 
