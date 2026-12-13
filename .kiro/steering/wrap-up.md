@@ -52,7 +52,7 @@ Before cleanup, when a completed task used a team and its applicable checks are 
 
 ## 5. Check for a skill worth creating
 
-Stay silent unless something qualifies. This step must never add noise to a small task.
+Show one `Skill suggestion:` line in the outcome summary before STATUS. Give the strongest action and why, or write `Skill suggestion: None`. Keep optional actions out of required next steps.
 
 **Own pass.** Look at what the session actually did, not at what was asked. A workflow is a candidate only when all four hold:
 
@@ -80,11 +80,11 @@ Read `reusable` at 0.6 or higher as yes (a starting value; adjust it with experi
 
 | Own pass | Jev | Do |
 |---|---|---|
-| Candidate, not covered | reusable and shape `skill` | Suggest creating the skill: name, a one-sentence trigger description, at most six steps, inputs and outputs, approvals, plugin. Ask whether to create it; never create it unprompted. |
+| Candidate, not covered | reusable and shape `skill` | Suggest creating the skill: name, a one-sentence trigger description, at most six steps, inputs and outputs, approvals, plugin. Offer creation in the action menu. |
 | Candidate, an existing skill covers most | any | Name the skill to use or extend instead. |
 | Candidate, not covered | not reusable, or shape other than `skill` | One line: "possible skill, Jev disagrees (reason)". Suggest nothing. If the shape is `memory`, propose that memory entry instead. |
-| Candidate, not covered | no opinion or skipped | Report that Jev gave no opinion or was skipped; do not suggest creating a skill. |
-| None | not run | Silent: the report says "Skill check: none". |
+| Candidate, not covered | no opinion or skipped | Suggest creation from the qualifying local assessment. Disclose why the second opinion is missing. |
+| None | not run | Report `Skill suggestion: None`. |
 
 Report at most one suggestion, the strongest.
 
@@ -114,10 +114,13 @@ When unsure, choose `keep open` and say what evidence would settle it. Never rep
 
 ### Continue after wrap-up
 
-- Keep the current chat for unfinished work on the same objective. Recommend compaction when its context is large and still useful. Put the recommendation and the next action near the top of the receipt.
-- Once delivery is verified and the chat can close, offer a fresh chat for a distinct, identified next objective. Prepare a short handoff with the verified workspace, objective, relevant evidence and constraints, first action, and acceptance check.
-- If the host can display a choice and start a chat in the correct workspace, offer **Start next task** and **Close here** while the choice is active. Only an explicit **Start next task** selection authorizes opening one fresh chat with the handoff as its first prompt. Fit the handoff to the host prompt limit. Report the new chat reference if the host provides one.
-- When the picker or launch control is unavailable, or the choice goes unanswered, include the copy-ready handoff in the receipt. Point to the host's New chat control or, in the Codex CLI, `/new`. If there is no distinct next objective, close without offering a choice.
+- Keep unfinished work in this chat. Recommend compaction when useful context is large. Finish authorized steps first. For a blocker, give the next action and ask only for a necessary decision. Skip the optional menu.
+- Once delivery is verified and the chat can close, prepare a short handoff for the best distinct follow-up. Include workspace, goal, verified evidence, first action and success check. Omit speculative work and duplicates.
+- Before the final reply, open one native choice dialog in interactive sessions (in Codex use `request_user_input_async` when available). A chat launcher is optional. Offer only applicable actions with concrete names, recommended first, plus **Close here**. Skip the dialog if close is the only option.
+  - **Start next task — <goal>** opens one fresh chat in the verified workspace with the handoff. If launch is unavailable, offer **Show handoff — <goal>**. On selection, print the copy-ready handoff and point to New chat (Codex CLI `/new`).
+  - **Create skill — <name>** or **Extend skill — <name>** acts on the single suggestion. Only an explicit selection or direct request authorizes that work. Preserve any further approval requirements.
+  - **Close here** ends without further action.
+- Act only on an explicit selection. Give the user time to answer. A default, silence or dismissal authorizes nothing. If the dialog is unavailable, unattended or unanswered, include the copy-ready handoff for any identified next task and point to New chat (Codex CLI `/new`). Report a launch only when confirmed. On launch failure, provide the handoff instead of retrying blindly.
 
 ## 7. Handoff
 
@@ -133,6 +136,7 @@ Open with a three-line ASCII frame in a fenced `text` block. Replace `<verdict>`
 ```
 
 <one plain sentence: why, and for keep open, the first thing to do>
+Skill suggestion: <Use name, Create name, Extend name and why, or None>
 
 **To do, in priority order**
 1. [agent | you] <action>: <why, in a few words>. Done when <check>. <link if any>
@@ -174,9 +178,6 @@ Open with a three-line ASCII frame in a fenced `text` block. Replace `<verdict>`
 - Created: <files or none>
 - Updated: <files or none>
 - Not needed: <reason or none>
-
-**Skill check**
-- <none | suggestion: name, why, own-pass and Jev result | extend <existing skill> | second opinion skipped: reason>
 
 **Risks**
 - <a remaining risk not already in the to-do list, or none>
