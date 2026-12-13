@@ -1,3 +1,10 @@
+# [1.110.0](https://github.com/oleg-koval/agent-skills/compare/v1.109.0...v1.110.0) (2026-12-13)
+
+
+### ✨ Features
+
+* **web-ops:** add an isolated encrypted backup restore drill ([#285](https://github.com/oleg-koval/agent-skills/issues/285)) ([8208f50](https://github.com/oleg-koval/agent-skills/commit/8208f5020a376f8689011a40ca7c5d9dd31ee2e8))
+
 # [1.109.0](https://github.com/oleg-koval/agent-skills/compare/v1.108.1...v1.109.0) (2026-12-12)
 
 
