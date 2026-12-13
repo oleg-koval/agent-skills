@@ -12,4 +12,5 @@ into the active Hermes profile. The canonical packages are:
 - `plugins/olko-web-ops/skills/cloudflare-scheduled-job-migration/SKILL.md`
 - `plugins/olko-web-ops/skills/evidence-dashboards/SKILL.md`
 - `plugins/olko-web-ops/skills/grafana-live-query-check/SKILL.md`
+- `plugins/olko-web-ops/skills/isolated-restore-drill/SKILL.md`
 - `plugins/olko-web-ops/skills/legacy-architecture-guide/SKILL.md`
