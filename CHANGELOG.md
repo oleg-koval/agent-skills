@@ -1,3 +1,10 @@
+## [1.112.1](https://github.com/oleg-koval/agent-skills/compare/v1.112.0...v1.112.1) (2026-12-13)
+
+
+### 📚 Documentation
+
+* **reflection:** trace missing skill updates from release to runtime ([#287](https://github.com/oleg-koval/agent-skills/issues/287)) ([04ae48d](https://github.com/oleg-koval/agent-skills/commit/04ae48d9ae8e7239d69473dade6893e5112fc166))
+
 # [1.112.0](https://github.com/oleg-koval/agent-skills/compare/v1.111.0...v1.112.0) (2026-12-13)
 
 
