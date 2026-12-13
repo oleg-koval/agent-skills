@@ -40,13 +40,13 @@ Use this as a proportional end-of-task audit. Preserve pre-existing work and do 
 - Record each command and `pass`, `fail`, `skipped`, or `not applicable` for each gate. Explain skips. Redact secrets and personal data from commands and failing output before quoting the smallest useful excerpt; never invent a result or claim success after a required failure.
 - Inspect each required delivery gate at its authoritative source: local commit, remote SHA, PR state and review threads, current-head CI, deployed version or endpoint, and browser, device, or human acceptance. Mark unavailable evidence `unknown`; do not infer one gate from another.
 - If a delivery controller blocks after green CI, report the exact PR head, first blocked gate, and next action. Verify review receipts and unresolved threads directly before rerunning a reviewer.
-- When the objective includes publishing a skill, verify that the tag or package
-  used by the target channel contains the expected change. When it includes
-  using that change, resolve the exact invocation on the target host and
-  record the selected skill file and version when available. Check the loaded
-  instructions against the intended release or local source for that host.
-  A standalone `$wrap-up` and `$olko-reflection:wrap-up` can select different files on the
-  same host. Report publication and local availability as separate results.
+- When publishing a skill, check the target channel’s tag or package for the expected change. Report publication separately from local availability.
+
+**When verifying local use or diagnosing a missing skill update**
+
+1. Trace the exact invocation on the affected host. Check the host’s skill listing and any fallback path in its instructions. Record the selected path and version, or mark selection unknown. A cache entry alone cannot prove which file ran.
+2. Compare the relevant instructions in the intended release or local source with each applicable copy. For example, `$wrap-up` and `$olko-reflection:wrap-up` may differ by design. Check the missing behavior before replacing anything. Preserve host-specific rules.
+3. Reproduce in a fresh session with the trigger satisfied. For a missing menu, use a completed task with a concrete follow-up and check picker and launcher availability separately. Report what actually appeared, or mark runtime behavior unverified.
 
 When a customer-facing change has deployed and live verification is in scope, exercise the changed journey on its public route in a fresh browser session. For a quote form, verify keyboard entry, selection count, bulk edit and Undo, and country selection at desktop and mobile widths. Use a disposable local basket and stop before creating a real enquiry. Report the deployed revision, observed behavior, and untested side effects separately. A queued or failed deployment leaves live verification pending.
 
