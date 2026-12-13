@@ -1,3 +1,10 @@
+# [1.111.0](https://github.com/oleg-koval/agent-skills/compare/v1.110.0...v1.111.0) (2026-12-13)
+
+
+### ✨ Features
+
+* add legacy architecture guide skill ([#286](https://github.com/oleg-koval/agent-skills/issues/286)) ([36cedf8](https://github.com/oleg-koval/agent-skills/commit/36cedf83a9dc01af3055027862b9b18a1c58de28))
+
 # [1.110.0](https://github.com/oleg-koval/agent-skills/compare/v1.109.0...v1.110.0) (2026-12-13)
 
 
