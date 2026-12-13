@@ -1164,7 +1164,7 @@
           "name": "team-retrospective",
           "lookupName": "olko:team-retrospective",
           "path": "plugins/olko-reflection/skills/team-retrospective",
-          "description": "Collect each task agent\u2019s factual retrospective and safely dismiss the team after successful work.",
+          "description": "Collect each task agent’s factual retrospective and safely dismiss the team after successful work.",
           "tags": [
             "agents",
             "retrospective",
@@ -1494,24 +1494,59 @@
           "lookupName": "olko:marketplace-relist",
           "path": "plugins/olko-creative/skills/marketplace-relist",
           "description": "Back up Vinted and Marktplaats listing data and photos, then restore, renew, or recreate eligible unsold adverts through the signed-in browser.",
-          "tags": ["vinted", "marktplaats", "marketplace", "relisting", "backup"],
-          "adapters": ["codex", "claude", "cursor", "copilot", "grok", "hermes"]
+          "tags": [
+            "vinted",
+            "marktplaats",
+            "marketplace",
+            "relisting",
+            "backup"
+          ],
+          "adapters": [
+            "codex",
+            "claude",
+            "cursor",
+            "copilot",
+            "grok",
+            "hermes"
+          ]
         },
         {
           "name": "product-ad-storyboard",
           "lookupName": "olko:product-ad-storyboard",
           "path": "plugins/olko-creative/skills/product-ad-storyboard",
           "description": "Develop or repair a short product ad when the viewer benefit, opening hook, product demonstration, or ending is unclear. Use before writing generation prompts or spending render credits.",
-          "tags": ["advertising", "product", "storyboard"],
-          "adapters": ["codex", "claude", "cursor", "copilot", "grok", "hermes"]
+          "tags": [
+            "advertising",
+            "product",
+            "storyboard"
+          ],
+          "adapters": [
+            "codex",
+            "claude",
+            "cursor",
+            "copilot",
+            "grok",
+            "hermes"
+          ]
         },
         {
           "name": "tiktok-reach-diagnosis",
           "lookupName": "olko:tiktok-reach-diagnosis",
           "path": "plugins/olko-creative/skills/tiktok-reach-diagnosis",
           "description": "Investigate zero TikTok views, inconsistent Studio counts, suspected bans or missing For You traffic for a specific account or post. Use when the user needs a diagnosis from account evidence.",
-          "tags": ["tiktok", "analytics", "diagnosis"],
-          "adapters": ["codex", "claude", "cursor", "copilot", "grok", "hermes"]
+          "tags": [
+            "tiktok",
+            "analytics",
+            "diagnosis"
+          ],
+          "adapters": [
+            "codex",
+            "claude",
+            "cursor",
+            "copilot",
+            "grok",
+            "hermes"
+          ]
         },
         {
           "name": "wikipedia-uk-editor",
@@ -1760,6 +1795,29 @@
             "codex",
             "cursor",
             "grok",
+            "pi",
+            "hermes"
+          ]
+        },
+        {
+          "name": "legacy-architecture-guide",
+          "lookupName": "olko:legacy-architecture-guide",
+          "path": "plugins/olko-web-ops/skills/legacy-architecture-guide",
+          "description": "Reconstruct a legacy system from checked-out source and turn it into a source-linked architecture guide for maintainers. Use for unfamiliar multi-repo systems, event-driven workflows, migration discovery, or archives with uncertain deployment history.",
+          "tags": [
+            "architecture",
+            "documentation",
+            "legacy",
+            "event-driven"
+          ],
+          "adapters": [
+            "claude",
+            "codex",
+            "cursor",
+            "copilot",
+            "grok",
+            "windsurf",
+            "kiro",
             "pi",
             "hermes"
           ]
