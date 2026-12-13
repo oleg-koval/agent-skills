@@ -118,7 +118,7 @@ When unsure, choose `keep open` and say what evidence would settle it. Never rep
 - Keep unfinished work in this chat. Recommend compaction when useful context is large. Finish authorized steps first. For a blocker, give the next action and ask only for a necessary decision. Skip the optional menu.
 - Once delivery is verified and the chat can close, prepare a short handoff for the best distinct follow-up. Include workspace, goal, verified evidence, first action and success check. Omit speculative work and duplicates.
 - Before the final reply, open one native choice dialog in interactive sessions (in Codex use `request_user_input_async` when available). A chat launcher is optional. Offer only applicable actions with concrete names, recommended first, plus **Close here**. Skip the dialog if close is the only option.
-  - **Start next task — <goal>** opens one fresh chat in the verified workspace with the handoff. If launch is unavailable, label this **Show handoff — <goal>** instead.
+  - **Start next task — <goal>** opens one fresh chat in the verified workspace with the handoff. If launch is unavailable, offer **Show handoff — <goal>**. On selection, print the copy-ready handoff and point to New chat (Codex CLI `/new`).
   - **Create skill — <name>** or **Extend skill — <name>** acts on the single suggestion. Only an explicit selection or direct request authorizes that work. Preserve any further approval requirements.
   - **Close here** ends without further action.
 - Act only on an explicit selection. Give the user time to answer. A default, silence or dismissal authorizes nothing. If the dialog is unavailable, unattended or unanswered, include the copy-ready handoff for any identified next task and point to New chat (Codex CLI `/new`). Report a launch only when confirmed. On launch failure, provide the handoff instead of retrying blindly.
@@ -137,7 +137,7 @@ Open with a three-line ASCII frame in a fenced `text` block. Replace `<verdict>`
 ```
 
 <one plain sentence: why, and for keep open, the first thing to do>
-Skill suggestion: <Create name or Extend name and why, or None>
+Skill suggestion: <Use name, Create name, Extend name and why, or None>
 
 **To do, in priority order**
 1. [agent | you] <action>: <why, in a few words>. Done when <check>. <link if any>
