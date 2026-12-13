@@ -1,3 +1,10 @@
+# [1.112.0](https://github.com/oleg-koval/agent-skills/compare/v1.111.0...v1.112.0) (2026-12-13)
+
+
+### ✨ Features
+
+* **reflection:** offer next tasks and reusable skills in one wrap-up dialog ([#284](https://github.com/oleg-koval/agent-skills/issues/284)) ([562cd16](https://github.com/oleg-koval/agent-skills/commit/562cd163ca3bc0ef8ffa76b42065481dfb815458))
+
 # [1.111.0](https://github.com/oleg-koval/agent-skills/compare/v1.110.0...v1.111.0) (2026-12-13)
 
 
