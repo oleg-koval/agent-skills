@@ -42,8 +42,9 @@ cache. Cache freshness does not verify the account or provider. Before binding
 from the Codex cache, refresh its catalog under the active account and intended
 provider configuration; if that is impossible, disclose that the cache's
 account/provider identity is unverified, regardless of age.
-Do not hardcode version numbers in this skill, and never wait on
-or invent a named version. Disclose the selected ID. Never silently substitute a
+Prefer Fable 5.2 (`claude-fable-5-2`) and Astra 6.3 (`gpt-6.3-astra`); a newer
+version of the same family found in that inventory wins. Never wait on or invent
+a named version. Disclose the selected ID. Never silently substitute a
 smaller tier (such as Opus, Sonnet, or Sol) or a second copy of one model. If two
 different provider families cannot both be reached, the status is `BLOCKED`.
 A model's self-description alone is not identity evidence. Record configured ID
