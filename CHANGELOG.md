@@ -1,3 +1,10 @@
+## [1.112.2](https://github.com/oleg-koval/agent-skills/compare/v1.112.1...v1.112.2) (2026-12-16)
+
+
+### 🐛 Bug Fixes
+
+* **ask-experts:** prefer Fable 5.2 and Astra 6.3 as expert bindings ([#289](https://github.com/oleg-koval/agent-skills/issues/289)) ([509aeae](https://github.com/oleg-koval/agent-skills/commit/509aeae3713789cb02701c3786533deafaf4227a))
+
 ## [1.112.1](https://github.com/oleg-koval/agent-skills/compare/v1.112.0...v1.112.1) (2026-12-13)
 
 
