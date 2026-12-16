@@ -35,7 +35,7 @@ jobs:
           jq -j '.pull_request.body // ""' "$GITHUB_EVENT_PATH" > "$RUNNER_TEMP/charter-pr.md"
           if [ -f .gitleaks.toml ]; then mv .gitleaks.toml "$RUNNER_TEMP/pr-gitleaks.toml"; trap 'mv "$RUNNER_TEMP/pr-gitleaks.toml" .gitleaks.toml' EXIT; fi
           gitleaks detect --source "$RUNNER_TEMP/charter-pr.md" --no-git --redact --no-banner
-      - uses: oleg-koval/charter@fb2329389351cb6d35a0cb9ed56cba306bd3e676 # v0.2.47
+      - uses: oleg-koval/charter@ad76bd1eabb9911612bd2f83e7b92ba82c387fd0 # v0.2.49
         with:
           version: v0.2.47
           dir: ${{ runner.temp }}/charter-policy
