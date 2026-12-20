@@ -7,9 +7,20 @@ for role routing and the linked delivery, review, and Charter pipelines. Apply
 those workflows subject to this repository's instructions below. Charter
 checks and PR artifacts are configured in [`.charter/checks.toml`](.charter/checks.toml).
 
+## Catalog changes
+
+- Edit metadata in [catalog/skills.json](catalog/skills.json) and skill content in
+  `plugins/olko-<plugin>/skills/<skill>/SKILL.md`. Follow [CLAUDE.md](CLAUDE.md)
+  for naming, registration and generated file rules.
+- Use Node.js 22 or newer and `npm ci`. After catalog or skill edits, run
+  `npm run build` and `npm test`. Inspect and commit regenerated adapters
+  and manifests with the source. Never edit generated output directly.
 
 ## Review findings
 
-When asked to review code or a pull request, treat review and implementation as one task by default. Inspect the relevant code and requirements, verify each finding against the codebase, and implement every valid actionable finding directly in the working tree. Add or update focused tests when appropriate, run the relevant verification, and re-read the final diff.
+Verify each finding against the code. In a read-only review, report verified
+defects with evidence and leave the files unchanged.
 
-Do not leave a review comment for a finding that you fixed. Leave a comment only when the finding is ambiguous, requires a product or architecture decision, or cannot be safely verified. Do not hand implementation off to another agent when the fix can be completed in the current task.
+Otherwise, fix valid issues directly, add focused tests as needed and re-read
+the diff. Open new comments only for ambiguity, decisions or unverifiable
+findings. Reply to existing threads with evidence and resolve verified fixes.
