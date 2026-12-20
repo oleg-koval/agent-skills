@@ -35,31 +35,31 @@ def metrics(run, jobs):
     values = {}
     counts = Counter(j["name"] for j in jobs)
     if run["status"] == "completed" and run["run_attempt"] == 1:
-        values["Workflow elapsed"] = elapsed(run["created_at"], run["updated_at"])
+        values[("workflow",)] = elapsed(run["created_at"], run["updated_at"])
     active = []
     for job in jobs:
         name = job["name"]
         if counts[name] > 1 or job["conclusion"] in ("cancelled", "skipped") or not job["runner_name"]:
             continue
         start, end = job["started_at"], job["completed_at"]
-        values[f"{name} / queue"] = elapsed(job.get("created_at"), start)
-        values[f"{name} / execution"] = elapsed(start, end)
+        values[("job", name, "queue")] = elapsed(job.get("created_at"), start)
+        values[("job", name, "execution")] = elapsed(start, end)
         if run["run_attempt"] == 1:
-            values[f"{name} / elapsed from workflow start"] = elapsed(run["created_at"], end)
+            values[("job", name, "elapsed from workflow start")] = elapsed(run["created_at"], end)
         if elapsed(start, end) is not None:
             active.append((name, datetime.fromisoformat(start), datetime.fromisoformat(end)))
         steps = job["steps"]
         names = Counter(s["name"] for s in steps)
         for step in steps:
             if step["conclusion"] == "success" and names[step["name"]] == 1:
-                key = f"{name} / step / {step['name']}"
+                key = ("step", name, step["name"])
                 values[key] = elapsed(step["started_at"], step["completed_at"])
     if len(active) == len([j for j in jobs if j["conclusion"] != "skipped"]) and active:
-        values["Total job seconds"] = sum(int((end-start).total_seconds()) for _, start, end in active)
+        values[("aggregate", "total job seconds")] = sum(int((end-start).total_seconds()) for _, start, end in active)
     windows = {name: (start, end) for name, start, end in active}
     if "check" in windows and "e2e" in windows:
         starts, ends = zip(windows["check"], windows["e2e"])
-        values["check and e2e overlap"] = max(0, int((min(ends)-max(starts)).total_seconds()))
+        values[("aggregate", "check and e2e overlap")] = max(0, int((min(ends)-max(starts)).total_seconds()))
     return values
 
 
@@ -78,7 +78,8 @@ def compare(before, after):
     left, right = metrics(*before), metrics(*after)
     print("| Metric | Before (s) | After (s) | Change (s) | Change (%) |")
     print("|---|---:|---:|---:|---:|")
-    for key in sorted(left.keys() | right.keys()):
+    for identity in sorted(left.keys() | right.keys()):
+        key = " / ".join(identity[1:]) if identity[0] != "workflow" else "Workflow elapsed"
         a, b = left.get(key), right.get(key)
         delta = b-a if a is not None and b is not None else None
         percent = f"{100*delta/a:+.1f}%" if delta is not None and a else None

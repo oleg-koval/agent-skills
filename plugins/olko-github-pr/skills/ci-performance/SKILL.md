@@ -1,6 +1,10 @@
 ---
 name: ci-performance
-description: Compare GitHub Actions before and after runs, diagnose CI queue delays, and quantify job and step timing changes with runner context.
+description: >-
+  Compare GitHub Actions before and after runs, diagnose CI queue delays, and
+  quantify job and step timing changes with runner context. Use when a user asks
+  whether CI or deployment got faster, why a check is slow to start, or how a
+  cache, test, or runner change affected timings.
 metadata:
   version: "1.0.0"
   category: devops
@@ -22,7 +26,7 @@ Measure how long feedback takes and which jobs account for the wait. Use the bun
 ### Phase 1 — Select comparable runs
 
 1. Check for an existing project workflow first. Use authenticated GitHub CLI access with Actions read permission.
-2. Resolve the requested revisions and use `gh run list -R OWNER/REPO --workflow WORKFLOW --commit SHA` to identify run IDs. If a PR was canceled, obtain its merge SHA with `gh pr view NUMBER -R OWNER/REPO --json mergeCommit` and compare against a prior main push. Disclose the substitution.
+2. Resolve the requested revisions and use `gh run list -R OWNER/REPO --workflow WORKFLOW --commit SHA` to identify run IDs. If a PR was canceled and has `mergedAt`, obtain its merge SHA with `gh pr view NUMBER -R OWNER/REPO --json mergedAt,mergeCommit` and compare against a prior main push. For an open or closed-unmerged PR, select a completed run from the PR's head SHA with `gh run list -R OWNER/REPO --workflow WORKFLOW --commit HEAD_SHA`; disclose any substitution.
 3. Match workflow, trigger, workload, test selection, runner class and cache state where possible. Record gaps. Use separate comparisons for CI and deployment.
 
 ### Phase 2 — Compare
