@@ -18,7 +18,9 @@ checks and PR artifacts are configured in [`.charter/checks.toml`](.charter/chec
 
 ## Review findings
 
-Unless asked for a read-only review, verify each finding against the code,
-fix valid issues directly, add focused tests as needed and re-read the diff.
-Only raise new comments for ambiguity, decisions or unverifiable findings.
-Reply to existing threads with evidence and resolve verified fixes.
+Verify each finding against the code. In a read-only review, report verified
+defects with evidence and leave the files unchanged.
+
+Otherwise, fix valid issues directly, add focused tests as needed and re-read
+the diff. Open new comments only for ambiguity, decisions or unverifiable
+findings. Reply to existing threads with evidence and resolve verified fixes.
