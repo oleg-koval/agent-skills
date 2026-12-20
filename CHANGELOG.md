@@ -1,3 +1,10 @@
+# [1.113.0](https://github.com/oleg-koval/agent-skills/compare/v1.112.3...v1.113.0) (2026-12-20)
+
+
+### ✨ Features
+
+* **install:** give new users a small core skill profile ([#293](https://github.com/oleg-koval/agent-skills/issues/293)) ([408d52b](https://github.com/oleg-koval/agent-skills/commit/408d52bd30d898cbc4619c15318a354f1c065673))
+
 ## [1.112.3](https://github.com/oleg-koval/agent-skills/compare/v1.112.2...v1.112.3) (2026-12-20)
 
 
