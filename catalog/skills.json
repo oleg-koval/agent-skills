@@ -1,5 +1,9 @@
 {
   "name": "agent-skills",
+  "profiles": {
+    "core": ["lekker-review", "ci-fix-loop", "git-commit", "gh-cli", "wrap-up"],
+    "lab": ["prompt-rewrite-eval"]
+  },
   "plugins": [
     {
       "name": "olko-github-pr",

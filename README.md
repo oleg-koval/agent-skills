@@ -53,6 +53,20 @@ Twelve skills across different plugins that cover the most common jobs. Full cat
 
 ## Quick Start
 
+For a fresh Codex or Hermes install, start with `--profile core`: `lekker-review`,
+`ci-fix-loop`, `git-commit`, `gh-cli`, and `wrap-up`. Omit the option or use
+`--profile all` for the existing full install, including experiments marked `lab`
+in `catalog/skills.json`. Other catalog skills are opt-in for core users. Claude
+installs whole plugins: the closest equivalent is `olko-github-pr`,
+`olko-git-tools`, and `olko-reflection`, which also include other skills.
+
+Codex's core selection is additive: it does not remove links from an older full
+install. Hermes detects extra links from the same checkout; review those before
+using `--profile core --prune`. Neither profile requires Skillshare. Before
+retiring it, inventory any other skills it supplies and preserve local edits in
+its checkout. Fleet audits the profile against the committed Claude marketplace;
+it does not install or prune skills.
+
 <details>
 <summary><b>Claude Code</b></summary>
 
@@ -110,19 +124,18 @@ claude --plugin-dir /path/to/agent-skills
 <details>
 <summary><b>Codex</b></summary>
 
-Install all package symlinks into your local Codex skills directory:
+Install the core skill symlinks into your local Codex skills directory:
 
 ```bash
 git clone https://github.com/oleg-koval/agent-skills.git
 cd agent-skills
-./scripts/install-codex-symlinks.sh
+./scripts/install-codex-symlinks.sh --profile core
 ```
 
-Then mention a lookup name in a new Codex session. The Codexloop skill is available directly as
-`$codexloop` (or by name in a prompt):
+Then mention a lookup name in a new Codex session:
 
 ```text
-Use the olko:semantic-release-beta skill to add prereleases on a beta branch.
+Use olko:ci-fix-loop to diagnose the failing CI run.
 ```
 
 </details>
@@ -130,18 +143,18 @@ Use the olko:semantic-release-beta skill to add prereleases on a beta branch.
 <details>
 <summary><b>Hermes Agent</b></summary>
 
-Install the catalog into the active Hermes profile from a persistent checkout:
+Install the core skills into the active Hermes profile from a persistent checkout:
 
 ```bash
 git clone https://github.com/oleg-koval/agent-skills.git
 cd agent-skills
-./scripts/install-hermes-symlinks.sh
+./scripts/install-hermes-symlinks.sh --profile core
 ```
 
-The installer links all 76 canonical skill packages under
+The installer links the selected skill packages under
 `${HERMES_HOME:-$HOME/.hermes}/skills/olko-agent-skills/`. It leaves existing paths untouched and
 fails on a collision. It reports obsolete catalog-owned links without removing them; after
-reviewing those links, run `./scripts/install-hermes-symlinks.sh --prune` to remove them.
+reviewing those links, rerun with the same profile and append `--prune` to remove them.
 Set `HERMES_HOME` to target another profile. Run the installer again after adding
 skills to an updated checkout, then start a new Hermes session or use `/reload-skills`.
 Use `/skills` to browse or `/wrap-up` to invoke a skill; a skill with a duplicate name can

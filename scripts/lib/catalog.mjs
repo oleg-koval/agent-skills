@@ -75,5 +75,29 @@ export function loadCatalog(catalogPath = 'catalog/skills.json') {
       skills.push(entry)
     }
   }
-  return { name: raw.name, plugins, skills }
+  const profiles = raw.profiles
+  if (!profiles || Object.keys(profiles).sort().join(',') !== 'core,lab') {
+    throw new Error('Expected core and lab skill profiles')
+  }
+  const assigned = new Set()
+  for (const [profile, names] of Object.entries(profiles)) {
+    if (!Array.isArray(names) || (profile === 'core' && !names.length)) {
+      throw new Error(`Invalid skill profile: ${profile}`)
+    }
+    for (const name of names) {
+      const skill = skills.find(entry => entry.name === name)
+      if (!skill || assigned.has(name) || (profile === 'core' &&
+          !['claude', 'codex', 'hermes'].every(adapter => skill.adapters.includes(adapter)))) {
+        throw new Error(`Invalid or duplicate ${profile} skill: ${name}`)
+      }
+      assigned.add(name)
+    }
+  }
+  return { name: raw.name, plugins, skills, profiles }
+}
+
+export function installSkills(adapter, profile) {
+  const { skills, profiles } = loadCatalog()
+  return skills.filter(skill => skill.adapters.includes(adapter) &&
+    (profile === 'all' || profiles[profile].includes(skill.name)))
 }
