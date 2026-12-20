@@ -6,25 +6,29 @@ case "$HERMES_SKILLS_DIR" in
   /*) ;;
   *) HERMES_SKILLS_DIR="$PWD/$HERMES_SKILLS_DIR" ;;
 esac
-case "${1:-}" in
-  "") HERMES_PRUNE=0 ;;
-  --prune) HERMES_PRUNE=1 ;;
-  *) echo "usage: $0 [--prune]" >&2; exit 2 ;;
+usage() { echo "usage: $0 [--profile core|all] [--prune]" >&2; exit 2; }
+profile=all
+if [ "${1:-}" = --profile ]; then
+  case "${2:-}" in core|all) profile=$2 ;; *) usage ;; esac
+  shift 2
+fi
+case "$#:${1:-}" in
+  0:) HERMES_PRUNE=0 ;;
+  1:--prune) HERMES_PRUNE=1 ;;
+  *) usage ;;
 esac
-test "$#" -le 1 || { echo "usage: $0 [--prune]" >&2; exit 2; }
 # shellcheck disable=SC1007 # CDPATH= intentionally clears CDPATH before cd.
 ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 
 cd "$ROOT"
-HERMES_SKILLS_DIR="$HERMES_SKILLS_DIR" HERMES_PRUNE="$HERMES_PRUNE" node --input-type=module <<'EOF'
+HERMES_SKILLS_DIR="$HERMES_SKILLS_DIR" HERMES_PRUNE="$HERMES_PRUNE" SKILL_PROFILE="$profile" node --input-type=module <<'EOF'
 import { lstatSync, mkdirSync, readdirSync, readlinkSync, symlinkSync, unlinkSync } from 'node:fs'
 import { basename, dirname, join, relative, resolve, sep } from 'node:path'
-import { loadCatalog } from './scripts/lib/catalog.mjs'
+import { installSkills } from './scripts/lib/catalog.mjs'
 
 const root = process.cwd()
 const destination = join(process.env.HERMES_SKILLS_DIR, 'olko-agent-skills')
-const entries = loadCatalog().skills
-  .filter(skill => skill.adapters.includes('hermes'))
+const entries = installSkills('hermes', process.env.SKILL_PROFILE)
   .map(skill => ({
     target: join(root, skill.path),
     link: join(destination, skill.plugin.name, skill.name),
