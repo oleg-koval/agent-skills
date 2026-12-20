@@ -1,3 +1,15 @@
+## [1.112.3](https://github.com/oleg-koval/agent-skills/compare/v1.112.2...v1.112.3) (2026-12-20)
+
+
+### 🐛 Bug Fixes
+
+* **ci:** skip Charter PR-body check for Dependabot PRs ([#290](https://github.com/oleg-koval/agent-skills/issues/290)) ([d42815d](https://github.com/oleg-koval/agent-skills/commit/d42815d8edec3b292a8807b3acae5924d742f3a5)), closes [#276](https://github.com/oleg-koval/agent-skills/issues/276) [#288](https://github.com/oleg-koval/agent-skills/issues/288)
+
+
+### 📚 Documentation
+
+* identify canonical skill sources and required adapter checks ([#292](https://github.com/oleg-koval/agent-skills/issues/292)) ([e1dfb96](https://github.com/oleg-koval/agent-skills/commit/e1dfb969647428504f9d4456d3cd450af2e04297))
+
 ## [1.112.2](https://github.com/oleg-koval/agent-skills/compare/v1.112.1...v1.112.2) (2026-12-16)
 
 
