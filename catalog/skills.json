@@ -247,6 +247,24 @@
           ]
         },
         {
+          "name": "ci-performance",
+          "lookupName": "olko:ci-performance",
+          "path": "plugins/olko-github-pr/skills/ci-performance",
+          "description": "Compare GitHub Actions before and after runs, diagnose CI queue delays, and quantify job and step timing changes with runner context. Use when a user asks whether CI or deployment got faster, why a check is slow to start, or how a cache, test, or runner change affected timings.",
+          "tags": [
+            "github-actions",
+            "ci",
+            "performance"
+          ],
+          "adapters": [
+            "codex",
+            "claude",
+            "cursor",
+            "grok",
+            "hermes"
+          ]
+        },
+        {
           "name": "nas-actions-migration",
           "lookupName": "olko:nas-actions-migration",
           "path": "plugins/olko-github-pr/skills/nas-actions-migration",
