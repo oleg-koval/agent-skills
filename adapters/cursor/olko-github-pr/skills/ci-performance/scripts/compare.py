@@ -80,13 +80,17 @@ def compare(before, after):
     print("|---|---:|---:|---:|---:|")
     for identity in sorted(left.keys() | right.keys()):
         kind, *parts = identity
-        if kind in ("job", "step"):
-            parts.insert(0, kind.title())
+        if kind == "job":
+            job, measure = parts
+            parts = ["Job", json.dumps(job, ensure_ascii=False), measure]
+        elif kind == "step":
+            parts = ["Step", *(json.dumps(name, ensure_ascii=False) for name in parts)]
         label = "Workflow elapsed" if kind == "workflow" else " / ".join(parts)
+        label = label.replace("&", "&amp;").replace("\\", "&#92;").replace("|", "&#124;")
         a, b = left.get(identity), right.get(identity)
         delta = b-a if a is not None and b is not None else None
         percent = f"{100*delta/a:+.1f}%" if delta is not None and a else None
-        print("|", label.replace("|", "&#124;"), "|", " | ".join(
+        print("|", label, "|", " | ".join(
             str(v) if v is not None else "—" for v in (a, b, delta, percent)), "|")
 
 
