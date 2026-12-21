@@ -1,3 +1,15 @@
+# [1.114.0](https://github.com/oleg-koval/agent-skills/compare/v1.113.0...v1.114.0) (2026-12-21)
+
+
+### ♻️ Chores
+
+* **deps:** update Charter to v0.2.49 ([#288](https://github.com/oleg-koval/agent-skills/issues/288)) ([e9a1376](https://github.com/oleg-koval/agent-skills/commit/e9a1376b29b6a5a07e224a2c556443d99a82e3d5))
+
+
+### ✨ Features
+
+* **github-pr:** compare GitHub Actions queue, job and step timings ([#291](https://github.com/oleg-koval/agent-skills/issues/291)) ([b838920](https://github.com/oleg-koval/agent-skills/commit/b838920bda6f126ff7beda923add41502b592db6))
+
 # [1.113.0](https://github.com/oleg-koval/agent-skills/compare/v1.112.3...v1.113.0) (2026-12-20)
 
 
