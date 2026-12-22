@@ -61,7 +61,7 @@
           "name": "pr-to-green",
           "lookupName": "olko:pr-to-green",
           "path": "plugins/olko-github-pr/skills/pr-to-green",
-          "description": "Orchestrate a GitHub PR from first push to merge-ready: run ci-fix-loop until checks are green, detect active AI review bots, run qodoloop and coderabbitloop in sequence, and confirm zero unresolved threads.",
+          "description": "Repair an existing GitHub PR within a fixed target and budget. Does not create or merge PRs.",
           "tags": [
             "github",
             "pr",
