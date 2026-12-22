@@ -1,3 +1,10 @@
+## [1.114.1](https://github.com/oleg-koval/agent-skills/compare/v1.114.0...v1.114.1) (2026-12-22)
+
+
+### 🐛 Bug Fixes
+
+* **github-pr:** bind pr-to-green to one existing PR ([#294](https://github.com/oleg-koval/agent-skills/issues/294)) ([9f512ad](https://github.com/oleg-koval/agent-skills/commit/9f512ad53bc059a872a97bb758fb0573fad7d1df))
+
 # [1.114.0](https://github.com/oleg-koval/agent-skills/compare/v1.113.0...v1.114.0) (2026-12-21)
 
 
