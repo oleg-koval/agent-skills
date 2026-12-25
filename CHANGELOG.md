@@ -1,3 +1,10 @@
+## [1.114.2](https://github.com/oleg-koval/agent-skills/compare/v1.114.1...v1.114.2) (2026-12-25)
+
+
+### ♻️ Chores
+
+* **ci:** report SkillEvaluator findings on skill changes ([#295](https://github.com/oleg-koval/agent-skills/issues/295)) ([28b0961](https://github.com/oleg-koval/agent-skills/commit/28b0961561700d2339c33d454e7ba4231f1d5d26))
+
 ## [1.114.1](https://github.com/oleg-koval/agent-skills/compare/v1.114.0...v1.114.1) (2026-12-22)
 
 
