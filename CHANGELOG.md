@@ -1,3 +1,10 @@
+# [1.115.0](https://github.com/oleg-koval/agent-skills/compare/v1.114.2...v1.115.0) (2026-12-25)
+
+
+### ✨ Features
+
+* **skills:** auto-generate 2026-12-25 [weekly-pattern-learner] ([#296](https://github.com/oleg-koval/agent-skills/issues/296)) ([5d9746c](https://github.com/oleg-koval/agent-skills/commit/5d9746c4d8d5d1586be7f09eba5cf9805512b4e8))
+
 ## [1.114.2](https://github.com/oleg-koval/agent-skills/compare/v1.114.1...v1.114.2) (2026-12-25)
 
 
