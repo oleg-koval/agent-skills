@@ -41,10 +41,11 @@ Set `REPO`, `WORKFLOW` and `WINDOW` from the inputs. Leave one unset to use its 
 ```bash
 REPO=${REPO:-$(gh repo view --json nameWithOwner -q .nameWithOwner)}
 BASE=$(gh repo view "$REPO" --json defaultBranchRef -q .defaultBranchRef.name)
+RUNS=$(mktemp)
 set --
 [ -n "${WORKFLOW:-}" ] && set -- --workflow "$WORKFLOW"
 gh run list -R "$REPO" --branch "$BASE" --status completed --limit "${WINDOW:-100}" "$@" \
-  --json databaseId,headSha,conclusion,attempt,workflowDatabaseId,workflowName,createdAt > runs.json
+  --json databaseId,headSha,conclusion,attempt,workflowDatabaseId,workflowName,createdAt > "$RUNS"
 ```
 
 ## Step 2: Detect flake signals
@@ -53,14 +54,15 @@ A job is a flake candidate when any of these hold:
 
 | Signal | How to see it |
 |---|---|
-| Failed attempt 1, passed attempt 2, same SHA | `gh api repos/$REPO/actions/runs/ID/attempts/1/jobs` vs the latest attempt |
-| Same job failed on one SHA and passed on the next with no related diff | Compare `headSha` neighbours and `git diff --stat` between them |
+| A failed attempt followed by a passing attempt, same SHA | `gh api repos/$REPO/actions/runs/ID/attempts/N/jobs` for each attempt |
+| Same job failed on one SHA and passed on the next with no related diff | `gh api repos/$REPO/compare/SHA1...SHA2 --jq '.files[].filename'` for neighbouring `headSha` values |
 | Failure text is infrastructure shaped | Timeout, `ECONNRESET`, runner lost, 5xx from a registry |
 
 Fetch jobs for every sampled run, not only the candidates, so clean runs count in the
 ranking. Use `gh api -X GET repos/$REPO/actions/runs/ID/jobs -f per_page=100` and page
 with `page=N`. Do not trust `--paginate` to cover every page. For a run with `attempt`
-above 1, fetch the earlier attempts too. Read logs and diffs only for candidates.
+above 1, fetch the earlier attempts too. Read the log of every failed job, and the
+relevant neighbouring diffs, before applying the signals above.
 
 ## Step 3: Rank
 
