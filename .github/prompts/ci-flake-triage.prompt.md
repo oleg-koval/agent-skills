@@ -21,11 +21,15 @@ which jobs cost the most reruns. Does not change workflows or push anything.
 
 ## Step 1: Collect runs
 
+Set `REPO`, `WORKFLOW` and `WINDOW` from the inputs. Leave one unset to use its default.
+
 ```bash
-REPO=$(gh repo view --json nameWithOwner -q .nameWithOwner)
-BASE=$(gh repo view --json defaultBranchRef -q .defaultBranchRef.name)
-gh run list -R "$REPO" --branch "$BASE" --status completed --limit 100 \
-  --json databaseId,headSha,conclusion,attempt,workflowName,createdAt > runs.json
+REPO=${REPO:-$(gh repo view --json nameWithOwner -q .nameWithOwner)}
+BASE=$(gh repo view "$REPO" --json defaultBranchRef -q .defaultBranchRef.name)
+set --
+[ -n "${WORKFLOW:-}" ] && set -- --workflow "$WORKFLOW"
+gh run list -R "$REPO" --branch "$BASE" --status completed --limit "${WINDOW:-100}" "$@" \
+  --json databaseId,headSha,conclusion,attempt,workflowDatabaseId,workflowName,createdAt > runs.json
 ```
 
 ## Step 2: Detect flake signals
@@ -38,12 +42,15 @@ A job is a flake candidate when any of these hold:
 | Same job failed on one SHA and passed on the next with no related diff | Compare `headSha` neighbours and `git diff --stat` between them |
 | Failure text is infrastructure shaped | Timeout, `ECONNRESET`, runner lost, 5xx from a registry |
 
-Fetch jobs per candidate run with `gh api -X GET repos/$REPO/actions/runs/ID/jobs -f per_page=100`
-and page with `page=N`. Do not trust `--paginate` to cover every page.
+Fetch jobs for every sampled run, not only the candidates, so clean runs count in the
+ranking. Use `gh api -X GET repos/$REPO/actions/runs/ID/jobs -f per_page=100` and page
+with `page=N`. Do not trust `--paginate` to cover every page. For a run with `attempt`
+above 1, fetch the earlier attempts too. Read logs and diffs only for candidates.
 
 ## Step 3: Rank
 
-For each job name compute: runs seen, failures, failures that passed on rerun, flake
+Group by workflow (`workflowDatabaseId`) and full job name, matrix label included, so
+same-named jobs from different workflows stay apart. For each group compute: runs seen, failures, failures that passed on rerun, flake
 rate (rerun passes divided by runs seen) and wasted minutes (sum of failed attempt
 durations). Skip jobs with fewer than 5 runs and say so.
 
@@ -62,11 +69,11 @@ non-required job, decided by a human.
 ## Report
 
 ```
-CI flake triage for OWNER/REPO (100 runs, main)
+CI flake triage for OWNER/REPO (WINDOW runs, BASE)
 
-  Rank  Job              Runs  Fails  Rerun-pass  Flake rate  Wasted min
-  1     e2e (chromium)   100   14     11          11%         96
-  2     unit (node 22)   100   4      4           4%          12
+  Rank  Workflow / Job        Runs  Fails  Rerun-pass  Flake rate  Wasted min
+  1     ci / e2e (chromium)   100   14     11          11%         96
+  2     ci / unit (node 22)   100   4      4           4%          12
 
   Real regressions: 1 (lint, since abc1234) -> olko:ci-fix-loop
   Not enough data: 2 jobs with fewer than 5 runs

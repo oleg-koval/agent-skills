@@ -36,14 +36,15 @@ Frontmatter needs `name` (matches the directory), `description`, `license`,
 `allowed-tools`, `compatibility` and `metadata` (targets, author, tags). Copy a sibling
 skill in the same plugin for the exact shape. No em dashes in any skill content.
 
-## Step 3: Register in four places
+## Step 3: Register in five places
 
 | File | Change |
 |---|---|
 | `catalog/skills.json` | Add an entry to the plugin's `skills` array: `name`, `lookupName` (`olko:<name>`), `path`, `description`, `tags`, `adapters` |
 | `scripts/lib/catalog.mjs` | Append the name to that plugin's list in `PLUGIN_ASSIGNMENT` |
-| `README.md` | Add a row to the skill table, and to the quick-lookup table if the skill is a common entry point |
+| `README.md` | Add a row to the skill table, and to the quick-lookup table if the skill is a common entry point. Raise the skill badge, the `All N Skills` heading and the plugin's section count |
 | `catalog/skills.json` `profiles` | Only if the skill belongs in the `core` or `lab` install profile |
+| `tests/test-hermes-symlinks.sh` | Raise `expected` to the new total skill count |
 
 Never edit generated files (`plugin.json`, `.claude-plugin/marketplace.json`,
 `.cursor-plugin/`, `.grok-plugin/`, `adapters/`, `.windsurf/rules/`, `.kiro/steering/`,
@@ -57,7 +58,7 @@ npm test
 git status --short
 ```
 
-`git status` should show the four source edits plus regenerated files only. If
+`git status` should show the new `SKILL.md`, the source edits above plus regenerated files only. If
 `npm test` fails on catalog integrity, the usual causes are a name that differs from its
 directory, a skill listed in two plugins, or a missing `PLUGIN_ASSIGNMENT` entry.
 
@@ -76,7 +77,7 @@ git commit -m "feat(<plugin-short-name>): add <skill-name> skill"
 ```
 Skill added: <skill-name> in olko-<plugin>
   Source:    plugins/olko-<plugin>/skills/<skill-name>/SKILL.md
-  Registered: catalog/skills.json, PLUGIN_ASSIGNMENT, README
+  Registered: catalog/skills.json, PLUGIN_ASSIGNMENT, README, Hermes test count
   Build:     build-adapters.sh clean, npm test passing
   Commit:    <sha> feat(...)
 ```
