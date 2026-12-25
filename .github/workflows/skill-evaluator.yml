@@ -1,7 +1,7 @@
 name: SkillEvaluator
 
-# Skill paths only: SkillEvaluator rescans the whole catalog when a PR touches
-# .github/, which Dependabot and Fleet sync PRs do without changing any skill.
+# PRs scan only the skills they change, so other PRs skip this workflow.
+# Dispatch it manually to scan the whole catalog.
 on:
   pull_request:
     branches: [main, beta]
