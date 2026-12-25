@@ -6,7 +6,7 @@ export const PLUGIN_ASSIGNMENT = {
   'olko-github-pr': {
     description: 'Drive GitHub pull requests to merge-ready: review-bot loops, CI fixes, descriptions, dependency triage.',
     skills: ['pr-finalize', 'pr-finalize-complete', 'pr-to-green', 'pr-description-writer',
-             'qodoloop', 'coderabbitloop', 'codexloop', 'copilotloop', 'geminiloop', 'ci-fix-loop', 'ci-performance',
+             'qodoloop', 'coderabbitloop', 'codexloop', 'copilotloop', 'geminiloop', 'ci-fix-loop', 'ci-performance', 'ci-flake-triage',
              'dependabot-triage', 'lekker-review', 'nas-actions-migration', 'namespace-runner-migration'],
   },
   'olko-git-tools': {
@@ -25,7 +25,7 @@ export const PLUGIN_ASSIGNMENT = {
   'olko-skill-meta': {
     description: 'Author and maintain agent skills and the AI toolchain itself.',
     skills: ['context-repo', 'add-to-my-skills', 'skill-budget-audit', 'promptctl', 'prompt-rewrite-eval', 'veto-routing', 'ai-tools-setup', '1password-agent-access',
-             'ask-experts', 'relay', 'shared-knowledge-artifact', 'agterm-team', 'shared-verification-window'],
+             'ask-experts', 'relay', 'shared-knowledge-artifact', 'agterm-team', 'shared-verification-window', 'skill-catalog-add'],
   },
   'olko-reflection': {
     description: 'Look back and improve: self-critique, retrospectives, performance review, rapid learning.',

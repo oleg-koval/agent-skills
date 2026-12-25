@@ -349,6 +349,26 @@
             "claude",
             "hermes"
           ]
+        },
+        {
+          "name": "ci-flake-triage",
+          "lookupName": "olko:ci-flake-triage",
+          "path": "plugins/olko-github-pr/skills/ci-flake-triage",
+          "description": "Find flaky GitHub Actions jobs by mining recent runs for fail-then-pass reruns, rank them by flake rate and wasted minutes, and separate flakes from real regressions.",
+          "tags": [
+            "github-actions",
+            "ci",
+            "flaky-tests",
+            "diagnostics"
+          ],
+          "adapters": [
+            "codex",
+            "claude",
+            "cursor",
+            "copilot",
+            "grok",
+            "hermes"
+          ]
         }
       ]
     },
@@ -1031,6 +1051,26 @@
             "kiro",
             "hermes",
             "pi"
+          ]
+        },
+        {
+          "name": "skill-catalog-add",
+          "lookupName": "olko:skill-catalog-add",
+          "path": "plugins/olko-skill-meta/skills/skill-catalog-add",
+          "description": "Add a new skill to this catalog end to end: create SKILL.md, register it in catalog/skills.json, PLUGIN_ASSIGNMENT and the README, regenerate adapters, run tests and commit.",
+          "tags": [
+            "skills",
+            "catalog",
+            "adapters",
+            "workflow"
+          ],
+          "adapters": [
+            "codex",
+            "claude",
+            "cursor",
+            "copilot",
+            "grok",
+            "hermes"
           ]
         }
       ]
