@@ -24,6 +24,7 @@ Available reusable prompt files:
 - nas-actions-migration: .github/prompts/nas-actions-migration.prompt.md
 - namespace-runner-migration: .github/prompts/namespace-runner-migration.prompt.md
 - dependabot-triage: .github/prompts/dependabot-triage.prompt.md
+- ci-flake-triage: .github/prompts/ci-flake-triage.prompt.md
 - git-commit: .github/prompts/git-commit.prompt.md
 - gh-cli: .github/prompts/gh-cli.prompt.md
 - branch-cleanup: .github/prompts/branch-cleanup.prompt.md
@@ -47,6 +48,7 @@ Available reusable prompt files:
 - agterm-team: .github/prompts/agterm-team.prompt.md
 - 1password-agent-access: .github/prompts/1password-agent-access.prompt.md
 - ask-experts: .github/prompts/ask-experts.prompt.md
+- skill-catalog-add: .github/prompts/skill-catalog-add.prompt.md
 - self-critique: .github/prompts/self-critique.prompt.md
 - review-past-performance: .github/prompts/review-past-performance.prompt.md
 - retro-analysis: .github/prompts/retro-analysis.prompt.md

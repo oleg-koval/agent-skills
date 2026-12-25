@@ -20,3 +20,4 @@ into the active Hermes profile. The canonical packages are:
 - `plugins/olko-github-pr/skills/namespace-runner-migration/SKILL.md`
 - `plugins/olko-github-pr/skills/dependabot-triage/SKILL.md`
 - `plugins/olko-github-pr/skills/lekker-review/SKILL.md`
+- `plugins/olko-github-pr/skills/ci-flake-triage/SKILL.md`
