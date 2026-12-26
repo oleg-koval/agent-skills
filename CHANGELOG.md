@@ -1,3 +1,10 @@
+## [1.115.1](https://github.com/oleg-koval/agent-skills/compare/v1.115.0...v1.115.1) (2026-12-26)
+
+
+### 🐛 Bug Fixes
+
+* **relay:** pass the config path to the login command ([#300](https://github.com/oleg-koval/agent-skills/issues/300)) ([1368f23](https://github.com/oleg-koval/agent-skills/commit/1368f2310d419cebc34ce07032f89bef51f4f803))
+
 # [1.115.0](https://github.com/oleg-koval/agent-skills/compare/v1.114.2...v1.115.0) (2026-12-25)
 
 
