@@ -13,6 +13,8 @@ metadata:
 
 Create or revise image-led, multi-page editorial moodboards as finished, inspectable PDFs. Treat a moodboard as a sequence of visual arguments, not a collage of attractive pictures. Use the user's existing source and composition workflow when available; do not claim a named renderer exists without checking it.
 
+For a website edition, use pdf-to-moodboard to compare the visible photo count, order and credits with the rendered PDF at desktop and mobile widths.
+
 ## When to use
 - A user asks for an editorial moodboard, visual direction deck, or a revision to a moodboard PDF.
 - Especially useful when a user wants different page atmospheres while preserving the original photographs, text, and layout.

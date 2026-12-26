@@ -31,6 +31,8 @@ Use this as a proportional end-of-task audit. Preserve pre-existing work and do 
 - Mark each outcome `completed`, `partially completed`, `intentionally deferred`, or `blocked`; mark unverified facts `unknown`. Give the reason and next action for anything incomplete.
 - Set overall status to `completed` only when every required criterion and check passes. If required evidence is missing or a check fails, report `partially completed` or `blocked` as appropriate. A deliberate deferral is complete only when it was outside the agreed acceptance criteria.
 
+- Before requesting a fresh sign-in, check the user’s named browser and available authorized profiles, including Comet when installed. Verify the account and destination before acting.
+- For Cloudflare Containers, verify the live image digest separately from the Worker version. Use cloudflare-container-delivery for rollout checks.
 - For host or browser operations, record a yes/no/unknown check in the receipt. Was the named host, account or browser surface verified before acting, along with where the requested outcome would be confirmed? Recheck both before retrying after a handoff or surface change. Record the number of retries caused by a wrong or lost target, and minutes spent correcting it when timestamps support that estimate.
 
 ## 2. Run applicable quality gates

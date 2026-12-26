@@ -3,7 +3,7 @@
   <p><strong>Agent-agnostic skill catalog for Codex, Claude, Cursor, Grok, Copilot, Windsurf, Kiro, Hermes Agent, and other skill-aware tools.</strong></p>
   <p>
     <img src="https://img.shields.io/badge/license-MIT-16a34a" alt="MIT license">
-    <img src="https://img.shields.io/badge/skills-83-2563eb" alt="83 skills">
+    <img src="https://img.shields.io/badge/skills-85-2563eb" alt="85 skills">
     <img src="https://img.shields.io/badge/platforms-Codex%20%7C%20Claude%20%7C%20Cursor%20%7C%20Grok%20%7C%20Copilot%20%7C%20Windsurf%20%7C%20Kiro%20%7C%20Hermes-111827" alt="Codex Claude Cursor Grok Copilot Windsurf Kiro Hermes">
     <img src="https://img.shields.io/badge/status-public%20catalog-16a34a" alt="Public catalog">
   </p>
@@ -226,7 +226,7 @@ plugins/{plugin}/skills/{skill}/SKILL.md
 
 ---
 
-## All 83 Skills
+## All 85 Skills
 
 Each entry links to its `SKILL.md`. Reference any skill by its `olko:*` lookup name in a new agent session. Skills are grouped by the plugin that owns them.
 
@@ -364,13 +364,14 @@ Build, test and publish Garmin Connect IQ watch faces.
 |-------|-------------|----------|
 | [garmin-watchface](plugins/olko-garmin-kit/skills/garmin-watchface/SKILL.md) | Designs, builds, tests, screenshots, and publishes Garmin Connect IQ watch faces in Monkey C | Working on a Connect IQ watch face, SVG design proposals, inspiration gathering, layout that clips or overlaps, simulator screenshots, app settings, device support, or store submission |
 
-### olko-creative (11)
+### olko-creative (12)
 
 Creative and personal projects: photo galleries, music players, Plex ingest, listings, wiki editing, product ad storyboards, and TikTok reach diagnosis.
 
 | Skill | What it does | Use when |
 |-------|-------------|----------|
 | [gallery](plugins/olko-creative/skills/gallery/SKILL.md) | Creates photo galleries with AI-assisted layout curation and sequencing | Building a gallery from photos or planning photo layout, sequencing, and curation |
+| [pdf-to-moodboard](plugins/olko-creative/skills/pdf-to-moodboard/SKILL.md) | Turns PDF spreads into editable website sections | Importing a shoot brief or diagnosing missing public photos |
 | [editorial-moodboards](plugins/olko-creative/skills/editorial-moodboards/SKILL.md) | Creates or revises image-led editorial moodboard PDFs with distinct page palettes and rendered-page QA | Planning visual direction or changing document colors without altering photographs, text, or layout |
 | [fill-music-player](plugins/olko-creative/skills/fill-music-player/SKILL.md) | Fills a portable music player with a curated random selection while balancing formats, artists, albums, and capacity | Copying music from a NAS or local library to a Walkman, iPod, USB drive, or similar device |
 | [music-to-plex](plugins/olko-creative/skills/music-to-plex/SKILL.md) | Acquires albums, DJ crates, and YouTube playlists for Plex/Plexamp with verified NAS delivery, Plex visibility, and source-backed Obsidian radio notes | Adding or downloading music to Plex/Plexamp, including an album request, DJ crate, or YouTube playlist |
@@ -382,13 +383,14 @@ Creative and personal projects: photo galleries, music players, Plex ingest, lis
 | [shorts-animator](plugins/olko-creative/skills/shorts-animator/SKILL.md) | Makes narrated, painted animated shorts from a script and a look in words: scenes drawn in code, GPU-painted on twos, voiced locally, captioned and scored into an MP4 | Making a TikTok, Reels or YouTube Shorts animation, a painted quote or verse video, or any faceless short that should look drawn |
 | [carousel-maker](plugins/olko-creative/skills/carousel-maker/SKILL.md) | Makes Instagram or LinkedIn carousel slides from a topic or pasted copy: a brand template sets the text, a library of code-drawn illustrations made once per brand supplies the pictures, and every slide is measured for overflow before export | Making a carousel post, a swipeable slide series, or a set of on-brand social slides without image models |
 
-### olko-web-ops (9)
+### olko-web-ops (10)
 
 Operate a website: WAF rules, search console audits, analytics bootstrap, docs indexes.
 
 | Skill | What it does | Use when |
 |-------|-------------|----------|
 | [cloudflare-block-countries](plugins/olko-web-ops/skills/cloudflare-block-countries/SKILL.md) | Blocks specific countries via Cloudflare WAF Custom Rules using the API | Geo-blocking traffic or setting up WAF country rules across single or multiple zones |
+| [cloudflare-container-delivery](plugins/olko-web-ops/skills/cloudflare-container-delivery/SKILL.md) | Verifies Worker and container releases independently | Automating deployments or recovering a partial rollout |
 | [cloudflare-scheduled-job-migration](plugins/olko-web-ops/skills/cloudflare-scheduled-job-migration/SKILL.md) | Moves GitHub Actions schedules to Cloudflare Workers with shadow comparison and rollback | Migrating cron jobs or deciding if a rollout is ready for cutover |
 | [search-console-indexing-audit](plugins/olko-web-ops/skills/search-console-indexing-audit/SKILL.md) | Audits Google Search Console Coverage exports against sitemap, robots, canonical, redirect, and noindex signals | Diagnosing GSC indexing issues such as redirects, canonical alternates, and discovered-but-not-indexed pages |
 | [docs-index-keeper](plugins/olko-web-ops/skills/docs-index-keeper/SKILL.md) | Keeps a Markdown docs index in sync through pre-commit, CI, or one-off maintenance flows | A repo's docs index is stale, needs a CI check added, or new docs were added without being linked anywhere |

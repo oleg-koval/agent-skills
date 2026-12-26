@@ -1481,6 +1481,19 @@
           ]
         },
         {
+          "name": "pdf-to-moodboard",
+          "lookupName": "olko:pdf-to-moodboard",
+          "path": "plugins/olko-creative/skills/pdf-to-moodboard",
+          "description": "Import a supplied moodboard PDF into an editable, responsive website and verify the published photographs, sequence and credits against the source.",
+          "tags": ["pdf", "moodboard", "photography", "publishing"],
+          "adapters": [
+            "codex",
+            "claude",
+            "cursor",
+            "hermes"
+          ]
+        },
+        {
           "name": "editorial-moodboards",
           "lookupName": "olko:editorial-moodboards",
           "path": "plugins/olko-creative/skills/editorial-moodboards",
@@ -1798,6 +1811,19 @@
             "windsurf",
             "kiro",
             "grok",
+            "hermes"
+          ]
+        },
+        {
+          "name": "cloudflare-container-delivery",
+          "lookupName": "olko:cloudflare-container-delivery",
+          "path": "plugins/olko-web-ops/skills/cloudflare-container-delivery",
+          "description": "Deploy a Cloudflare Worker and its container from CI, verify the live image digest and public routes, and recover incomplete releases.",
+          "tags": ["cloudflare", "containers", "deployment", "ci"],
+          "adapters": [
+            "codex",
+            "claude",
+            "cursor",
             "hermes"
           ]
         },

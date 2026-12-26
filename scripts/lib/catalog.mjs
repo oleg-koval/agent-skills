@@ -45,13 +45,13 @@ export const PLUGIN_ASSIGNMENT = {
   },
   'olko-creative': {
     description: 'Creative and personal projects: photo galleries, music players, listings, wiki editing, product ad storyboards, and TikTok reach diagnosis.',
-    skills: ['gallery', 'editorial-moodboards', 'fill-music-player', 'music-to-plex', 'vinted-listing', 'marketplace-relist', 'product-ad-storyboard', 'tiktok-reach-diagnosis', 'wikipedia-uk-editor',
+    skills: ['gallery', 'pdf-to-moodboard', 'editorial-moodboards', 'fill-music-player', 'music-to-plex', 'vinted-listing', 'marketplace-relist', 'product-ad-storyboard', 'tiktok-reach-diagnosis', 'wikipedia-uk-editor',
              'shorts-animator', 'carousel-maker'],
   },
   'olko-web-ops': {
     description: 'Operate a website: WAF rules, search console audits, analytics bootstrap, docs indexes.',
     skills: ['cloudflare-block-countries', 'search-console-indexing-audit',
-             'docs-index-keeper', 'website-analytics-bootstrap', 'cloudflare-scheduled-job-migration', 'evidence-dashboards', 'grafana-live-query-check', 'isolated-restore-drill', 'legacy-architecture-guide'],
+             'docs-index-keeper', 'website-analytics-bootstrap', 'cloudflare-container-delivery', 'cloudflare-scheduled-job-migration', 'evidence-dashboards', 'grafana-live-query-check', 'isolated-restore-drill', 'legacy-architecture-guide'],
   },
   'olko-beautiful-evidence': {
     description: 'Create and review evidence displays across charts, images, diagrams, reports, and slides.',
