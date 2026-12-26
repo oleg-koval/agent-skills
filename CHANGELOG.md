@@ -1,3 +1,10 @@
+# [1.117.0](https://github.com/oleg-koval/agent-skills/compare/v1.116.1...v1.117.0) (2026-12-26)
+
+
+### ✨ Features
+
+* add PDF moodboard publishing and Cloudflare container delivery skills ([#302](https://github.com/oleg-koval/agent-skills/issues/302)) ([edf171a](https://github.com/oleg-koval/agent-skills/commit/edf171af9c6130d698b13000c3a7889b87217b1a))
+
 ## [1.116.1](https://github.com/oleg-koval/agent-skills/compare/v1.116.0...v1.116.1) (2026-12-26)
 
 
