@@ -1481,6 +1481,25 @@
           ]
         },
         {
+          "name": "editorial-moodboards",
+          "lookupName": "olko:editorial-moodboards",
+          "path": "plugins/olko-creative/skills/editorial-moodboards",
+          "description": "Create and revise image-led editorial moodboard PDFs with page-specific palettes. Use when planning visual direction or changing page colors while preserving photos, text, and layout.",
+          "tags": [
+            "moodboard",
+            "editorial",
+            "pdf",
+            "palette",
+            "visual-direction"
+          ],
+          "adapters": [
+            "codex",
+            "claude",
+            "cursor",
+            "hermes"
+          ]
+        },
+        {
           "name": "fill-music-player",
           "lookupName": "olko:fill-music-player",
           "path": "plugins/olko-creative/skills/fill-music-player",
