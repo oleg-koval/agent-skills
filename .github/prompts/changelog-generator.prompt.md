@@ -8,99 +8,97 @@ Use the olko:changelog-generator skill.
 
 # Changelog Generator
 
-This skill transforms technical git commits into polished, user-friendly changelogs that your customers and users will actually understand and appreciate.
+Write release notes that tell users what changed for them. The model can already
+rewrite commits in plain language. These rules cover what it tends to get wrong.
 
-## When to Use This Skill
+## 1. Find the range
 
-- Preparing release notes for a new version
-- Creating weekly or monthly product update summaries
-- Documenting changes for customers
-- Writing changelog entries for app store submissions
-- Generating update notifications
-- Creating internal release documentation
-- Maintaining a public changelog/product updates page
+Use the range or commits the user gives. Otherwise use everything since the last
+release tag on this branch:
 
-## What This Skill Does
-
-1. **Scans Git History**: Analyzes commits from a specific time period or between versions
-2. **Categorizes Changes**: Groups commits into logical categories (features, improvements, bug fixes, breaking changes, security)
-3. **Translates Technical → User-Friendly**: Converts developer commits into customer language
-4. **Formats Professionally**: Creates clean, structured changelog entries
-5. **Filters Noise**: Excludes internal commits (refactoring, tests, etc.)
-6. **Follows Best Practices**: Applies changelog guidelines and your brand voice
-
-## How to Use
-
-### Basic Usage
-
-From your project repository:
-
-```
-Create a changelog from commits since last release
+```bash
+git describe --tags --abbrev=0 --match 'v[0-9]*'
+git log <tag>..HEAD --no-merges --format='%h %s%n%b'
 ```
 
-```
-Generate changelog for all commits from the past week
-```
+For a stable release after prereleases, start from the last stable tag, not the
+last beta. Stable users never saw the betas. If there is no tag, ask for the range.
 
-```
-Create release notes for version 2.5.0
-```
+If the repo has a `CHANGELOG_STYLE.md`, follow it where it differs from this skill.
 
-### With Specific Date Range
+## 2. Check who owns CHANGELOG.md
 
-```
-Create a changelog for all commits between March 1 and March 15
-```
+Look for `@semantic-release/changelog` in the release config, or a similar tool
+such as release-please or changesets. If one exists, it owns `CHANGELOG.md`: do
+not edit the file. Put the notes in the reply for the GitHub release, store
+listing or announcement, and say why. Otherwise add the new version at the top
+and leave older entries unchanged.
 
-### With Custom Guidelines
+## 3. Decide what counts
 
-```
-Create a changelog for commits since v2.4.0, using my changelog
-guidelines from CHANGELOG_STYLE.md
-```
+Leave out:
+
+- Refactors, tests, CI, chores, dependency bumps and release commits. Keep a
+  dependency bump only if it fixes a security issue users were exposed to or
+  changes what they must install.
+- A commit and its revert when both are in the range. The net change is nothing.
+- A fix for something first added in the same range. Users never had that bug.
+  Describe only the finished feature.
+
+Merge several commits about one change into one entry. If a commit is too vague
+to describe, read its diff. If it is still unclear, list it under a question to
+the user, outside the notes. Never guess.
+
+## 4. Write the entry
+
+Use these sections in this order, and omit empty ones:
+
+1. **Breaking changes**: what stops working, who is affected, and what to do instead
+2. **Security**: who should update; no steps that would help an attacker
+3. **New**
+4. **Improved**
+5. **Fixed**
+
+- Write one line per change, starting with what the user can now do or will notice.
+- Leave out commit prefixes, scopes, hashes, file names and internal names.
+- Use a number only if a commit states it, and explain it in plain words: "Search
+  is about 4 times faster", not "p95 1200ms to 300ms".
+- For fixes, describe the symptom that is gone, not the cause.
+- No emoji, marketing adjectives or em dashes.
+- If nothing affects users, write one line saying so. Do not list internal work.
+
+## 5. Check before replying
+
+- Every entry traces to a commit in the range.
+- Every breaking change (`!` or `BREAKING CHANGE:`) appears, with its replacement
+  or an explicit note that none is given.
+- State the range you used outside the notes, unless the user asked for the notes only.
 
 ## Example
 
-**User**: "Create a changelog for commits from the past 7 days"
+Commits:
 
-**Output**:
-```markdown
-# Updates - Week of March 10, 2024
-
-## ✨ New Features
-
-- **Team Workspaces**: Create separate workspaces for different
-  projects. Invite team members and keep everything organized.
-
-- **Keyboard Shortcuts**: Press ? to see all available shortcuts.
-  Navigate faster without touching your mouse.
-
-## 🔧 Improvements
-
-- **Faster Sync**: Files now sync 2x faster across devices
-- **Better Search**: Search now includes file contents, not just titles
-
-## 🐛 Fixes
-
-- Fixed issue where large images wouldn't upload
-- Resolved timezone confusion in scheduled posts
-- Corrected notification badge count
+```
+feat(export)!: drop XLS export, use CSV instead
+feat(teams): add shared workspaces
+fix(teams): workspace list empty after creation
+perf(sync): batch writes, 40s to 20s
+chore(release): 2.3.0 [skip ci]
 ```
 
-**Inspired by:** Manik Aggarwal's use case from Lenny's Newsletter
+Notes:
 
-## Tips
+```markdown
+## 2.4.0
 
-- Run from your git repository root
-- Specify date ranges for focused changelogs
-- Use your CHANGELOG_STYLE.md for consistent formatting
-- Review and adjust the generated changelog before publishing
-- Save output directly to CHANGELOG.md
+### Breaking changes
+- Reports can no longer be exported as XLS. Export them as CSV instead.
 
-## Related Use Cases
+### New
+- Share a workspace with your team.
 
-- Creating GitHub release notes
-- Writing app store update descriptions
-- Generating email updates for users
-- Creating social media announcement posts
+### Improved
+- Sync takes about half the time.
+```
+
+The workspace fix is left out because workspaces are new in this release.
