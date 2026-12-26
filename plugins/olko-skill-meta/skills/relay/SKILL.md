@@ -112,5 +112,6 @@ claude-relay doctor --config ~/.claude-relay/relay.config.json
 
 Should show ✓ for both account slots. If a slot shows ✗, tell the user to run:
 ```bash
-claude-relay login <email>  # must have claude.ai open in browser as that account first
+# must have claude.ai open in browser as that account first
+claude-relay login <email> --config ~/.claude-relay/relay.config.json
 ```
