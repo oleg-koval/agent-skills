@@ -188,7 +188,7 @@ The repo generates `.grok-plugin/index.json` for structured plugin discovery.
 <details>
 <summary><b>Cursor</b></summary>
 
-Copy the relevant `SKILL.md` or adapter content into `.cursor/rules/`, or reference the full package directory from your Cursor rules.
+For self-contained skills, copy `SKILL.md` or adapter content into `.cursor/rules/`. For skills that reference templates or other supporting files (such as `editorial-moodboards`), keep the **full skill directory** together and reference its `SKILL.md` from your Cursor rules; copying only that file breaks the references.
 
 </details>
 
