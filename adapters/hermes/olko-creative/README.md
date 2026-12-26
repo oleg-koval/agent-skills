@@ -6,6 +6,7 @@ Run `./scripts/install-hermes-symlinks.sh` from the repository root to link thes
 into the active Hermes profile. The canonical packages are:
 
 - `plugins/olko-creative/skills/gallery/SKILL.md`
+- `plugins/olko-creative/skills/pdf-to-moodboard/SKILL.md`
 - `plugins/olko-creative/skills/editorial-moodboards/SKILL.md`
 - `plugins/olko-creative/skills/fill-music-player/SKILL.md`
 - `plugins/olko-creative/skills/music-to-plex/SKILL.md`

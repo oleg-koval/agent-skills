@@ -5,6 +5,7 @@
 Use the canonical skills directly:
 
 - `plugins/olko-creative/skills/gallery/SKILL.md`
+- `plugins/olko-creative/skills/pdf-to-moodboard/SKILL.md`
 - `plugins/olko-creative/skills/editorial-moodboards/SKILL.md`
 - `plugins/olko-creative/skills/fill-music-player/SKILL.md`
 - `plugins/olko-creative/skills/music-to-plex/SKILL.md`
