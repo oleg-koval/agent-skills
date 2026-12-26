@@ -9,6 +9,7 @@
 #   wiki.sh langlink <lang> <title> <target> title of the same topic in <target> wiki, if any
 #   wiki.sh search   <lang> <query> [n]      search article titles
 #   wiki.sh backlog  <category> [n]          list pages in a uk category (maintenance backlogs)
+#   wiki.sh sitelink <QID>                  current Ukrainian Wikipedia title on Wikidata
 #   wiki.sh info     <lang> <title>          length, last edit, categories, templates used
 #   wiki.sh tasks    <type> [n]              candidate articles for a newcomer task type
 set -eu
@@ -63,7 +64,7 @@ print(p['title'], r['revid'], r['timestamp'])"
 p=json.load(sys.stdin)['query']['pages'][0]
 if p.get('missing'): sys.exit('MISSING: '+p['title'])
 ll=p.get('langlinks')
-print(ll[0]['title'] if ll else 'NO EQUIVALENT: safe to create')"
+print(ll[0]['title'] if ll else 'NO LANGLINK: check Wikidata and Ukrainian title variants')"
     ;;
   search)
     api "$1" --data-urlencode "action=query" --data-urlencode "list=search" \
@@ -80,14 +81,32 @@ d=json.load(sys.stdin)
 if 'error' in d: sys.exit('NOT FOUND: '+d['error'].get('info',''))
 for m in d['query']['categorymembers']: print(m['title'])"
     ;;
+  sitelink)
+    case "${1:-}" in Q[1-9]*) ;; *) echo "Expected a QID" >&2; exit 1 ;; esac
+    case "${1#Q}" in *[!0-9]*) echo "Expected a QID" >&2; exit 1 ;; esac
+    curl -sfA "$UA" --get https://www.wikidata.org/w/api.php \
+        -d "action=wbgetentities&format=json&props=sitelinks&sitefilter=ukwiki&ids=$1" |
+      jqp "import json,sys
+data=json.load(sys.stdin)
+if 'error' in data: sys.exit(data['error'].get('info') or 'Wikidata API error')
+item, = data['entities'].values()
+if 'missing' in item: sys.exit('MISSING: $1')
+link=item['sitelinks'].get('ukwiki')
+print(link['title'] if link else 'NO UKWIKI SITELINK')"
+    ;;
   info)
+    props='info|categories|templates|pageprops'
+    if [ "$1" = uk ]; then props="$props|flagged"; fi
     api "$1" --data-urlencode "action=query" --data-urlencode "titles=$2" \
-        --data-urlencode "prop=info|categories|templates" --data-urlencode "cllimit=50" \
+        --data-urlencode "prop=$props" --data-urlencode "ppprop=wikibase_item" --data-urlencode "cllimit=50" \
         --data-urlencode "tllimit=50" --data-urlencode "redirects=1" |
       jqp "import json,sys
 p=json.load(sys.stdin)['query']['pages'][0]
 if p.get('missing'): sys.exit('MISSING: '+p['title'])
 print('title  :',p['title'])
+print('item   :',p.get('pageprops',{}).get('wikibase_item','unknown'))
+print('latest :',p.get('lastrevid'))
+print('stable :',p.get('flagged',{}).get('stable_revid','unknown'))
 print('length :',p.get('length'),'bytes')
 print('touched:',p.get('touched'))
 print('cats   :', ', '.join(c['title'] for c in p.get('categories',[])) or '(none)')
