@@ -57,7 +57,7 @@ run it, verify, post notes.
   The final response must retain this checklist with concrete proof values (final path, counts, Plex result, and note path). If a fallback bypasses the normal handler, say so explicitly and still keep the checklist.
 - **Never fabricate facts.** In DJ notes, if unsure of a musician/label/year, say less. Do not invent files, APIs, env vars, or NAS paths.
 - **Obsidian note voice and substance.** Notes must use the full enrichment standard in `references/music-note-blurb-order.md`: original WFMU / LDBK / Radio Brussels / classic-underground-radio energy, vivid sensory language, and juicy source-backed facts that make listeners curious and emotionally engaged. Include verified recording/release context, label/year, collaborators/producers, samples or scene links, unusual backstory, cultural impact, and concrete listening cues when available. Never imitate a named presenter, write generic promo copy, or pad the note with unsourced trivia. Run the replaceability test before saving: if the note would mostly work after swapping the album name, rewrite it.
-- **Obsidian vault path.** Write music notes to `/Users/olegkoval/Documents/opus/Music/`, the visible Music folder used by the existing notes (not `Documents/opus/Obsidian/Hermes/Music/`). Verify the exact note path by reading it back after writing.
+- **Obsidian vault path.** Write music notes to `~/Documents/opus/Music/`, the visible Music folder used by the existing notes (not `Documents/opus/Obsidian/Hermes/Music/`). Verify the exact note path by reading it back after writing.
 - **Secrets live in `~/.config/music-to-plex/.env`** (loaded automatically by
   `Config.load`), never in `config.toml`. If a check says "PLEX_TOKEN not set",
   fix the `.env`. See `references/plex-token-source.md`.
@@ -111,7 +111,7 @@ The background notifier posts these on its own, so **do not poll or re-run**:
 ```
 
 After "Ready", mirror the notes into the canonical visible Music vault at
-`/Users/olegkoval/Documents/opus/Music/` as a music note for that release
+`~/Documents/opus/Music/` as a music note for that release
 (append if it exists), artist note above album note, followed by DJ summary and
 source links. Read the exact file back before reporting the note complete. If
 the user asked for album art, save the release image as `cover.jpg` in the

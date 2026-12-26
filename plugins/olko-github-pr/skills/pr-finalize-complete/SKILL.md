@@ -9,7 +9,7 @@ description: >
   it is truly ready to merge, or when review tools show findings that may already be fixed.
 compatibility: Requires git and gh authenticated. Review-bot sweeps only cover bots actually installed on the repo.
 metadata:
-  version: "1.0"
+  version: "1.0.0"
 allowed-tools: Bash(gh:*) Bash(git:*)
 ---
 

@@ -31,7 +31,7 @@ today's note.
 
 ## Configuration
 
-- `VAULT_DAILY`: absolute path to the daily notes folder (e.g. `/Users/you/obsidian/vault/Lead/Daily`)
+- `VAULT_DAILY`: absolute path to the daily notes folder (e.g. `$HOME/obsidian/vault/Lead/Daily`)
 
 If not specified, infer from context or ask.
 
