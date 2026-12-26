@@ -198,7 +198,7 @@ merged.sort(key=lambda m: -len(m["items"]))
 
 lines = []
 lines.append("## %s" % repo_slug)
-lines.append("<!-- mined: %s -->" % datetime.date.today().isoformat())
+lines.append("<!-- mined: %s -->" % datetime.datetime.now(datetime.timezone.utc).date().isoformat())
 lines.append("")
 if not bot_comments:
     lines.append("No bot review comments in the newest %d review comment(s)." % len(comments))
