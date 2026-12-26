@@ -54,11 +54,13 @@ A single deliverable written to a scratch file and echoed in chat:
 
 When a newcomer task type is given, it **overrides** the state-based guess above. The per-type scope contract in `references/newcomer-tasks.md` is binding: an assigned type is a ceiling on what the edit may touch, not a floor.
 
-Resolve the title first: `scripts/wiki.sh` handles redirects. Never draft against the wrong title.
+Resolve redirects before drafting. For a new biography, establish the Ukrainian name from reliable Ukrainian sources and local usage. Search spelling variants and check each candidate with `check uk`. A missing language link alone cannot rule out duplicates. Use the verified Ukrainian title in the creation URL, even for a Latin-script edit link. If evidence conflicts, flag the ambiguity before offering a creation link.
 
 ### 2. Read before writing
 
 ```sh
+./scripts/wiki.sh info en "Title"         # source item ID; confirm identity or search Wikidata if missing
+./scripts/wiki.sh sitelink QID            # substitute that ID and check any ukwiki match before creation
 ./scripts/wiki.sh get uk "Тайтл"          # current wikitext
 ./scripts/wiki.sh get en "Title"          # source-language wikitext
 ./scripts/wiki.sh langlink en "Title" uk  # does a uk version already exist?
@@ -88,6 +90,8 @@ Scale to the subject: a person gets ~4–8 sourced sentences minimum, not two. U
 
 Run every item. Report failures rather than hiding them.
 
+- [ ] Use `$clarity` for reference editing when available. Edit sourced prose for direct, neutral Ukrainian and easy lookup. Skip personal interviews. Resolve conflicting claims against independent sources, document the choice outside the article and omit unsupported details.
+- [ ] Read the current `Вікіпедія:Патрулювання` and check its minimum requirements. Inspect a rendered preview when available: verify footnotes and reuse, template errors, visible categories, and internal link targets including disambiguation pages. Keep unpublished text local unless sharing is authorized. List any checks awaiting human preview.
 - [ ] Every non-obvious factual claim has an inline `<ref>`
 - [ ] No sentence is a translated copy of a copyrighted source
 - [ ] Every template used exists (checked, not assumed)
@@ -134,4 +138,8 @@ Then stop. Do not offer to save it.
 
 ## Verification
 
-The skill has done its job when the human can paste the output unchanged, and the resulting edit survives patrolling with no maintenance template added.
+Report draft readiness, publication, Wikidata linkage and patrol separately. After publication or a move:
+
+- On follow-up, run `./scripts/wiki.sh info uk "Published title"` and repeat `sitelink` for the expected item. Compare the resolved title and QID in both directions. Report mismatches or possible propagation delays without overwriting links. Inspect the live rendering against step 5.
+- Report the latest and stable revision IDs. Equal positive IDs confirm the current revision was patrolled. Different positive IDs mean newer edits await review. Missing data or API failures leave patrol unconfirmed. Never promise a review date.
+- Keep this skill read-only. A Wikidata change requires a separate explicit request, a verified target and account attribution. Never silently switch to a temporary account. After any authorized change, verify both directions again.
