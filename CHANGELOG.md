@@ -1,3 +1,16 @@
+# [1.118.0](https://github.com/oleg-koval/agent-skills/compare/v1.117.0...v1.118.0) (2026-12-26)
+
+
+### ✨ Features
+
+* **changelog-generator:** replace generic advice with concrete rules ([#305](https://github.com/oleg-koval/agent-skills/issues/305)) ([5a94c30](https://github.com/oleg-koval/agent-skills/commit/5a94c30674b1ceecfd6f7014985258cebccd0e36))
+
+
+### 🐛 Bug Fixes
+
+* **lekker-review:** stamp mined comment sections with the UTC date ([#303](https://github.com/oleg-koval/agent-skills/issues/303)) ([15efb82](https://github.com/oleg-koval/agent-skills/commit/15efb825fda45da654905f1e6eafe0a9140caf4a))
+* **skills:** correct defects found by the full skill scan ([#304](https://github.com/oleg-koval/agent-skills/issues/304)) ([9cf8416](https://github.com/oleg-koval/agent-skills/commit/9cf84168b7b4ee4b05e9a74ce43ed62bf58b7d38))
+
 # [1.117.0](https://github.com/oleg-koval/agent-skills/compare/v1.116.1...v1.117.0) (2026-12-26)
 
 
