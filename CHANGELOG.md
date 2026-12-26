@@ -1,3 +1,10 @@
+## [1.116.1](https://github.com/oleg-koval/agent-skills/compare/v1.116.0...v1.116.1) (2026-12-26)
+
+
+### 🚨 Tests
+
+* **relay:** add skill evaluation cases ([#301](https://github.com/oleg-koval/agent-skills/issues/301)) ([03ea16c](https://github.com/oleg-koval/agent-skills/commit/03ea16c9bf9630f1d703c820f68e858e687b3071))
+
 # [1.116.0](https://github.com/oleg-koval/agent-skills/compare/v1.115.1...v1.116.0) (2026-12-26)
 
 
