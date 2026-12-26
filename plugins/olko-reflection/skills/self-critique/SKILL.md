@@ -1,6 +1,6 @@
 ---
 name: self-critique
-description: Adversarially critique the text about to leave the session (or your last answer): a fresh critic agent re-verifies your claims against live sources and hunts for what you missed, you revise, report the open problems that matter, and turn each caught error into a durable rule with a fire counter.
+description: Adversarially critique the text about to leave the session (or your last answer). A fresh critic agent re-verifies your claims against live sources and hunts for what you missed, you revise, report the open problems that matter, and turn each caught error into a durable rule with a fire counter.
 license: MIT
 compatibility: Codex, Claude Code, Cursor, and other Agent Skills compatible tools.
 metadata:

@@ -1,32 +1,19 @@
 ---
 name: lekker-review
 description: >
-  FAANG-quality PR code review, adaptable to any team. Checks out the branch in an
-  isolated worktree, gathers context from your issue tracker, chat, docs, CI
-  checks, and (optionally) production monitoring, runs 5 parallel specialized
-  review agents (quality/implementation/simplification/conventions/test-quality),
-  verifies every verdict-affecting finding against the diff, then outputs a single unified markdown
-  review: file + risk + bad code + why it's wrong + fix, ready to paste directly
-  into GitHub. Saves every review to ~/code-reviews/*.md. Covers business logic,
-  scalability, complexity, data integrity, security, integration contracts, error
-  handling, and migration safety. Critical findings come with PROOF: a prover
-  agent writes a failing test in the worktree demonstrating each bug, and fix
-  mode later re-runs it to show the fix flips it green. Every review also
-  publishes a private living artifact page whose URL stays stable across
-  re-reviews, so the author watches findings close commit by commit.
-  With --fix (or an accepted offer) it verifies and commits eligible findings.
-  Open-PR pushes need confirmation; merged-PR `--fix` requests a follow-up PR.
-  Also reviews a LOCAL BRANCH BEFORE IT IS PUSHED (`/lekker-review branch
-  --fix`): same agents, same fixes, against the merge-base with the branch the
-  PR would target, with no PR and no network round trip. Running it pre-push is
-  how you stop paying bot reviewers like Greptile/CodeRabbit to find what this
-  skill finds for free, so branch mode defaults to --fix and offers to open the
-  PR when it is done.
-  Use when the user says "review this PR", "lekker review", "check this PR",
-  "do a code review on PR #N", "review and fix this PR", "apply the review
-  fixes", "review my branch", "review before push", "check this before I open
-  the PR", provides a GitHub PR URL, or asks for a pull request review in any
-  form.
+  FAANG-quality PR code review, adaptable to any team. Use when the user says
+  "review this PR", "lekker review", "check this PR", "do a code review on PR #N",
+  "review and fix this PR", "apply the review fixes", "review my branch",
+  "review before push", "check this before I open the PR", provides a GitHub PR
+  URL, or asks for a pull request review in any form. Works in an isolated
+  worktree, gathers context, runs 5 parallel specialized review agents, verifies
+  findings against the diff, and outputs one markdown review: file, risk, bad
+  code, why it is wrong, fix. Proves Critical bugs with a failing test. Saves
+  reviews to ~/code-reviews/*.md and publishes a private living artifact page.
+  With --fix it verifies and commits eligible findings; open-PR pushes need
+  confirmation and merged PRs get a follow-up PR. Also reviews a local branch
+  before it is pushed (`/lekker-review branch`), where --fix is the default and
+  it offers to open the PR when done.
 license: MIT
 allowed-tools: Bash, Read, Write, Edit, Agent, Workflow, AskUserQuestion, Artifact, spawn_agent, wait_agent, followup_task, send_message, interrupt_agent, list_agents
 compatibility: >

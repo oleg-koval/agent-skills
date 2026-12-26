@@ -96,7 +96,7 @@ run as few commands as possible, and none that can throw.
 `$B upload` refuses any file outside `/private/tmp` or the current repo:
 
 ```
-Path must be within: /private/tmp, /Users/.../some-other-repo
+Path must be within: /private/tmp, <path to some other repo>
 ```
 
 Note it validates against the shell's *current* directory, which may be a

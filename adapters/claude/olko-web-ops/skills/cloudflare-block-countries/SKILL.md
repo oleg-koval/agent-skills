@@ -22,7 +22,7 @@ Block traffic from specific countries using Cloudflare WAF Custom Rules and the 
 
 ## Prerequisites
 
-- Cloudflare API Token with `Zone:Rulesets:Edit` permission
+- Cloudflare API Token with `Zone:Rulesets:Edit` permission, exported as `CLOUDFLARE_API_TOKEN`. Never paste the token into a command or file.
 - Zone ID for the target domain
 - `curl` and `jq` installed
 
@@ -33,7 +33,7 @@ Block traffic from specific countries using Cloudflare WAF Custom Rules and the 
 ```bash
 curl -s -X GET \
   "https://api.cloudflare.com/client/v4/zones?account.id=YOUR_ACCOUNT_ID&status=active" \
-  -H "Authorization: Bearer YOUR_API_TOKEN" \
+  -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
   -H "Content-Type: application/json" | jq '.result[] | {name: .name, id: .id}'
 ```
 
@@ -42,7 +42,7 @@ curl -s -X GET \
 ```bash
 curl -s -X GET \
   "https://api.cloudflare.com/client/v4/zones/YOUR_ZONE_ID/rulesets" \
-  -H "Authorization: Bearer YOUR_API_TOKEN" \
+  -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
   -H "Content-Type: application/json" | \
   jq '.result[] | select(.phase == "http_request_firewall_custom")'
 ```
@@ -54,7 +54,7 @@ If the output is empty: no existing ruleset. Go to **3a**. If a ruleset exists, 
 ```bash
 curl -s -X POST \
   "https://api.cloudflare.com/client/v4/zones/YOUR_ZONE_ID/rulesets" \
-  -H "Authorization: Bearer YOUR_API_TOKEN" \
+  -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
   -H "Content-Type: application/json" \
   --data '{
     "name": "default",
@@ -77,7 +77,7 @@ curl -s -X POST \
 ```bash
 curl -s -X PUT \
   "https://api.cloudflare.com/client/v4/zones/YOUR_ZONE_ID/rulesets/RULESET_ID" \
-  -H "Authorization: Bearer YOUR_API_TOKEN" \
+  -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
   -H "Content-Type: application/json" \
   --data '{
     "description": "WAF Custom Rules",
@@ -97,7 +97,7 @@ curl -s -X PUT \
 ```bash
 curl -s -X GET \
   "https://api.cloudflare.com/client/v4/zones/YOUR_ZONE_ID/rulesets/RULESET_ID" \
-  -H "Authorization: Bearer YOUR_API_TOKEN" \
+  -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
   -H "Content-Type: application/json" | jq '.result.rules'
 ```
 
@@ -133,7 +133,7 @@ To apply the same block rule across multiple zones:
 
 ```bash
 #!/usr/bin/env bash
-API_TOKEN="YOUR_API_TOKEN"
+API_TOKEN="${CLOUDFLARE_API_TOKEN:?set CLOUDFLARE_API_TOKEN first}"
 ZONES=("ZONE_ID_1" "ZONE_ID_2" "ZONE_ID_3")
 EXPRESSION='(ip.src.country in {"RU" "BY" "IR" "KP"})'
 

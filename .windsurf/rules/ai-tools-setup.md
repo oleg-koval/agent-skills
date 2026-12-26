@@ -207,7 +207,7 @@ chmod +x ~/ai-tools-digest.sh
 Then set up a weekly launchd job (macOS):
 
 ```bash
-cat > ~/Library/LaunchAgents/com.oleg.ai-tools-digest.plist << 'EOF'
+cat > ~/Library/LaunchAgents/com.oleg.ai-tools-digest.plist << EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -217,7 +217,7 @@ cat > ~/Library/LaunchAgents/com.oleg.ai-tools-digest.plist << 'EOF'
   <key>ProgramArguments</key>
   <array>
     <string>/bin/bash</string>
-    <string>/Users/oleg.koval/ai-tools-digest.sh</string>
+    <string>$HOME/ai-tools-digest.sh</string>
   </array>
   <key>StartCalendarInterval</key>
   <dict>

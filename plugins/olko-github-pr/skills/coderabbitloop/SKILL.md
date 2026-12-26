@@ -9,7 +9,7 @@ description: >
   CodeRabbit" / "resolve CodeRabbit comments".
 compatibility: Requires git and gh (GitHub CLI) authenticated, with the CodeRabbit GitHub App installed on the repo.
 metadata:
-  version: "1.2"
+  version: "1.2.0"
 allowed-tools: Bash(gh:*) Bash(git:*)
 ---
 
