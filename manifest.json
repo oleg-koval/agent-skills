@@ -1,0 +1,12 @@
+{
+  "before": "2d2d33b48f1dc5cfe2c6f74d6f64bbbdc83d329a",
+  "after": "02436f476f168f2aea4dc1426202a64264c91a1f",
+  "parts": [
+    {
+      "name": "Desktop terminal summary template",
+      "desktop_before": "before.png",
+      "desktop_after": "after.png",
+      "mobile_applicable": false
+    }
+  ]
+}
