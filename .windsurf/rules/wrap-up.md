@@ -115,32 +115,34 @@ When unsure, choose `keep open` and say what evidence would settle it. Never rep
 
 - Keep unfinished work in this chat. Recommend compaction when useful context is large. Finish authorized steps first. For a blocker, give the next action and ask only for a necessary decision. Skip the optional menu.
 - Once delivery is verified and the chat can close, prepare a short handoff for the best distinct follow-up. Include workspace, goal, verified evidence, first action and success check. Omit speculative work and duplicates.
-- Before the final reply, open one native choice dialog in interactive sessions (in Codex use `request_user_input_async` when available). A chat launcher is optional. Offer only applicable actions with concrete names, recommended first, plus **Close here**. Skip the dialog if close is the only option.
+- Show the verdict, outcome, evidence and next owner from step 7 **before** asking anything. Use a visible progress message or put the summary in the question if necessary. Keep the final report self-contained.
+- For a required decision show only the blocking question and its real options. For verified delivery offer one optional single-select menu with concrete actions, recommended first, plus **Finish without follow-up**. Skip it when finish is the only choice.
+- Use only a picker exposed in this interactive session. Prefer Codex `request_user_input_async` or `request_user_input`, Claude Code `AskUserQuestion`, or a registered choice tool in Goose, Pi or another host. In Pi prefer `wrap_up_choice` when loaded. A null result means dismissed. Never simulate buttons or run a nested terminal prompt.
+- Without a picker, print numbered choices with “Reply with a number or label” before the receipt. Accept only an unambiguous reply to the current menu. Never repeat a dismissed picker. Skip prompts entirely when unattended.
   - **Start next task — <goal>** opens one fresh chat in the verified workspace with the handoff. If launch is unavailable, offer **Show handoff — <goal>**. On selection, print the copy-ready handoff and point to New chat (Codex CLI `/new`).
   - **Create skill — <name>** or **Extend skill — <name>** acts on the single suggestion. Only an explicit selection or direct request authorizes that work. Preserve any further approval requirements.
-  - **Close here** ends without further action.
+  - **Finish without follow-up** leaves the session untouched.
 - Act only on an explicit selection. Give the user time to answer. A default, silence or dismissal authorizes nothing. If the dialog is unavailable, unattended or unanswered, include the copy-ready handoff for any identified next task and point to New chat (Codex CLI `/new`). Report a launch only when confirmed. On launch failure, provide the handoff instead of retrying blindly.
 
 ## 7. Handoff
 
 Use the report below, keeping it brief for a small change and adding detail only where evidence or risk warrants it. State what was executed and what still needs confirmation. If a PR is appropriate, draft its motivation, changes, testing evidence, rollout and rollback considerations, and reviewer notes; do not publish it without authorization. Suggest a conventional commit message without committing.
 
-Open with a three-line ASCII frame in a fenced `text` block. Replace `<verdict>` with `CAN CLOSE` or `KEEP OPEN` according to step 6. Put one space on each side of the label and use one `-` per character between the `+` corners. Size the frame to the label only. Leave a blank line after the frame, then give the reason and the rest of the report.
+Open with this compact terminal summary. Use `✓` for verified completion, `!` for a blocker or `…` for pending work. Replace the verdict with CAN CLOSE or KEEP OPEN. On the next line use You, Agent, or Waiting for <service> with the exact action or event, or “No action needed.” Keep links outside the fence. Use plain ASCII equivalents if needed, never ANSI escapes. Preserve every required host receipt field below the summary.
 
 ````markdown
 ```text
-+---------------------+
-| WRAP-UP / <verdict> |
-+---------------------+
+✓ WRAP-UP ── <verdict>
+  <outcome and strongest evidence>
+→ <owner and action>
 ```
 
-<one plain sentence: why, and for keep open, the first thing to do>
 Skill suggestion: <Use name, Create name, Extend name and why, or None>
 
 **To do, in priority order**
 1. [agent | you] <action>: <why, in a few words>. Done when <check>. <link if any>
 2. ...
-<or "Nothing left to do.">
+<omit this entire section when empty>
 
 **Objective**
 <original task and acceptance criteria, each marked completed / partially completed / intentionally deferred / blocked / unknown; use unknown when evidence is unavailable>
@@ -152,13 +154,7 @@ Skill suggestion: <Use name, Create name, Extend name and why, or None>
 - <file or area>: <what changed and why>
 
 **Checks**
-| Check | Result | Notes |
-|---|---|---|
-| Formatter | pass/fail/skipped/not applicable | <command and evidence or reason> |
-| Lint | pass/fail/skipped/not applicable | ... |
-| Typecheck | pass/fail/skipped/not applicable | ... |
-| Unit / integration tests | pass/fail/skipped/not applicable | ... |
-| Build / project validation | pass/fail/skipped/not applicable | ... |
+<one short line per applicable check with result, command and evidence or skip reason. Omit empty sections unless the host requires them.>
 
 **Delivery**
 - Local commit: <SHA or not applicable>
