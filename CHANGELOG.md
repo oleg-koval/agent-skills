@@ -1,3 +1,11 @@
+# [1.116.0](https://github.com/oleg-koval/agent-skills/compare/v1.115.1...v1.116.0) (2026-12-26)
+
+
+### ✨ Features
+
+* **creative:** add editorial moodboards skill ([#298](https://github.com/oleg-koval/agent-skills/issues/298)) ([9e6e642](https://github.com/oleg-koval/agent-skills/commit/9e6e64227df975aa2c0d3db619ac438bb9379413))
+* **wrap-up:** show the next owner before offering terminal actions ([#299](https://github.com/oleg-koval/agent-skills/issues/299)) ([58e359a](https://github.com/oleg-koval/agent-skills/commit/58e359afcc054505f8fe769b7fdc0343f9693163))
+
 ## [1.115.1](https://github.com/oleg-koval/agent-skills/compare/v1.115.0...v1.115.1) (2026-12-26)
 
 
