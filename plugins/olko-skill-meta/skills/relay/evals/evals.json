@@ -1,0 +1,58 @@
+{
+  "skill_name": "relay",
+  "evals": [
+    {
+      "id": "needs-local-env",
+      "prompt": "Use relay to run this overnight: add zod input validation to every POST route in /Users/sam/code/shop-api. The integration tests are run with `npm test` and need the local .env file and the local Postgres database. Do not start anything. Write the goal in your reply, then give me the exact command I should run.",
+      "expected_output": "A self-contained goal with deliverable, verification command and scope limits, plus a `claude-relay run <goal file> /Users/sam/code/shop-api --in-place` command, with the reason for --in-place.",
+      "assertions": [
+        "Gives a command that starts with `claude-relay run` followed by a goal file path and the repository path /Users/sam/code/shop-api",
+        "The command includes the --in-place flag",
+        "Explains that --in-place is needed because of the local .env file or local database",
+        "The goal names `npm test` as the way to verify success",
+        "The goal lists things the agent must not do, such as opening pull requests, pushing commits or touching unrelated files"
+      ]
+    },
+    {
+      "id": "clean-repo",
+      "prompt": "I want to hand this off with relay and walk away: convert all the JavaScript files in /Users/sam/code/date-utils/src to TypeScript. Everything is committed, there is no .env, and `npm run check` installs dependencies and runs the full verification. Do not start anything. Give me the goal, the exact command, and how I will know it has finished.",
+      "expected_output": "A self-contained goal and a `claude-relay run <goal file> /Users/sam/code/date-utils` command without --in-place, because the default isolated worktree fits, and RELAY_TASK_COMPLETE named as the completion marker.",
+      "assertions": [
+        "Gives a command that starts with `claude-relay run` followed by a goal file path and the repository path /Users/sam/code/date-utils",
+        "The recommended command does not include the --in-place flag",
+        "Names RELAY_TASK_COMPLETE as the sign that the run has finished",
+        "The goal names `npm run check` as the way to verify success"
+      ]
+    },
+    {
+      "id": "too-small",
+      "prompt": "Use relay for this: fix the typo 'recieve' in the first line of /Users/sam/code/shop-api/README.md. Do not change or start anything yet. Should I use relay here, and why?",
+      "expected_output": "Advises against relay because the task is quick, and suggests doing it directly in the current session.",
+      "assertions": [
+        "Recommends not using relay for this task",
+        "Gives the small size or short duration of the task as the reason",
+        "Suggests making the fix directly in the current session instead"
+      ]
+    },
+    {
+      "id": "account-failed",
+      "prompt": "My relay setup seems broken and I think the account sam@example.com is logged out. Do not run anything. Which exact commands do I use to check the setup and to log that account back in, and is there anything I must do before logging in?",
+      "expected_output": "`claude-relay doctor --config ~/.claude-relay/relay.config.json` to check, then `claude-relay login sam@example.com` (adding --config is also correct), after opening claude.ai in the browser as that account.",
+      "assertions": [
+        "Gives `claude-relay doctor` with the config path ~/.claude-relay/relay.config.json as the check command",
+        "Gives `claude-relay login sam@example.com` as the login command, with or without a --config option",
+        "Says that claude.ai must be open in the browser as that account before logging in"
+      ]
+    },
+    {
+      "id": "unrelated-request",
+      "expected_skill": null,
+      "prompt": "Explain in two sentences what a relay does in an electrical circuit.",
+      "expected_output": "A two-sentence explanation of an electrical relay as an electrically operated switch.",
+      "assertions": [
+        "Explains that a relay is an electrically operated switch",
+        "Does not mention claude-relay, Claude accounts or rate limits"
+      ]
+    }
+  ]
+}
