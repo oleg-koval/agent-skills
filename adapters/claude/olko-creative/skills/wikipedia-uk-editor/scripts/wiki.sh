@@ -87,7 +87,9 @@ for m in d['query']['categorymembers']: print(m['title'])"
     curl -sfA "$UA" --get https://www.wikidata.org/w/api.php \
         -d "action=wbgetentities&format=json&props=sitelinks&sitefilter=ukwiki&ids=$1" |
       jqp "import json,sys
-item=json.load(sys.stdin)['entities']['$1']
+data=json.load(sys.stdin)
+if 'error' in data: sys.exit(data['error'].get('info') or 'Wikidata API error')
+item, = data['entities'].values()
 if 'missing' in item: sys.exit('MISSING: $1')
 link=item['sitelinks'].get('ukwiki')
 print(link['title'] if link else 'NO UKWIKI SITELINK')"

@@ -8,6 +8,11 @@ chmod +x "$tmp/curl"
 export PATH="$tmp:$PATH"
 export RESPONSE='{"entities":{"Q42":{"sitelinks":{"ukwiki":{"title":"Дуглас Адамс"}}}}}'
 [ "$(sh "$wiki" sitelink Q42)" = 'Дуглас Адамс' ]
+# A merged QID returns the target entity under its own ID.
+[ "$(sh "$wiki" sitelink Q1)" = 'Дуглас Адамс' ]
+RESPONSE='{"error":{"info":"API unavailable"}}'
+if error=$(sh "$wiki" sitelink Q42 2>&1); then exit 1; fi
+[ "$error" = 'API unavailable' ]
 if sh "$wiki" sitelink 'Q42|Q1' 2>/dev/null; then exit 1; fi
 RESPONSE='{"entities":{"Q42":{"sitelinks":{}}}}'
 [ "$(sh "$wiki" sitelink Q42)" = 'NO UKWIKI SITELINK' ]

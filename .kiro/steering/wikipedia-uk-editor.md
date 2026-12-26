@@ -130,5 +130,6 @@ Then stop. Do not offer to save it.
 Report draft readiness, publication, Wikidata linkage and patrol separately. After publication or a move:
 
 - On follow-up, run `./scripts/wiki.sh info uk "Published title"` and repeat `sitelink` for the expected item. Compare the resolved title and QID in both directions. Report mismatches or possible propagation delays without overwriting links. Inspect the live rendering against step 5.
+- Compare the live content or revision history with the submitted edit before reporting publication. If the edit was reverted, report the revert. If you cannot verify that the changes remain, mark publication unconfirmed.
 - Report the latest and stable revision IDs. Equal positive IDs confirm the current revision was patrolled. Different positive IDs mean newer edits await review. Missing data or API failures leave patrol unconfirmed. Never promise a review date.
 - Keep this skill read-only. A Wikidata change requires a separate explicit request, a verified target and account attribution. Never silently switch to a temporary account. After any authorized change, verify both directions again.
