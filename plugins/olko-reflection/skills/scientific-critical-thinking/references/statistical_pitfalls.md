@@ -357,7 +357,11 @@ whether the interval excludes effects important to the scientific decision.
 ### Pitfall 28: Overlapping CIs = No Difference
 **Problem:** Assuming overlapping confidence intervals mean no significant difference.
 
-**Reality:** Overlapping CIs are less stringent than difference tests. Two CIs can overlap while the difference between groups is significant.
+**Reality:** Requiring non-overlapping individual 95% CIs is more stringent than
+testing the difference directly in this setting. For independent estimates of 0
+and 3 with standard errors of 1, the individual normal-approximation 95% CIs
+[-1.96, 1.96] and [1.04, 4.96] overlap, but the 95% CI for the difference
+(3 minus 0) is approximately [0.23, 5.77].
 
 **Guideline:** Estimate the contrast and its interval directly, accounting for covariance.
 Neither overlap heuristic substitutes for that calculation.

@@ -2,7 +2,7 @@
 name: scientific-critical-thinking
 description: "Evaluate scientific claims and evidence quality: experimental design validity, biases and confounders, statistical interpretation, and evidence grading with GRADE and Cochrane Risk of Bias. Use when appraising a paper, checking whether data support a claim, or planning a rigorous study."
 license: MIT
-allowed-tools: Read, Write, Edit
+allowed-tools: Read
 compatibility: Codex, Claude Code, Cursor, and other Agent Skills compatible tools. Works offline and needs no API keys.
 metadata:
   author: K-Dense Inc.

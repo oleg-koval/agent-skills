@@ -143,8 +143,8 @@ Framework versions and primary guidance: [review_sources.md](review_sources.md).
   - Random number tables
   - Coin flips (for very small studies)
 - [ ] **Allocation concealment:**
-  - Sequence generated before recruitment
-  - Allocation hidden until after enrollment
+  - Keep the next assignment hidden and unpredictable until enrollment is complete.
+    Centrally allocated adaptive trials need not generate a sequence in advance.
   - Secure centralized allocation, or sequentially numbered opaque sealed envelopes
     with safeguards preventing anticipation or tampering
 - [ ] **Stratified randomization:**
