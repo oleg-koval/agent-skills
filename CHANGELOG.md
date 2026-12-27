@@ -1,3 +1,10 @@
+## [1.122.3](https://github.com/oleg-koval/agent-skills/compare/v1.122.2...v1.122.3) (2026-12-27)
+
+
+### 🐛 Bug Fixes
+
+* repair dead links and declare script capabilities in skills ([#316](https://github.com/oleg-koval/agent-skills/issues/316)) ([703fdfa](https://github.com/oleg-koval/agent-skills/commit/703fdfa93ccd6c58d5f864287f25632883f3e5dc))
+
 ## [1.122.2](https://github.com/oleg-koval/agent-skills/compare/v1.122.1...v1.122.2) (2026-12-27)
 
 
