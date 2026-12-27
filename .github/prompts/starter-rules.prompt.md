@@ -47,7 +47,7 @@ Do not use for repos outside the `oleg-koval` namespace unless they explicitly r
 
 ## Reference
 
-Full rule details: [`RULES.md`](./RULES.md)
+Full rule details: [`RULES.md`](https://github.com/oleg-koval/starters/blob/main/RULES.md)
 
 Architecture options and future starters: `RULES.md §3`
 

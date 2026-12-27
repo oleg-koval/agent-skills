@@ -4,6 +4,8 @@ description: Use when someone wants Instagram or LinkedIn carousel slides from a
 license: MIT
 allowed-tools: Bash, Read, Write, Edit
 compatibility: Codex, Claude Code, Hermes Agent, Cursor, GitHub Copilot, Windsurf, Kiro, and other Agent Skills compatible tools. Needs Node 22.18+ and Chrome; ffmpeg for the contact sheet. The illustration library needs the shorts-animator skill installed alongside.
+permissions:
+  - env
 metadata:
   targets: [_source-only]
   author: Oleg Koval

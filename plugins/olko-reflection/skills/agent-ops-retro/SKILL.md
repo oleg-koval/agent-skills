@@ -13,6 +13,8 @@ description: >
 license: MIT
 allowed-tools: Bash, Read, Write, Grep, Glob, Agent
 compatibility: Claude Code. Reads ~/.claude transcripts and local report files, so it does not run on hosts without them.
+permissions:
+  - env
 metadata:
   author: Oleg Koval
   targets: [_source-only]
