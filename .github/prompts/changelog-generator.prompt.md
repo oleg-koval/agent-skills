@@ -30,9 +30,12 @@ If the repo has a `CHANGELOG_STYLE.md`, follow it where it differs from this ski
 
 Look for `@semantic-release/changelog` in the release config, or a similar tool
 such as release-please or changesets. If one exists, it owns `CHANGELOG.md`: do
-not edit the file. Put the notes in the reply for the GitHub release, store
-listing or announcement, and say why. Otherwise add the new version at the top
-and leave older entries unchanged.
+not edit the file, and say why. Put the notes in the reply and always name where
+to publish them: the GitHub release by default, or the store listing or
+announcement if that is what the user is writing. Suggesting changes to the
+generator config does not replace this.
+
+Otherwise add the new version at the top and leave older entries unchanged.
 
 ## 3. Decide what counts
 
