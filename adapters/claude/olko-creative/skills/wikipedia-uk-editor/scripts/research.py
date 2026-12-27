@@ -22,6 +22,7 @@ def candidates(terms):
     if not terms or not all(term.strip() for term in terms):
         sys.exit("Expected names or Pid=value")
     found = set()
+    titles = []
     for term in dict.fromkeys(terms):
         if re.fullmatch(r"P[1-9][0-9]*=[A-Za-z0-9_./:-]+", term):
             hits = fetch("www.wikidata", action="query", list="search", srnamespace=0,
@@ -32,11 +33,13 @@ def candidates(terms):
             hits = fetch("www.wikidata", action="wbsearchentities", language=language,
                          search=term, limit=10)["search"]
             ids = [hit["id"] for hit in hits]
-            if language == "uk":
-                items = fetch("www.wikidata", action="wbgetentities", sites="ukwiki",
-                              titles=term, props="info")["entities"]
-                ids.extend(key for key in items if key.startswith("Q"))
+            if "|" not in term:
+                titles.append(term)
         found.update(ids)
+    for start in range(0, len(titles), 50):
+        items = fetch("www.wikidata", action="wbgetentities", sites="ukwiki",
+                      titles="|".join(titles[start:start+50]), props="info")["entities"]
+        found.update(key for key in items if key.startswith("Q"))
     return found
 
 
@@ -108,6 +111,8 @@ ua, command, *args = sys.argv[1:]
 if command == "duplicates" and not args:
     sys.exit("Expected a QID")
 if command == "backlinks":
+    if len(args) != 2:
+        sys.exit("Usage: backlinks LANG TITLE")
     lang, title = args
     if not re.fullmatch("[a-z][a-z0-9-]*", lang):
         sys.exit("Invalid language")
@@ -129,11 +134,14 @@ elif command == "duplicates":
     names = [v["value"] for v in item["labels"].values()]
     names.extend(v["value"] for group in item["aliases"].values() for v in group)
     matches = sorted(candidates(names[:6] + identifiers(item)[:4] + args[1:]) - {item["id"]})
-    print("Possible matches for human review:", len(matches))
+    resolved = {}
     for start in range(0, len(matches), 50):
         for other in entities(matches[start:start+50]):
             if other["id"] != item["id"]:
-                describe(other)
+                resolved[other["id"]] = other
+    print("Possible matches for human review:", len(resolved))
+    for other in resolved.values():
+        describe(other)
 elif command == "verify":
     if len(args) != 3 or args[0] != "uk" or "|" in args[1]:
         sys.exit("Usage: verify uk TITLE QID")
