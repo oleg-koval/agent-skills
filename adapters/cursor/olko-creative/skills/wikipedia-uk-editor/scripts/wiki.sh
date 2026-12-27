@@ -73,6 +73,9 @@ print(ll[0]['title'] if ll else 'NO LANGLINK: check Wikidata and Ukrainian title
 for r in json.load(sys.stdin)['query']['search']:
     print(f\"{r['size']:>8}B  {r['title']}\")"
     ;;
+  backlinks)
+    python3 "$(dirname "$0")/research.py" "$UA" "$cmd" "$@"
+    ;;
   backlog)
     api uk --data-urlencode "action=query" --data-urlencode "list=categorymembers" \
         --data-urlencode "cmtitle=$1" --data-urlencode "cmlimit=${2:-20}" |

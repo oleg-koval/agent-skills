@@ -24,3 +24,6 @@ done
 RESPONSE='{"query":{"pages":[{"title":"Test","lastrevid":8}]}}'
 sh "$wiki" info uk Test | grep -Fxq 'stable : unknown'
 sh "$wiki" langlink en Test uk | grep -q '^NO LANGLINK:'
+RESPONSE='{"query":{"backlinks":[{"title":"Аллен Стіл"},{"title":"Вільям Егглстон"}]}}'
+[ "$(sh "$wiki" backlinks uk "The Webb School")" = "$(printf 'Аллен Стіл\nВільям Егглстон')" ]
+if sh "$wiki" backlinks 'uk/other' Test 2>/dev/null; then exit 1; fi
