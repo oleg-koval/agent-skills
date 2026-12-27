@@ -51,7 +51,7 @@ jobs:
           for evals in plugins/*/skills/*/evals/evals.json; do
             dir=${evals%/evals/evals.json}
             if [ -n "$PR" ]; then
-              grep -qF "$dir/" "$RUNNER_TEMP/changed" || continue
+              grep -q "^$dir/" "$RUNNER_TEMP/changed" || continue
             elif [ "$SKILL" != all ] && [ "$SKILL" != "${dir##*/}" ]; then
               continue
             fi
