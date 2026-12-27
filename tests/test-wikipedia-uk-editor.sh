@@ -27,3 +27,7 @@ sh "$wiki" langlink en Test uk | grep -q '^NO LANGLINK:'
 RESPONSE='{"query":{"backlinks":[{"title":"Аллен Стіл"},{"title":"Вільям Егглстон"}]}}'
 [ "$(sh "$wiki" backlinks uk "The Webb School")" = "$(printf 'Аллен Стіл\nВільям Егглстон')" ]
 if sh "$wiki" backlinks 'uk/other' Test 2>/dev/null; then exit 1; fi
+RESPONSE='{"search":[{"id":"Q137899122"},{"id":"Q135358437"}],"entities":{"Q135358437":{}},"query":{"search":[{"title":"Q135358437"}]}}'
+[ "$(sh "$wiki" candidates "Дар'я Бірюк" "Dasha Biriuk" P12338=301163)" = "$(printf 'Q135358437\nQ137899122')" ]
+RESPONSE='{"error":{"info":"rate limited"}}'
+if sh "$wiki" candidates "Dasha Biriuk" 2>/dev/null; then exit 1; fi

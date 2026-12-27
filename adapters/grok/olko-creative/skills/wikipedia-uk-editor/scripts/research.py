@@ -17,6 +17,28 @@ def fetch(host, **params):
     return data
 
 
+def candidates(terms):
+    if not terms or not all(term.strip() for term in terms):
+        sys.exit("Expected names or Pid=value")
+    found = set()
+    for term in dict.fromkeys(terms):
+        if re.fullmatch(r"P[1-9][0-9]*=[A-Za-z0-9_./:-]+", term):
+            hits = fetch("www.wikidata", action="query", list="search", srnamespace=0,
+                         srsearch="haswbstatement:" + term, srlimit=10)["query"]["search"]
+            ids = [hit["title"] for hit in hits]
+        else:
+            language = "uk" if re.search("[А-Яа-яІіЇїЄєҐґ]", term) else "en"
+            hits = fetch("www.wikidata", action="wbsearchentities", language=language,
+                         search=term, limit=10)["search"]
+            ids = [hit["id"] for hit in hits]
+            if language == "uk":
+                items = fetch("www.wikidata", action="wbgetentities", sites="ukwiki",
+                              titles=term, props="info")["entities"]
+                ids.extend(key for key in items if key.startswith("Q"))
+        found.update(ids)
+    return found
+
+
 ua, command, *args = sys.argv[1:]
 if command == "backlinks":
     lang, title = args
@@ -31,3 +53,6 @@ if command == "backlinks":
         continuation = result.get("continue")
         if not continuation:
             break
+elif command == "candidates":
+    matches = candidates(args)
+    print("\n".join(sorted(matches)) or "No candidates found. Try other spellings and identifiers.")

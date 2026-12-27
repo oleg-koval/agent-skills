@@ -73,7 +73,7 @@ print(ll[0]['title'] if ll else 'NO LANGLINK: check Wikidata and Ukrainian title
 for r in json.load(sys.stdin)['query']['search']:
     print(f\"{r['size']:>8}B  {r['title']}\")"
     ;;
-  backlinks)
+  backlinks|candidates)
     python3 "$(dirname "$0")/research.py" "$UA" "$cmd" "$@"
     ;;
   backlog)

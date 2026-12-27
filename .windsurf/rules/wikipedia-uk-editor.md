@@ -50,6 +50,7 @@ For a red link, run `./scripts/wiki.sh backlinks uk "The Webb School"`. Read the
 ### 2. Read before writing
 
 ```sh
+./scripts/wiki.sh candidates "Дар'я Бірюк" "Daria Biriuk" "Dasha Biriuk" P12338=301163
 ./scripts/wiki.sh info en "Title"         # source item ID; confirm identity or search Wikidata if missing
 ./scripts/wiki.sh sitelink QID            # substitute that ID and check any ukwiki match before creation
 ./scripts/wiki.sh get uk "Тайтл"          # current wikitext
@@ -58,6 +59,8 @@ For a red link, run `./scripts/wiki.sh backlinks uk "The Webb School"`. Read the
 ./scripts/wiki.sh check uk "Шаблон:Особа" # does this template/page exist?
 ./scripts/wiki.sh tasks <type> [n]        # list candidates for a newcomer task type: copyedit|links|references|update|expand
 ```
+
+Supply sourced Ukrainian and Latin spellings, transliterations, nicknames and known external identifiers as separate arguments. The helper combines Ukrainian title lookup with the first ten hits per search. A hit is a lead. Compare candidates with independent sources before recommending an item. Empty results do not prove absence.
 
 Stop and report if:
 - a uk article already exists for a "new translation" (then it is an **Expand** task, not a new page)
