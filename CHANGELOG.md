@@ -1,3 +1,10 @@
+## [1.122.2](https://github.com/oleg-koval/agent-skills/compare/v1.122.1...v1.122.2) (2026-12-27)
+
+
+### ⚙️ Continuous Integrations
+
+* run Tier 3 skill evaluations on demand ([#315](https://github.com/oleg-koval/agent-skills/issues/315)) ([a30375a](https://github.com/oleg-koval/agent-skills/commit/a30375a6e8effe798dd89db1d58a75e7378ac60a))
+
 ## [1.122.1](https://github.com/oleg-koval/agent-skills/compare/v1.122.0...v1.122.1) (2026-12-27)
 
 
