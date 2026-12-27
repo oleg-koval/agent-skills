@@ -3,7 +3,8 @@ import json
 import re
 import subprocess
 import sys
-from urllib.parse import urlencode
+from html.parser import HTMLParser
+from urllib.parse import unquote, urlencode
 
 
 def fetch(host, **params):
@@ -62,6 +63,45 @@ def describe(item):
     print(item["id"], *(v["value"] for v in item["labels"].values()),
           *(v["value"] for v in item["descriptions"].values()),
           item["sitelinks"].get("ukwiki", {}).get("title", ""), *identifiers(item))
+
+
+class Rendered(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.notes = set()
+        self.citations = []
+        self.boxes = 0
+
+    def handle_starttag(self, tag, attrs):
+        values = dict(attrs)
+        classes = (values.get("class") or "").split()
+        if tag == "table" and "infobox" in classes:
+            self.boxes += 1
+        if any(c in ("error", "scribunto-error", "mw-ext-cite-error") for c in classes):
+            print("Render error:", *classes)
+        anchor = values.get("id") or ""
+        if anchor.startswith("cite_note"):
+            self.notes.add(anchor)
+        href = values.get("href") or ""
+        if href.startswith("#cite_note"):
+            self.citations.append(unquote(href[1:]))
+
+
+def inspect_render(parsed):
+    html = Rendered()
+    html.feed(parsed["text"])
+    html.close()
+    print("Infoboxes:", html.boxes, "footnotes:", len(html.notes),
+          "citations:", len(html.citations))
+    for target in sorted(set(html.citations) - html.notes):
+        print("Broken citation:", target)
+    titles = [link["title"] for link in parsed["links"] if link["ns"] == 0 and link.get("exists")]
+    for start in range(0, len(titles), 50):
+        pages = fetch("uk.wikipedia", action="query", redirects=1, prop="pageprops",
+                      ppprop="disambiguation", titles="|".join(titles[start:start+50]))
+        for target in pages["query"]["pages"]:
+            if "disambiguation" in target.get("pageprops", {}):
+                print("Disambiguation:", target["title"])
 
 
 ua, command, *args = sys.argv[1:]
@@ -123,5 +163,6 @@ elif command == "verify":
     for link in parsed["links"]:
         if link["ns"] == 0 and not link.get("exists"):
             print("Red link:", link["title"])
+    inspect_render(parsed)
     if reverse != page["title"] or rendered != item["id"] or cached not in (None, rendered):
         sys.exit("Wikidata mismatch or propagation delay")

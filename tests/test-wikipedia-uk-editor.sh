@@ -56,3 +56,16 @@ RESPONSE=$(echo "$RESPONSE" | sed 's/"pageid":1/"pageid":1,"flagged":{"stable_re
 verify | grep -Fq 'stable: 8 patrolled'
 RESPONSE=$(echo "$RESPONSE" | sed 's/"wikibase_item":"Q6473203"/"wikibase_item":"Q1"/')
 if verify 2>/dev/null; then exit 1; fi
+RESPONSE=$(printf '%s' "$RESPONSE" | python3 -c '
+import sys,json
+d=json.load(sys.stdin)
+d["parse"].update(properties={"wikibase_item":"Q6473203"}, text="""<table class="infobox"></table>
+<a href="#cite_note-x">1</a><li id="cite&#95;note-x"></li><a href="#cite_note-y">2</a>
+<span class="error mw-ext-cite-error"></span>""")
+d["parse"]["links"].append({"ns":0,"title":"Webb","exists":True})
+d["query"]["pages"][0]["pageprops"]={"disambiguation":""}
+print(json.dumps(d))')
+report=$(verify)
+for field in 'Infoboxes: 1 footnotes: 1 citations: 2' 'Broken citation: cite_note-y' 'Render error:' 'Disambiguation:'; do
+    echo "$report" | grep -Fq "$field"
+done
