@@ -220,4 +220,4 @@ Do not ask the user. Execute using best practices from the relevant domain. Defa
 
 ## Example Prompts
 
-See [examples.md](examples.md) for ready-to-use prompts covering SaaS dashboards, e-commerce, project management, AI chat apps, and more.
+Typical requests: a SaaS dashboard, an e-commerce store, a project management tool or an AI chat app.

@@ -4,6 +4,9 @@ description: Use when someone wants a narrated, painted or hand-drawn animated s
 license: MIT
 allowed-tools: Bash, Read, Write, Edit
 compatibility: Codex, Claude Code, Hermes Agent, Cursor, GitHub Copilot, Windsurf, Kiro, and other Agent Skills compatible tools. Needs Node 22.18+, ffmpeg and Chrome; the narrator installs Python and its voice model on first use.
+permissions:
+  - env
+  - network
 metadata:
   targets: [_source-only]
   author: Oleg Koval
