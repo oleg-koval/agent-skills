@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 export const PLUGIN_ASSIGNMENT = {
   'olko-github-pr': {
     description: 'Drive GitHub pull requests to merge-ready: review-bot loops, CI fixes, descriptions, dependency triage.',
-    skills: ['pr-finalize', 'pr-finalize-complete', 'pr-to-green', 'pr-description-writer',
+    skills: ['pr-finalize', 'pr-to-green', 'pr-description-writer',
              'qodoloop', 'coderabbitloop', 'codexloop', 'copilotloop', 'geminiloop', 'ci-fix-loop', 'ci-performance', 'ci-flake-triage',
              'dependabot-triage', 'lekker-review', 'nas-actions-migration', 'namespace-runner-migration'],
   },

@@ -3,7 +3,7 @@
   <p><strong>Agent-agnostic skill catalog for Codex, Claude, Cursor, Grok, Copilot, Windsurf, Kiro, Hermes Agent, and other skill-aware tools.</strong></p>
   <p>
     <img src="https://img.shields.io/badge/license-MIT-16a34a" alt="MIT license">
-    <img src="https://img.shields.io/badge/skills-87-2563eb" alt="87 skills">
+    <img src="https://img.shields.io/badge/skills-86-2563eb" alt="86 skills">
     <img src="https://img.shields.io/badge/platforms-Codex%20%7C%20Claude%20%7C%20Cursor%20%7C%20Grok%20%7C%20Copilot%20%7C%20Windsurf%20%7C%20Kiro%20%7C%20Hermes-111827" alt="Codex Claude Cursor Grok Copilot Windsurf Kiro Hermes">
     <img src="https://img.shields.io/badge/status-public%20catalog-16a34a" alt="Public catalog">
   </p>
@@ -236,8 +236,7 @@ Drive GitHub pull requests to merge-ready: review-bot loops, CI fixes, descripti
 
 | Skill | What it does | Use when |
 |-------|-------------|----------|
-| [pr-finalize](plugins/olko-github-pr/skills/pr-finalize/SKILL.md) | Drives one GitHub PR to genuinely merge-ready: rebases and resolves conflicts, sweeps every review bot and human comment, verifies unit and E2E coverage really exists, and runs the repo's own lint/format/test gates before pushing | Finalizing a PR, clearing all outstanding review comments, or getting a branch merge-ready in one pass |
-| [pr-finalize-complete](plugins/olko-github-pr/skills/pr-finalize-complete/SKILL.md) | Confirms a PR is genuinely merge-ready when the work is believed done: re-checks each finding against current code, separates stale comments from fixed ones, and runs the real lint/test gates before reporting | A branch owner says it's already fixed and you need that verified rather than assumed |
+| [pr-finalize](plugins/olko-github-pr/skills/pr-finalize/SKILL.md) | Drives one GitHub PR to genuinely merge-ready: rebases and resolves conflicts, sweeps every review bot and human comment, verifies unit and E2E coverage really exists, and runs the repo's own lint/format/test gates before pushing | Finalizing a PR, clearing all outstanding review comments, or getting a branch merge-ready in one pass, or checking that a PR believed done really is |
 | [ci-performance](plugins/olko-github-pr/skills/ci-performance/SKILL.md) | Compares GitHub Actions run timings, separating queue delays from job and step execution | Comparing CI or deployment timing before and after a change |
 | [ci-flake-triage](plugins/olko-github-pr/skills/ci-flake-triage/SKILL.md) | Mines recent Actions runs for fail-then-pass reruns, ranks flaky jobs by rate and wasted minutes | CI is intermittently red and you need flake versus regression |
 | [pr-to-green](plugins/olko-github-pr/skills/pr-to-green/SKILL.md) | Repairs an existing GitHub PR within a fixed target and budget without creating or merging it | Fixing CI and review findings on an existing PR |
