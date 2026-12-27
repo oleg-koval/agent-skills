@@ -140,6 +140,7 @@ Then stop. Do not offer to save it.
 ## Verification
 
 Report draft readiness, publication, Wikidata linkage and patrol separately. After publication or a move:
+Run `./scripts/wiki.sh verify uk "Дар'я Бірюк" Q135358437` for the published title and expected item. Read both the cached and rendered IDs. Missing cache data with matching rendered ID and sitelink suggests propagation delay. Check red links and visible categories manually.
 
 - On follow-up, run `./scripts/wiki.sh info uk "Published title"` and repeat `sitelink` for the expected item. Compare the resolved title and QID in both directions. Report mismatches or possible propagation delays without overwriting links. Inspect the live rendering against step 5.
 - Compare the live content or revision history with the submitted edit before reporting publication. If the edit was reverted, report the revert. If you cannot verify that the changes remain, mark publication unconfirmed.

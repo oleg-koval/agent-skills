@@ -94,3 +94,34 @@ elif command == "duplicates":
         for other in entities(matches[start:start+50]):
             if other["id"] != item["id"]:
                 describe(other)
+elif command == "verify":
+    if len(args) != 3 or args[0] != "uk" or "|" in args[1]:
+        sys.exit("Usage: verify uk TITLE QID")
+    _, title, qid = args
+    item, = entities([qid])
+    page, = fetch("uk.wikipedia", action="query", titles=title, redirects=1,
+                  prop="info|flagged|pageprops", ppprop="wikibase_item")["query"]["pages"]
+    if "missing" in page or "invalid" in page:
+        sys.exit("Missing or invalid page: " + title)
+    latest = page["lastrevid"]
+    stable = page.get("flagged", {}).get("stable_revid", 0)
+    patrol = "unconfirmed"
+    if latest > 0 and stable > 0:
+        patrol = "patrolled" if latest == stable else "pending"
+    print("Published:", page["title"], "latest:", latest, "stable:", stable or "unknown", patrol)
+    parsed = fetch("uk.wikipedia", action="parse", pageid=page["pageid"],
+                   prop="revid|text|properties|categories|links")["parse"]
+    if parsed["revid"] != latest or parsed["title"] != page["title"]:
+        sys.exit("Page changed during verification. Check again.")
+    cached = page.get("pageprops", {}).get("wikibase_item")
+    rendered = parsed["properties"].get("wikibase_item")
+    reverse = item["sitelinks"].get("ukwiki", {}).get("title")
+    print("Wikidata:", qid, "resolved:", item["id"], "ukwiki:", reverse,
+          "pageprops:", cached, "rendered:", rendered)
+    categories = [c["category"] for c in parsed["categories"] if not c.get("hidden")]
+    print("Visible categories:", ", ".join(categories) or "none")
+    for link in parsed["links"]:
+        if link["ns"] == 0 and not link.get("exists"):
+            print("Red link:", link["title"])
+    if reverse != page["title"] or rendered != item["id"] or cached not in (None, rendered):
+        sys.exit("Wikidata mismatch or propagation delay")

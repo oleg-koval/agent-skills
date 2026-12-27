@@ -43,3 +43,16 @@ case "$*" in
 esac
 STUB
 sh "$wiki" duplicates Q135358437 | grep -q '^Q137899122 Dasha Biriuk'
+RESPONSE='{"entities":{"Q6473203":{"id":"Q6473203","sitelinks":{"ukwiki":{"title":"The Webb School"}}}},
+"query":{"pages":[{"title":"The Webb School","pageid":1,"lastrevid":8}]},
+"parse":{"title":"The Webb School","revid":8,"text":"","properties":{"wikibase_item":"Q6473203"},
+"categories":[{"category":"hidden","hidden":true},{"category":"Education"}],"links":[{"ns":0,"title":"Missing"}]}}'
+verify() { sh "$wiki" verify uk 'The Webb School' Q6473203; }
+report=$(verify)
+for field in 'stable: unknown unconfirmed' 'Visible categories: Education' 'Red link: Missing'; do
+    echo "$report" | grep -Fq "$field"
+done
+RESPONSE=$(echo "$RESPONSE" | sed 's/"pageid":1/"pageid":1,"flagged":{"stable_revid":8}/')
+verify | grep -Fq 'stable: 8 patrolled'
+RESPONSE=$(echo "$RESPONSE" | sed 's/"wikibase_item":"Q6473203"/"wikibase_item":"Q1"/')
+if verify 2>/dev/null; then exit 1; fi
