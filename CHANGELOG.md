@@ -1,3 +1,10 @@
+# [1.122.0](https://github.com/oleg-koval/agent-skills/compare/v1.121.0...v1.122.0) (2026-12-27)
+
+
+### ✨ Features
+
+* **reflection:** add scientific-critical-thinking skill ([#313](https://github.com/oleg-koval/agent-skills/issues/313)) ([4d52a22](https://github.com/oleg-koval/agent-skills/commit/4d52a229f1c27d75e5882f48babecf8da148a859))
+
 # [1.121.0](https://github.com/oleg-koval/agent-skills/compare/v1.120.0...v1.121.0) (2026-12-27)
 
 
