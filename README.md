@@ -3,7 +3,7 @@
   <p><strong>Agent-agnostic skill catalog for Codex, Claude, Cursor, Grok, Copilot, Windsurf, Kiro, Hermes Agent, and other skill-aware tools.</strong></p>
   <p>
     <img src="https://img.shields.io/badge/license-MIT-16a34a" alt="MIT license">
-    <img src="https://img.shields.io/badge/skills-86-2563eb" alt="86 skills">
+    <img src="https://img.shields.io/badge/skills-87-2563eb" alt="87 skills">
     <img src="https://img.shields.io/badge/platforms-Codex%20%7C%20Claude%20%7C%20Cursor%20%7C%20Grok%20%7C%20Copilot%20%7C%20Windsurf%20%7C%20Kiro%20%7C%20Hermes-111827" alt="Codex Claude Cursor Grok Copilot Windsurf Kiro Hermes">
     <img src="https://img.shields.io/badge/status-public%20catalog-16a34a" alt="Public catalog">
   </p>
@@ -226,7 +226,7 @@ plugins/{plugin}/skills/{skill}/SKILL.md
 
 ---
 
-## All 86 Skills
+## All 87 Skills
 
 Each entry links to its `SKILL.md`. Reference any skill by its `olko:*` lookup name in a new agent session. Skills are grouped by the plugin that owns them.
 
@@ -300,7 +300,7 @@ Take a product idea to a shippable build: MVP passes, full-stack scaffolds, UX/U
 | [inbound-to-product](plugins/olko-product/skills/inbound-to-product/SKILL.md) | Turn a concrete customer enquiry into a testable product change | Run `olko:inbound-to-product` |
 | [viral-launch](plugins/olko-product/skills/viral-launch/SKILL.md) | Sets up a project repository and launch plan for shareable marketing, public launch readiness, and growth loops | Preparing a repo, product, or package for public launch ("prep for Product Hunt", "write the launch post", "make this shareable"); for building the thing itself use mvp-oneshot or product-builder |
 
-### olko-skill-meta (14)
+### olko-skill-meta (15)
 
 Author and maintain agent skills and the AI toolchain itself.
 
@@ -309,6 +309,7 @@ Author and maintain agent skills and the AI toolchain itself.
 | [ask-experts](plugins/olko-skill-meta/skills/ask-experts/SKILL.md) | Gets Fable and Astra to agree on one implementation-ready plan with recorded mutual critique | You want two expert opinions reconciled into a collective vision |
 | [agterm-team](plugins/olko-skill-meta/skills/agterm-team/SKILL.md) | Creates named Codex sessions in project agterm workspaces and coordinates acknowledged tasks with lead-owned verification | A lead delegates work across agterm sessions and remains accountable for failures |
 | [shared-verification-window](plugins/olko-skill-meta/skills/shared-verification-window/SKILL.md) | Coordinate expensive verification over shared resources with acknowledged ownership and a frozen source fingerprint so concurrent work cannot invalidate results. | Concurrent checks share constrained resources or generated files |
+| [herdr-hub](plugins/olko-skill-meta/skills/herdr-hub/SKILL.md) | Observes visible Herdr sessions, reports agent states and blockers, and watches changes in one session-scoped event stream | Checking or watching Herdr agent sessions in Codex |
 | [context-repo](plugins/olko-skill-meta/skills/context-repo/SKILL.md) | Resolves a single durable, private GitHub repository other skills use to persist context they produce, retro snapshots and shared-knowledge notes among them, searching the account for a store that already exists before ever asking to create one | A skill needs a durable, cross-machine store for content it generates, rather than a local scratch directory that does not survive across machines or repos |
 | [add-to-my-skills](plugins/olko-skill-meta/skills/add-to-my-skills/SKILL.md) | Copies a newly created skill from another repo into this catalog, refreshes the README and generated manifests, then commits and pushes | Adding a skill you wrote elsewhere into this catalog |
 | [skill-catalog-add](plugins/olko-skill-meta/skills/skill-catalog-add/SKILL.md) | Adds a skill end to end: SKILL.md, catalog, PLUGIN_ASSIGNMENT, README, adapters, tests, commit | Adding any new skill to this repository |
@@ -565,8 +566,8 @@ The maintained `scripts/install-hermes-symlinks.sh` makes the Hermes pointers us
 When copying a standalone prompt or rule, keep any linked package references at their repository-relative paths.
 
 Generated adapter coverage follows each skill's `adapters` array in `catalog/skills.json`.
-Current counts are Claude 83, Grok 77, Cursor 78, Copilot 69, Codex 80, Windsurf 51, Kiro 51,
-Pi 10, and Hermes 86. The Claude marketplace also lists the canonical plugin packages.
+Current counts are Claude 83, Grok 77, Cursor 78, Copilot 69, Codex 81, Windsurf 51, Kiro 51,
+Pi 10, and Hermes 87. The Claude marketplace also lists the canonical plugin packages.
 
 ## Local validation
 
