@@ -23,9 +23,12 @@ def candidates(terms):
     found = set()
     titles = []
     for term in dict.fromkeys(terms):
-        if re.fullmatch(r"P[1-9][0-9]*=[A-Za-z0-9_./:-]+", term):
+        if re.match(r"P[1-9][0-9]*=", term):
+            if not term.partition("=")[2].strip():
+                sys.exit("Expected a non-empty identifier")
+            statement = json.dumps(term, ensure_ascii=False)
             hits = fetch("www.wikidata", action="query", list="search", srnamespace=0,
-                         srsearch="haswbstatement:" + term, srlimit=10)["query"]["search"]
+                         srsearch="haswbstatement:" + statement, srlimit=10)["query"]["search"]
             ids = [hit["title"] for hit in hits]
         else:
             language = "uk" if re.search("[А-Яа-яІіЇїЄєҐґ]", term) else "en"

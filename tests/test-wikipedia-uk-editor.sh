@@ -27,6 +27,8 @@ sh "$wiki" langlink en Test uk | grep -q '^NO LANGLINK:'
 cat > "$tmp/curl" <<'STUB'
 #!/bin/sh
 case "$*" in
+  *srsearch=haswbstatement%3A%22P356%3D10.1016%2FS0140-6736%2820%2930183-5%22'&'*) echo '{"query":{"search":[{"title":"Q83767469"}]}}' ;;
+  *srsearch=haswbstatement%3A%22P12338%3D301163%22'&'*) echo '{"query":{"search":[{"title":"Q135358437"}]}}' ;;
   *blcontinue=next*) echo '{"query":{"backlinks":[{"title":"Вільям Егглстон"}]}}' ;;
   *bltitle=The+Webb+School*) test ! -f "$0.seen" || exit 1; touch "$0.seen"; echo '{"continue":{"blcontinue":"next"},"query":{"backlinks":[{"title":"Аллен Стіл"}]}}' ;;
   *) printenv RESPONSE ;;
@@ -34,8 +36,10 @@ esac
 STUB
 [ "$(sh "$wiki" backlinks uk "The Webb School")" = "$(printf 'Аллен Стіл\nВільям Егглстон')" ]
 if sh "$wiki" backlinks 'uk/other' Test 2>/dev/null; then exit 1; fi
-RESPONSE='{"search":[{"id":"Q137899122"},{"id":"Q135358437"}],"entities":{"Q135358437":{}},"query":{"search":[{"title":"Q135358437"}]}}'
+RESPONSE='{"search":[{"id":"Q137899122"}],"entities":{}}'
+[ "$(sh "$wiki" candidates 'P356=10.1016/S0140-6736(20)30183-5')" = Q83767469 ]
 [ "$(sh "$wiki" candidates "Дар'я Бірюк" "Dasha Biriuk" P12338=301163)" = "$(printf 'Q135358437\nQ137899122')" ]
+if sh "$wiki" candidates "P356=" 2>/dev/null; then exit 1; fi
 RESPONSE='{"error":{"info":"rate limited"}}'
 if sh "$wiki" candidates "Dasha Biriuk" 2>/dev/null; then exit 1; fi
 RESPONSE='{"entities":{"Q135358437":{"id":"Q135358437","labels":{"en":{"value":"Daria Biriuk"}},"descriptions":{},"aliases":{"en":[{"value":"Dasha Biriuk"}]},"claims":{},"sitelinks":{}}},"search":[{"id":"Q135358437"}]}'
