@@ -226,11 +226,11 @@ plugins/{plugin}/skills/{skill}/SKILL.md
 
 ---
 
-## All 87 Skills
+## All 86 Skills
 
 Each entry links to its `SKILL.md`. Reference any skill by its `olko:*` lookup name in a new agent session. Skills are grouped by the plugin that owns them.
 
-### olko-github-pr (16)
+### olko-github-pr (15)
 
 Drive GitHub pull requests to merge-ready: review-bot loops, CI fixes, descriptions, dependency triage.
 
@@ -565,8 +565,8 @@ The maintained `scripts/install-hermes-symlinks.sh` makes the Hermes pointers us
 When copying a standalone prompt or rule, keep any linked package references at their repository-relative paths.
 
 Generated adapter coverage follows each skill's `adapters` array in `catalog/skills.json`.
-Current counts are Claude 83, Grok 77, Cursor 78, Copilot 69, Codex 81, Windsurf 51, Kiro 51,
-Pi 10, and Hermes 87. The Claude marketplace also lists the canonical plugin packages.
+Current counts are Claude 82, Grok 76, Cursor 77, Copilot 68, Codex 80, Windsurf 50, Kiro 50,
+Pi 10, and Hermes 86. The Claude marketplace also lists the canonical plugin packages.
 
 ## Local validation
 

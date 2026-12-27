@@ -40,7 +40,7 @@ These are the failure modes this skill exists to prevent. Violating one makes th
 ### 1. Establish the ground truth
 
 ```bash
-gh pr view <PR> --json number,title,body,state,isDraft,headRefName,baseRefName,mergeable,mergeStateStatus,labels,reviewDecision,statusCheckRollup,url
+gh pr view <PR> --json number,title,body,state,isDraft,headRefName,headRefOid,baseRefName,mergeable,mergeStateStatus,labels,reviewDecision,statusCheckRollup,url
 ```
 
 Record four things before touching code:
@@ -78,6 +78,12 @@ gh pr view <PR> --json reviews
 
 **Delegate to the dedicated loop skill when one exists** rather than reimplementing its bot's protocol: `qodoloop` for Qodo, `coderabbitloop` for CodeRabbit, `greploop` for Greptile. Each already encodes that bot's posting shape, its ready-made per-finding fix prompt, and its real terminal states. Use this skill's own sweep for human comments and for bots without a dedicated loop.
 
+Those loops push their own fixes, so set limits before you delegate:
+
+- With `--no-push`, do not delegate. Handle those findings in this sweep.
+- Otherwise, require the gates in step 5 to pass before every push the loop makes.
+- Require it to leave false positives and findings that need a human call open, even if its own steps say to resolve them.
+
 Check each finding against the current code first, even when someone says it is already fixed. Bots often leave comments open after the code has changed. Then triage it into exactly one bucket:
 
 | Bucket | Action |
@@ -86,7 +92,7 @@ Check each finding against the current code first, even when someone says it is 
 | **Stale** (the file, symbol or line it targets is gone or rewritten) | Confirm the issue did not move with the code, reply saying what changed, resolve. |
 | **Real defect** | Fix it. This is the point of the exercise. |
 | **Legitimate improvement** | Fix it if it's in scope for this PR. |
-| **False positive** | Reply explaining *specifically* why the bot is wrong. Do not resolve silently. |
+| **False positive** | Reply explaining *specifically* why the bot is wrong. Leave it open. |
 | **Needs a human call** | Reply, leave open, surface in the final report. |
 
 Bot findings are suggestions from something that has not run the code. A "🐞 Bug" label is a hypothesis: verify it against the actual source before fixing, and against the actual behavior before dismissing.
@@ -109,8 +115,10 @@ Discover them from the repo (`Makefile`, `package.json` scripts, CI workflow): d
 ```bash
 <lint>        # e.g. make lint / npm run lint
 <format>      # check mode first; only write if it reports drift
-<tests>       # the suite covering the changed package
+<tests>       # the full suite
 ```
+
+If the full suite cannot run here, run the widest part that can and say in the report what was not run.
 
 Capture exit codes, not just output. Repo-specific traps worth checking for before you burn a cycle: linters whose cache replays findings from deleted sibling worktrees, formatters whose local toolchain version outruns CI's (churning unrelated files), and test runners that hang when two runs overlap.
 
@@ -118,7 +126,7 @@ If a gate fails, rerun that one check once to rule out a flaky test. If it fails
 
 ### 6. Push and explain
 
-If nothing changed, skip the commit and push, and post only the comment. Otherwise stage only the files you touched, commit, and push (`--force-with-lease` after a rebase, never bare `--force`).
+A clean tree does not prove there is nothing to push: a rebase or an interrupted run can leave local commits. Compare `git rev-parse HEAD` with the PR's `headRefOid`. If they match and the tree is clean, skip the commit and push, and post only the comment. With `--no-push`, never push, and name the commit you checked in the report. Otherwise stage only the files you touched, commit, and push (`--force-with-lease` after a rebase, never bare `--force`).
 
 Then post **one** PR comment that a reviewer can audit without re-reading the diff:
 
