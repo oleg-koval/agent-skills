@@ -36,6 +36,7 @@ A single deliverable written to a scratch file and echoed in chat:
 | Input | Mode |
 |---|---|
 | explicit newcomer task (tier + type, e.g. "Середні → Оновлювати статті") | mode set by task type (see below) |
+| Missing article or red link, no translation requested | **Original**: write from independent coverage, including when no English page exists |
 | en.wikipedia.org URL, no uk equivalent | **Translate**: new uk article |
 | uk.wikipedia.org URL, stub or thin | **Expand** |
 | uk.wikipedia.org URL with `{{Без джерел}}` / `{{Джерело}}` | **Source** |
@@ -45,6 +46,8 @@ A single deliverable written to a scratch file and echoed in chat:
 When a newcomer task type is given, it **overrides** the state-based guess above. The per-type scope contract in `references/newcomer-tasks.md` is binding: an assigned type is a ceiling on what the edit may touch, not a floor.
 
 Resolve redirects before drafting. For a new biography, establish the Ukrainian name from reliable Ukrainian sources and local usage. Search spelling variants and check each candidate with `check uk`. A missing language link alone cannot rule out duplicates. Use the verified Ukrainian title in the creation URL, even for a Latin-script edit link. If evidence conflicts, flag the ambiguity before offering a creation link.
+
+For a red link, run `./scripts/wiki.sh backlinks uk "<requested title>"`. Read the linking passages and compare location, dates and affiliations with sources. For example, The Webb School in Bell Buckle is distinct from schools in Knoxville and California. Backlinks are clues, never sources. Check relevant incoming links after publication and suggest repairs separately.
 
 ### 2. Read before writing
 
@@ -63,6 +66,10 @@ Stop and report if:
 - the subject fails ВП:ЗН: do not draft an article that will be deleted; say so and propose an alternative target
 
 ### 3. Gather real sources
+
+For **Original**, establish notability before drafting. Record each source's publisher, independence, depth and supported claims. Distinguish substantial independent reporting from mentions, syndicated copies, interviews and affiliated profiles. Check authors too (a school head writing about that school). Use team rosters and official databases for facts. If significant independent coverage is unclear, report the gap and deletion risk instead of drafting. Use translation attribution only for actual translations.
+
+For a new subject, search Ukrainian and local-language sources for documented ties to Ukraine, including Ukrainian participants, partnerships and notable former students where relevant. Check Ukrainian article titles. Include only proportionate, sourced material and distinguish attendance from graduation. Omit a Ukraine section if the evidence is incidental.
 
 For **Translate**: the English article's own reference list is a source *lead*, not a source. Fetch each reference actually cited for the claims you keep. Drop claims whose sources are dead or paywalled beyond verification. Prefer Ukrainian-language sources where they exist: patrollers weigh them higher.
 
