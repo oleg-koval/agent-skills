@@ -1072,6 +1072,22 @@
             "grok",
             "hermes"
           ]
+        },
+        {
+          "name": "herdr-hub",
+          "lookupName": "olko:herdr-hub",
+          "path": "plugins/olko-skill-meta/skills/herdr-hub",
+          "description": "Observe visible Herdr sessions, report agent states and blockers, and watch changes in one session-scoped event stream.",
+          "tags": [
+            "herdr",
+            "agents",
+            "session-monitoring",
+            "operations"
+          ],
+          "adapters": [
+            "codex",
+            "hermes"
+          ]
         }
       ]
     },
