@@ -116,8 +116,8 @@ applicability, and certainty must be assessed separately. Current sources are re
 - Can study multiple outcomes and exposures
 
 **Weaknesses:**
-- Cannot establish temporal sequence
-- Cannot determine causation
+- Measuring exposure and outcome together usually does not establish which came first; independent timing information can establish order (for example, a congenital exposure and an adult-onset outcome).
+- An association alone does not establish causation; causal inference requires defensible assumptions about confounding, selection, and measurement.
 - Prevalence-incidence bias
 - Survival bias
 
@@ -407,7 +407,7 @@ problem across domains. Have independent assessors reconcile formal judgments.
 ### Temporality
 **Essential for causation:**
 - Cause must precede effect
-- Cross-sectional studies cannot establish
+- Cross-sectional measurements alone usually do not establish temporal order; look for independent evidence that the exposure preceded the outcome.
 - Reverse causation must be ruled out
 
 ### Specificity

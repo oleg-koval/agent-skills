@@ -277,7 +277,7 @@ Detect and name logical errors in scientific arguments and claims.
 4. **Statistical Fallacies**
    - **Base rate neglect:** Ignoring prior probability
    - **Texas sharpshooter:** Finding patterns in random data
-   - **Multiple comparisons:** Not correcting for multiple tests
+   - **Multiple comparisons:** Drawing confirmatory conclusions without accounting for multiple tests. Clearly label unadjusted exploratory findings as hypothesis-generating.
    - **Prosecutor's fallacy:** Confusing P(E|H) with P(H|E)
 
 5. **Structural Fallacies**

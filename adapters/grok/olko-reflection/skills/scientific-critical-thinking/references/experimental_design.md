@@ -471,9 +471,9 @@ extension has been revised to the new core checklist.
 
 - [ ] No justified sample-size/precision rationale; absence of a power calculation alone
   does not prove that the completed study was underpowered
-- [ ] Hypothesis formed after seeing data (HARKing)
+- [ ] Post-hoc hypothesis presented as prespecified (HARKing), rather than reported as exploratory
 - [ ] Lack of blinding with a plausible route to biased care, measurement, or analysis
-- [ ] P-hacking (data fishing, optional stopping)
+- [ ] P-hacking (data fishing or stopping based on interim results without accounting for the stopping rule in inference, or selectively reporting interim results); prespecified sequential stopping with valid inference is not p-hacking
 - [ ] Multiple testing without correction → false positives
 - [ ] Inadequate control group
 - [ ] Confounding not addressed
