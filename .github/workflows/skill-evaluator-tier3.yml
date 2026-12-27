@@ -1,0 +1,135 @@
+name: SkillEvaluator Tier 3
+
+# Live agent runs with and without a skill. They cost OpenAI credit and take about
+# 20 minutes per skill, so they start only by hand or when a maintainer adds the
+# "tier3" label to a PR. Only skills with evals/evals.json can run.
+on:
+  workflow_dispatch:
+    inputs:
+      skill:
+        description: Skill name, or "all"
+        required: true
+        default: all
+      attempts:
+        description: Attempts per case
+        type: choice
+        options: ["1", "3"]
+        default: "1"
+  pull_request:
+    types: [labeled]
+
+permissions:
+  contents: read
+
+jobs:
+  select:
+    # Forks get no secrets, so their PRs are skipped.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.label.name == 'tier3' &&
+      github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      skills: ${{ steps.pick.outputs.skills }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: pick
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          SKILL: ${{ inputs.skill }}
+        run: |
+          set -euo pipefail
+          [ -z "$PR" ] || gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --jq '.[].filename' > "$RUNNER_TEMP/changed"
+          picked=()
+          for evals in plugins/*/skills/*/evals/evals.json; do
+            dir=${evals%/evals/evals.json}
+            if [ -n "$PR" ]; then
+              grep -q "^$dir/" "$RUNNER_TEMP/changed" || continue
+            elif [ "$SKILL" != all ] && [ "$SKILL" != "${dir##*/}" ]; then
+              continue
+            fi
+            picked+=("$dir")
+          done
+          if [ ${#picked[@]} -eq 0 ] && [ -z "$PR" ]; then
+            echo "::error::No skill named '$SKILL' has evals/evals.json"
+            exit 1
+          fi
+          skills=$(jq -cn '$ARGS.positional' --args "${picked[@]}")
+          echo "skills=$skills" >> "$GITHUB_OUTPUT"
+          echo "Selected: $skills" >> "$GITHUB_STEP_SUMMARY"
+
+  evaluate:
+    needs: select
+    if: needs.select.outputs.skills != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        skill: ${{ fromJSON(needs.select.outputs.skills) }}
+    concurrency:
+      group: tier3-${{ github.ref }}-${{ matrix.skill }}
+    env:
+      SKILL_DIR: ${{ matrix.skill }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - name: Install SkillEvaluator
+        run: uv tool install --python 3.13 --exclude-newer 2026-12-27 'skillevaluator[all]==1.5.0'
+      - name: Run live evaluation
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          SKILL_EVAL_LLM_PROVIDER: openai
+          SKILL_EVAL_EMBEDDING_PROVIDER: openai
+          ATTEMPTS: ${{ inputs.attempts || '1' }}
+        run: |
+          set -euo pipefail
+          [ -n "$OPENAI_API_KEY" ] || { echo "::error::The OPENAI_API_KEY repository secret is missing"; exit 1; }
+          cases=$(jq '.evals | length' "$SKILL_DIR/evals/evals.json")
+          code=0
+          # Both arms of every case, plus one preflight run.
+          skillevaluator tier3 evaluate "$SKILL_DIR" \
+            --env-mode docker --agents opencode --agent-runtime-preflight \
+            --n-attempts "$ATTEMPTS" --n-concurrent 2 \
+            --max-attempts-total $((cases * ATTEMPTS * 2 + 1)) \
+            --timeout-multiplier 2 --progress plain \
+            --results-dir "$RUNNER_TEMP/tier3" || code=$?
+          echo "skillevaluator exit code: $code"
+          # Artifacts of a public repo are public, and log masking does not cover them.
+          if grep -rqF -- "$OPENAI_API_KEY" "$RUNNER_TEMP/tier3"; then
+            rm -rf "$RUNNER_TEMP/tier3"
+            echo "::error::The results contained the API key, so they were deleted"
+            exit 1
+          fi
+      - name: Report
+        run: |
+          set -euo pipefail
+          report=$(find "$RUNNER_TEMP/tier3" -name tier3-benchmark.md -not -path '*/latest/*' | head -n 1)
+          [ -n "$report" ] || { echo "::error::The evaluation produced no report"; exit 1; }
+          cat "$report" >> "$GITHUB_STEP_SUMMARY"
+          result=$(dirname "$report")/result.json
+          jq -r '"\(.execution_status): \(.scored_attempts) of \(.expected_attempts) attempts scored"' "$result"
+          # An incomplete run fails the job. A low score only warns: one attempt is weak evidence.
+          jq -e '.execution_status == "succeeded" and .scored_attempts == .expected_attempts' "$result" > /dev/null ||
+            { echo "::error::The evaluation is incomplete"; exit 1; }
+          if head -n 1 "$report" | grep -q FAIL; then
+            echo "::warning::$(head -n 1 "$report")"
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: tier3-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/tier3
+          if-no-files-found: ignore
+          retention-days: 30
