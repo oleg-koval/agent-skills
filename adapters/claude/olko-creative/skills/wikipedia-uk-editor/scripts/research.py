@@ -1,4 +1,3 @@
-"""Read-only lookups for wiki.sh."""
 import json
 import re
 import subprocess

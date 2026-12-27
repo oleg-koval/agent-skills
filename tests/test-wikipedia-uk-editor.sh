@@ -24,6 +24,13 @@ done
 RESPONSE='{"query":{"pages":[{"title":"Test","lastrevid":8}]}}'
 sh "$wiki" info uk Test | grep -Fxq 'stable : unknown'
 sh "$wiki" langlink en Test uk | grep -q '^NO LANGLINK:'
-RESPONSE='{"query":{"backlinks":[{"title":"Аллен Стіл"},{"title":"Вільям Егглстон"}]}}'
+cat > "$tmp/curl" <<'STUB'
+#!/bin/sh
+case "$*" in
+  *blcontinue=next*) echo '{"query":{"backlinks":[{"title":"Вільям Егглстон"}]}}' ;;
+  *bltitle=The+Webb+School*) test ! -f "$0.seen" || exit 1; touch "$0.seen"; echo '{"continue":{"blcontinue":"next"},"query":{"backlinks":[{"title":"Аллен Стіл"}]}}' ;;
+  *) printenv RESPONSE ;;
+esac
+STUB
 [ "$(sh "$wiki" backlinks uk "The Webb School")" = "$(printf 'Аллен Стіл\nВільям Егглстон')" ]
 if sh "$wiki" backlinks 'uk/other' Test 2>/dev/null; then exit 1; fi
