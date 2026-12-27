@@ -57,7 +57,7 @@ When a newcomer task type is given, it **overrides** the state-based guess above
 
 Resolve redirects before drafting. For a new biography, establish the Ukrainian name from reliable Ukrainian sources and local usage. Search spelling variants and check each candidate with `check uk`. A missing language link alone cannot rule out duplicates. Use the verified Ukrainian title in the creation URL, even for a Latin-script edit link. If evidence conflicts, flag the ambiguity before offering a creation link.
 
-For a red link, run `./scripts/wiki.sh backlinks uk "The Webb School"`. Read the linking passages and compare location, dates and affiliations with sources. The Bell Buckle school is distinct from schools in Knoxville and California. Backlinks are clues, never sources. Check relevant incoming links after publication and suggest repairs separately.
+For a red link, run `./scripts/wiki.sh backlinks uk "<requested title>"`. Read the linking passages and compare location, dates and affiliations with sources. For example, The Webb School in Bell Buckle is distinct from schools in Knoxville and California. Backlinks are clues, never sources. Check relevant incoming links after publication and suggest repairs separately.
 
 ### 2. Read before writing
 

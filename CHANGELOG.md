@@ -1,3 +1,10 @@
+# [1.119.0](https://github.com/oleg-koval/agent-skills/compare/v1.118.0...v1.119.0) (2026-12-27)
+
+
+### ✨ Features
+
+* **wikipedia-uk-editor:** Research original Ukrainian articles and trace red links ([#306](https://github.com/oleg-koval/agent-skills/issues/306)) ([41d0001](https://github.com/oleg-koval/agent-skills/commit/41d000146a2f5ecc7deb8ed4e0ec15bdec886c3f))
+
 # [1.118.0](https://github.com/oleg-koval/agent-skills/compare/v1.117.0...v1.118.0) (2026-12-26)
 
 
