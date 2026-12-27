@@ -52,6 +52,8 @@ For a red link, run `./scripts/wiki.sh backlinks uk "<requested title>"`. Read t
 ### 2. Read before writing
 
 ```sh
+./scripts/wiki.sh candidates "Дар'я Бірюк" "Daria Biriuk" "Dasha Biriuk" P12338=301163
+./scripts/wiki.sh duplicates Q135358437 "Dasha Biriuk"  # up to six uk/en names, four external IDs, plus supplied variants
 ./scripts/wiki.sh info en "Title"         # source item ID; confirm identity or search Wikidata if missing
 ./scripts/wiki.sh sitelink QID            # substitute that ID and check any ukwiki match before creation
 ./scripts/wiki.sh get uk "Тайтл"          # current wikitext
@@ -60,6 +62,9 @@ For a red link, run `./scripts/wiki.sh backlinks uk "<requested title>"`. Read t
 ./scripts/wiki.sh check uk "Шаблон:Особа" # does this template/page exist?
 ./scripts/wiki.sh tasks <type> [n]        # list candidates for a newcomer task type: copyedit|links|references|update|expand
 ```
+
+Supply sourced Ukrainian and Latin spellings, transliterations, nicknames and known external identifiers as separate arguments. The helper combines Ukrainian title lookup with the first ten hits per search. A hit is a lead. Compare candidates with independent sources before recommending an item. Empty results do not prove absence.
+Compare dates, affiliations and external IDs across possible duplicates. Never infer identity from spelling alone. Document conflicts, the proposed surviving QID and links to preserve. Keep merging outside this helper and separate from sitelink approval.
 
 Stop and report if:
 - a uk article already exists for a "new translation" (then it is an **Expand** task, not a new page)
@@ -136,6 +141,7 @@ Then stop. Do not offer to save it.
 ## Verification
 
 Report draft readiness, publication, Wikidata linkage and patrol separately. After publication or a move:
+Run `./scripts/wiki.sh verify uk "Дар'я Бірюк" Q135358437` for the published title and expected item. Read both the cached and rendered IDs. Missing cache data with matching rendered ID and sitelink suggests propagation delay. Check red links and visible categories manually.
 
 - On follow-up, run `./scripts/wiki.sh info uk "Published title"` and repeat `sitelink` for the expected item. Compare the resolved title and QID in both directions. Report mismatches or possible propagation delays without overwriting links. Inspect the live rendering against step 5.
 - Compare the live content or revision history with the submitted edit before reporting publication. If the edit was reverted, report the revert. If you cannot verify that the changes remain, mark publication unconfirmed.
