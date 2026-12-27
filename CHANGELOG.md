@@ -1,3 +1,10 @@
+# [1.121.0](https://github.com/oleg-koval/agent-skills/compare/v1.120.0...v1.121.0) (2026-12-27)
+
+
+### ✨ Features
+
+* **skill-meta:** add Codex Herdr hub observer ([#312](https://github.com/oleg-koval/agent-skills/issues/312)) ([967f6da](https://github.com/oleg-koval/agent-skills/commit/967f6da7909db6358bb02f3b9cabbe4dd3aa97b0))
+
 # [1.120.0](https://github.com/oleg-koval/agent-skills/compare/v1.119.0...v1.120.0) (2026-12-27)
 
 
