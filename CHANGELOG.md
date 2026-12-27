@@ -1,3 +1,10 @@
+# [1.120.0](https://github.com/oleg-koval/agent-skills/compare/v1.119.0...v1.120.0) (2026-12-27)
+
+
+### ✨ Features
+
+* **wikipedia-uk-editor:** Look up Wikidata candidates by name and identifier ([#307](https://github.com/oleg-koval/agent-skills/issues/307)) ([e7b5701](https://github.com/oleg-koval/agent-skills/commit/e7b57016ae1c28ba7ceb34232525091d1c7292e1)), closes [#308](https://github.com/oleg-koval/agent-skills/issues/308)
+
 # [1.119.0](https://github.com/oleg-koval/agent-skills/compare/v1.118.0...v1.119.0) (2026-12-27)
 
 
