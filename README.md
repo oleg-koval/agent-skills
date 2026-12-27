@@ -3,7 +3,7 @@
   <p><strong>Agent-agnostic skill catalog for Codex, Claude, Cursor, Grok, Copilot, Windsurf, Kiro, Hermes Agent, and other skill-aware tools.</strong></p>
   <p>
     <img src="https://img.shields.io/badge/license-MIT-16a34a" alt="MIT license">
-    <img src="https://img.shields.io/badge/skills-85-2563eb" alt="85 skills">
+    <img src="https://img.shields.io/badge/skills-86-2563eb" alt="86 skills">
     <img src="https://img.shields.io/badge/platforms-Codex%20%7C%20Claude%20%7C%20Cursor%20%7C%20Grok%20%7C%20Copilot%20%7C%20Windsurf%20%7C%20Kiro%20%7C%20Hermes-111827" alt="Codex Claude Cursor Grok Copilot Windsurf Kiro Hermes">
     <img src="https://img.shields.io/badge/status-public%20catalog-16a34a" alt="Public catalog">
   </p>
@@ -226,7 +226,7 @@ plugins/{plugin}/skills/{skill}/SKILL.md
 
 ---
 
-## All 85 Skills
+## All 86 Skills
 
 Each entry links to its `SKILL.md`. Reference any skill by its `olko:*` lookup name in a new agent session. Skills are grouped by the plugin that owns them.
 
@@ -321,7 +321,7 @@ Author and maintain agent skills and the AI toolchain itself.
 | [relay](plugins/olko-skill-meta/skills/relay/SKILL.md) | Uses `claude-relay` to run long or rate-limit-prone tasks autonomously across subscription accounts | A task will outlive one session or hit rate limits partway through |
 | [shared-knowledge-artifact](plugins/olko-skill-meta/skills/shared-knowledge-artifact/SKILL.md) | Builds a shared, self-persisting knowledge ledger as a Claude Artifact, a private page that stores its own data, renders itself from it, and publishes new versions of itself so several agents read the same lessons and append to them | Giving multiple agents one place to learn from each other instead of repeating the same mistakes |
 
-### olko-reflection (8)
+### olko-reflection (9)
 
 Look back and improve: self-critique, retrospectives, performance review, rapid learning.
 
@@ -335,6 +335,7 @@ Look back and improve: self-critique, retrospectives, performance review, rapid 
 | [supplied-telemetry-review](plugins/olko-reflection/skills/supplied-telemetry-review/SKILL.md) | Reviews supplied operations metrics with explicit coverage limits and evidence-based keep/defer decisions | Asked to evaluate measured evidence or telemetry gaps without live inspection |
 | [crash-course](plugins/olko-reflection/skills/crash-course/SKILL.md) | Expert tutor for rapid, source-grounded learning of any topic: a timed 4-hour sprint plus cheat-sheet, learning-ladder, quiz-me, Feynman, and resource-curation modes | Ramping up on an unfamiliar codebase, project, or concept under time pressure |
 | [wrap-up](plugins/olko-reflection/skills/wrap-up/SKILL.md) | Verifies work against its original objective, checks applicable gates, audits task-owned artifacts, proposes safe cleanup, and says whether the session can close, with what remains as a numbered priority list | A change is believed done and the user says "wrap up", "we are done here", or "clean up after this", or before handing work off; for a retro over repository history use retro-analysis |
+| [scientific-critical-thinking](plugins/olko-reflection/skills/scientific-critical-thinking/SKILL.md) | Appraises scientific claims for design validity, bias, statistical errors, and certainty of evidence using GRADE and Cochrane frameworks | Reviewing a paper, checking whether data support a claim, or planning a rigorous study; for checking your own agent answer use self-critique |
 
 ### olko-obsidian (3)
 
@@ -564,8 +565,8 @@ The maintained `scripts/install-hermes-symlinks.sh` makes the Hermes pointers us
 When copying a standalone prompt or rule, keep any linked package references at their repository-relative paths.
 
 Generated adapter coverage follows each skill's `adapters` array in `catalog/skills.json`.
-Current counts are Claude 73, Grok 71, Cursor 69, Copilot 65, Codex 70, Windsurf 50, Kiro 50,
-Pi 8, and Hermes 76. The Claude marketplace also lists the canonical plugin packages.
+Current counts are Claude 83, Grok 77, Cursor 78, Copilot 69, Codex 80, Windsurf 51, Kiro 51,
+Pi 10, and Hermes 86. The Claude marketplace also lists the canonical plugin packages.
 
 ## Local validation
 
