@@ -37,11 +37,12 @@ const copyResources = (skill, destDir) => {
   }
 }
 const wrap = (frontmatter, body) => [frontmatter + generatedHeader, '', body, ''].join('\n')
-const ruleFile = (description, body, extraFrontmatter = []) => stripTrailing([
-  generatedHeader, '', '---',
+const ruleFile = (description, body, { extraFrontmatter = [], frontmatterFirst = false } = {}) => stripTrailing([
+  ...(frontmatterFirst ? [] : [generatedHeader, '']),
+  '---',
   ...extraFrontmatter,
   `description: ${JSON.stringify(description)}`,
-  '---', '', body, '',
+  '---', '', ...(frontmatterFirst ? [generatedHeader, ''] : []), body, '',
 ].join('\n'))
 
 // --- per-plugin Claude manifests -------------------------------------------
@@ -110,7 +111,7 @@ for (const skill of catalog.skills) {
 
   if (skill.adapters.includes('copilot')) {
     writeFileSync(join(root, '.github', 'prompts', `${skill.name}.prompt.md`),
-      ruleFile(skill.description, `Use the ${lookupNameFor(skill)} skill.\n\n${ruleBody}`))
+      ruleFile(skill.description, `Use the ${lookupNameFor(skill)} skill.\n\n${ruleBody}`, { frontmatterFirst: true }))
   }
   if (skill.adapters.includes('windsurf')) {
     writeFileSync(join(root, '.windsurf', 'rules', `${skill.name}.md`),
@@ -118,7 +119,7 @@ for (const skill of catalog.skills) {
   }
   if (skill.adapters.includes('kiro')) {
     writeFileSync(join(root, '.kiro', 'steering', `${skill.name}.md`),
-      ruleFile(skill.description, ruleBody, ['inclusion: manual']))
+      ruleFile(skill.description, ruleBody, { extraFrontmatter: ['inclusion: manual'] }))
   }
 
   for (const target of ['claude', 'cursor', 'grok']) {

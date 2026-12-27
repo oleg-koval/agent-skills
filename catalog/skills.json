@@ -1275,6 +1275,28 @@
             "codex",
             "hermes"
           ]
+        },
+        {
+          "name": "scientific-critical-thinking",
+          "lookupName": "olko:scientific-critical-thinking",
+          "path": "plugins/olko-reflection/skills/scientific-critical-thinking",
+          "description": "Evaluate scientific claims and evidence quality: experimental design validity, biases and confounders, statistical interpretation, and evidence grading with GRADE and Cochrane Risk of Bias. Use when appraising a paper, checking whether data support a claim, or planning a rigorous study.",
+          "tags": [
+            "critical-thinking",
+            "science",
+            "evidence",
+            "statistics",
+            "research-design",
+            "bias"
+          ],
+          "adapters": [
+            "codex",
+            "claude",
+            "cursor",
+            "copilot",
+            "grok",
+            "hermes"
+          ]
         }
       ]
     },
