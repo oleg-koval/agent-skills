@@ -39,7 +39,34 @@ def candidates(terms):
     return found
 
 
+def entities(ids):
+    if not all(re.fullmatch("Q[1-9][0-9]*", key) for key in ids):
+        sys.exit("Expected a QID")
+    data = fetch("www.wikidata", action="wbgetentities", ids="|".join(ids),
+                 props="labels|aliases|descriptions|claims|sitelinks", languages="uk|en",
+                 sitefilter="ukwiki")
+    for item in data["entities"].values():
+        if "missing" in item:
+            sys.exit("Missing item: " + item["id"])
+        yield item
+
+
+def identifiers(item):
+    return [prop + "=" + claim["mainsnak"]["datavalue"]["value"]
+            for prop, claims in item["claims"].items() for claim in claims
+            if claim["mainsnak"].get("datatype") == "external-id"
+            and "datavalue" in claim["mainsnak"] and claim.get("rank") != "deprecated"]
+
+
+def describe(item):
+    print(item["id"], *(v["value"] for v in item["labels"].values()),
+          *(v["value"] for v in item["descriptions"].values()),
+          item["sitelinks"].get("ukwiki", {}).get("title", ""), *identifiers(item))
+
+
 ua, command, *args = sys.argv[1:]
+if command == "duplicates" and not args:
+    sys.exit("Expected a QID")
 if command == "backlinks":
     lang, title = args
     if not re.fullmatch("[a-z][a-z0-9-]*", lang):
@@ -56,3 +83,14 @@ if command == "backlinks":
 elif command == "candidates":
     matches = candidates(args)
     print("\n".join(sorted(matches)) or "No candidates found. Try other spellings and identifiers.")
+elif command == "duplicates":
+    item, = entities([args[0]])
+    describe(item)
+    names = [v["value"] for v in item["labels"].values()]
+    names.extend(v["value"] for group in item["aliases"].values() for v in group)
+    matches = sorted(candidates(names[:6] + identifiers(item)[:4] + args[1:]) - {item["id"]})
+    print("Possible matches for human review:", len(matches))
+    for start in range(0, len(matches), 50):
+        for other in entities(matches[start:start+50]):
+            if other["id"] != item["id"]:
+                describe(other)
