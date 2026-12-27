@@ -3,7 +3,8 @@ import json
 import re
 import subprocess
 import sys
-from urllib.parse import urlencode
+from html.parser import HTMLParser
+from urllib.parse import unquote, urlencode
 
 
 def fetch(host, **params):
@@ -21,6 +22,7 @@ def candidates(terms):
     if not terms or not all(term.strip() for term in terms):
         sys.exit("Expected names or Pid=value")
     found = set()
+    titles = []
     for term in dict.fromkeys(terms):
         if re.fullmatch(r"P[1-9][0-9]*=[A-Za-z0-9_./:-]+", term):
             hits = fetch("www.wikidata", action="query", list="search", srnamespace=0,
@@ -31,11 +33,13 @@ def candidates(terms):
             hits = fetch("www.wikidata", action="wbsearchentities", language=language,
                          search=term, limit=10)["search"]
             ids = [hit["id"] for hit in hits]
-            if language == "uk":
-                items = fetch("www.wikidata", action="wbgetentities", sites="ukwiki",
-                              titles=term, props="info")["entities"]
-                ids.extend(key for key in items if key.startswith("Q"))
+            if "|" not in term:
+                titles.append(term)
         found.update(ids)
+    for start in range(0, len(titles), 50):
+        items = fetch("www.wikidata", action="wbgetentities", sites="ukwiki",
+                      titles="|".join(titles[start:start+50]), props="info")["entities"]
+        found.update(key for key in items if key.startswith("Q"))
     return found
 
 
@@ -64,10 +68,51 @@ def describe(item):
           item["sitelinks"].get("ukwiki", {}).get("title", ""), *identifiers(item))
 
 
+class Rendered(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.notes = set()
+        self.citations = []
+        self.boxes = 0
+
+    def handle_starttag(self, tag, attrs):
+        values = dict(attrs)
+        classes = (values.get("class") or "").split()
+        if tag == "table" and "infobox" in classes:
+            self.boxes += 1
+        if any(c in ("error", "scribunto-error", "mw-ext-cite-error") for c in classes):
+            print("Render error:", *classes)
+        anchor = values.get("id") or ""
+        if anchor.startswith("cite_note"):
+            self.notes.add(anchor)
+        href = values.get("href") or ""
+        if href.startswith("#cite_note"):
+            self.citations.append(unquote(href[1:]))
+
+
+def inspect_render(parsed):
+    html = Rendered()
+    html.feed(parsed["text"])
+    html.close()
+    print("Infoboxes:", html.boxes, "footnotes:", len(html.notes),
+          "citations:", len(html.citations))
+    for target in sorted(set(html.citations) - html.notes):
+        print("Broken citation:", target)
+    titles = [link["title"] for link in parsed["links"] if link["ns"] == 0 and link.get("exists")]
+    for start in range(0, len(titles), 50):
+        pages = fetch("uk.wikipedia", action="query", redirects=1, prop="pageprops",
+                      ppprop="disambiguation", titles="|".join(titles[start:start+50]))
+        for target in pages["query"]["pages"]:
+            if "disambiguation" in target.get("pageprops", {}):
+                print("Disambiguation:", target["title"])
+
+
 ua, command, *args = sys.argv[1:]
 if command == "duplicates" and not args:
     sys.exit("Expected a QID")
 if command == "backlinks":
+    if len(args) != 2:
+        sys.exit("Usage: backlinks LANG TITLE")
     lang, title = args
     if not re.fullmatch("[a-z][a-z0-9-]*", lang):
         sys.exit("Invalid language")
@@ -89,11 +134,14 @@ elif command == "duplicates":
     names = [v["value"] for v in item["labels"].values()]
     names.extend(v["value"] for group in item["aliases"].values() for v in group)
     matches = sorted(candidates(names[:6] + identifiers(item)[:4] + args[1:]) - {item["id"]})
-    print("Possible matches for human review:", len(matches))
+    resolved = {}
     for start in range(0, len(matches), 50):
         for other in entities(matches[start:start+50]):
             if other["id"] != item["id"]:
-                describe(other)
+                resolved[other["id"]] = other
+    print("Possible matches for human review:", len(resolved))
+    for other in resolved.values():
+        describe(other)
 elif command == "verify":
     if len(args) != 3 or args[0] != "uk" or "|" in args[1]:
         sys.exit("Usage: verify uk TITLE QID")
@@ -123,5 +171,6 @@ elif command == "verify":
     for link in parsed["links"]:
         if link["ns"] == 0 and not link.get("exists"):
             print("Red link:", link["title"])
+    inspect_render(parsed)
     if reverse != page["title"] or rendered != item["id"] or cached not in (None, rendered):
         sys.exit("Wikidata mismatch or propagation delay")
