@@ -1,3 +1,10 @@
+## [1.122.1](https://github.com/oleg-koval/agent-skills/compare/v1.122.0...v1.122.1) (2026-12-27)
+
+
+### 🐛 Bug Fixes
+
+* **changelog-generator:** always name where to publish notes ([#314](https://github.com/oleg-koval/agent-skills/issues/314)) ([9ab58b2](https://github.com/oleg-koval/agent-skills/commit/9ab58b22e94d687367e7c4b7b23b01536c80b0c4))
+
 # [1.122.0](https://github.com/oleg-koval/agent-skills/compare/v1.121.0...v1.122.0) (2026-12-27)
 
 
