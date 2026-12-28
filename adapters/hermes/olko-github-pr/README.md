@@ -6,7 +6,6 @@ Run `./scripts/install-hermes-symlinks.sh` from the repository root to link thes
 into the active Hermes profile. The canonical packages are:
 
 - `plugins/olko-github-pr/skills/pr-finalize/SKILL.md`
-- `plugins/olko-github-pr/skills/pr-finalize-complete/SKILL.md`
 - `plugins/olko-github-pr/skills/pr-to-green/SKILL.md`
 - `plugins/olko-github-pr/skills/pr-description-writer/SKILL.md`
 - `plugins/olko-github-pr/skills/qodoloop/SKILL.md`

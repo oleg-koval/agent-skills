@@ -12,7 +12,6 @@ This repository is an opinionated agent skill catalog. Skills encode concrete de
 
 Available reusable prompt files:
 - pr-finalize: .github/prompts/pr-finalize.prompt.md
-- pr-finalize-complete: .github/prompts/pr-finalize-complete.prompt.md
 - pr-to-green: .github/prompts/pr-to-green.prompt.md
 - pr-description-writer: .github/prompts/pr-description-writer.prompt.md
 - qodoloop: .github/prompts/qodoloop.prompt.md

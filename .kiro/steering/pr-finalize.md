@@ -19,7 +19,7 @@ One PR, taken all the way to merge-ready. The job is not "make the bots stop tal
 These are the failure modes this skill exists to prevent. Violating one makes the whole run worthless:
 
 - **Never report a gate as passing without having run it.** Paste the real output. "Tests should pass" is not a result.
-- **Never resolve or claim-fix a finding you didn't actually fix.** Blocked is an honest outcome; a false "done" is not.
+- **Never resolve or claim-fix a finding without checking the current code.** Resolve only what is fixed or stale. Blocked is an honest outcome; a false "done" is not.
 - **Never `git add -A`.** Stage only the files your fixes touched. Start from a clean tree so that's safe.
 - **Never invent test coverage.** If the change has no browser-reachable surface, say so explicitly and name the suite that *is* the real gate. Do not add a hollow E2E test to look thorough.
 - **A green CI badge is not proof.** Many repos split their required check from the full suite (browser-free half only, etc.). Find out what the required check actually runs.
@@ -29,7 +29,7 @@ These are the failure modes this skill exists to prevent. Violating one makes th
 ### 1. Establish the ground truth
 
 ```bash
-gh pr view <PR> --json number,title,body,state,isDraft,headRefName,baseRefName,mergeable,mergeStateStatus,labels,reviewDecision,statusCheckRollup,url
+gh pr view <PR> --json number,title,body,state,isDraft,headRefName,headRefOid,baseRefName,mergeable,mergeStateStatus,labels,reviewDecision,statusCheckRollup,url
 ```
 
 Record four things before touching code:
@@ -41,7 +41,7 @@ Record four things before touching code:
 
 ### 2. Rebase onto the base branch
 
-Require a clean tree first (`git status --porcelain` empty), then:
+Skip this step if the branch is neither conflicting nor behind its base. Otherwise require a clean tree first (`git status --porcelain` empty), then:
 
 ```bash
 git fetch origin <base>
@@ -67,13 +67,21 @@ gh pr view <PR> --json reviews
 
 **Delegate to the dedicated loop skill when one exists** rather than reimplementing its bot's protocol: `qodoloop` for Qodo, `coderabbitloop` for CodeRabbit, `greploop` for Greptile. Each already encodes that bot's posting shape, its ready-made per-finding fix prompt, and its real terminal states. Use this skill's own sweep for human comments and for bots without a dedicated loop.
 
-Triage every finding into exactly one bucket:
+Those loops push their own fixes, so set limits before you delegate:
+
+- With `--no-push`, do not delegate. Handle those findings in this sweep.
+- Otherwise, require the gates in step 5 to pass before every push the loop makes.
+- Require it to leave false positives and findings that need a human call open, even if its own steps say to resolve them.
+
+Check each finding against the current code first, even when someone says it is already fixed. Bots often leave comments open after the code has changed. Then triage it into exactly one bucket:
 
 | Bucket | Action |
 |---|---|
+| **Already fixed** | Confirm in the current code, reply with the commit that fixed it, resolve. |
+| **Stale** (the file, symbol or line it targets is gone or rewritten) | Confirm the issue did not move with the code, reply saying what changed, resolve. |
 | **Real defect** | Fix it. This is the point of the exercise. |
 | **Legitimate improvement** | Fix it if it's in scope for this PR. |
-| **False positive** | Reply explaining *specifically* why the bot is wrong. Do not resolve silently. |
+| **False positive** | Reply explaining *specifically* why the bot is wrong. Leave it open. |
 | **Needs a human call** | Reply, leave open, surface in the final report. |
 
 Bot findings are suggestions from something that has not run the code. A "🐞 Bug" label is a hypothesis: verify it against the actual source before fixing, and against the actual behavior before dismissing.
@@ -96,16 +104,18 @@ Discover them from the repo (`Makefile`, `package.json` scripts, CI workflow): d
 ```bash
 <lint>        # e.g. make lint / npm run lint
 <format>      # check mode first; only write if it reports drift
-<tests>       # the suite covering the changed package
+<tests>       # the full suite
 ```
+
+If the full suite cannot run here, run the widest part that can and say in the report what was not run.
 
 Capture exit codes, not just output. Repo-specific traps worth checking for before you burn a cycle: linters whose cache replays findings from deleted sibling worktrees, formatters whose local toolchain version outruns CI's (churning unrelated files), and test runners that hang when two runs overlap.
 
-If a gate fails, fix it. Do not push red.
+If a gate fails, rerun that one check once to rule out a flaky test. If it fails again, fix it. Do not push red. Report a check that passed only on the rerun as flaky.
 
 ### 6. Push and explain
 
-Stage only the files you touched, commit, and push (`--force-with-lease` after a rebase, never bare `--force`).
+A clean tree does not prove there is nothing to push: a rebase or an interrupted run can leave local commits. Compare `git rev-parse HEAD` with the PR's `headRefOid`. If they match and the tree is clean, skip the commit and push, and post only the comment. With `--no-push`, never push, and name the commit you checked in the report. Otherwise stage only the files you touched, commit, and push (`--force-with-lease` after a rebase, never bare `--force`).
 
 Then post **one** PR comment that a reviewer can audit without re-reading the diff:
 
@@ -114,7 +124,7 @@ Then post **one** PR comment that a reviewer can audit without re-reading the di
 - the coverage decision from step 4, including the explicit not-applicable if that's the answer;
 - **verbatim** gate output: real numbers (`# pass 480 / # fail 0`, `0 issues.`), not adjectives.
 
-Re-trigger any bot that never actually reviewed (e.g. `@coderabbitai review`) so the PR gets the pass it was owed.
+Re-trigger any bot that never actually reviewed the current HEAD (e.g. `@coderabbitai review`) so the PR gets the pass it was owed.
 
 ### 7. Verify and report
 
@@ -123,7 +133,7 @@ Re-read the PR state after the push: confirm `mergeable` flipped, checks went gr
 ```text
 PR #965 finalized.
   Rebase:      1 conflict resolved (kept main's #834 D1-first ordering)
-  Findings:    2 addressed, 0 rejected, 0 blocked
+  Findings:    2 addressed, 1 already fixed, 1 stale, 0 rejected, 0 blocked
   Coverage:    +5 unit tests; E2E not applicable (no browser surface), stated on the PR
   Gates:       tests 480/480, lint 0 issues, format clean
   State:       MERGEABLE, checks green

@@ -34,30 +34,6 @@
           ]
         },
         {
-          "name": "pr-finalize-complete",
-          "lookupName": "olko:pr-finalize-complete",
-          "path": "plugins/olko-github-pr/skills/pr-finalize-complete",
-          "description": "Confirms a PR is genuinely merge-ready when the work is already believed done: re-checks every review-bot and human finding against the current code, separates stale comments from fixed ones, runs the repo's real lint and test gates, and reports the evidence rather than the assumption.",
-          "tags": [
-            "code-review",
-            "pull-requests",
-            "github",
-            "testing",
-            "verification",
-            "agents"
-          ],
-          "adapters": [
-            "claude",
-            "codex",
-            "cursor",
-            "copilot",
-            "grok",
-            "windsurf",
-            "kiro",
-            "hermes"
-          ]
-        },
-        {
           "name": "pr-to-green",
           "lookupName": "olko:pr-to-green",
           "path": "plugins/olko-github-pr/skills/pr-to-green",
