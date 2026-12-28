@@ -1,3 +1,10 @@
+## [1.122.4](https://github.com/oleg-koval/agent-skills/compare/v1.122.3...v1.122.4) (2026-12-28)
+
+
+### 📦 Code Refactoring
+
+* **pr-finalize:** merge pr-finalize-complete into it ([#317](https://github.com/oleg-koval/agent-skills/issues/317)) ([2e6314b](https://github.com/oleg-koval/agent-skills/commit/2e6314b08460a0445895518808666ddbfdca9a0f))
+
 ## [1.122.3](https://github.com/oleg-koval/agent-skills/compare/v1.122.2...v1.122.3) (2026-12-27)
 
 
