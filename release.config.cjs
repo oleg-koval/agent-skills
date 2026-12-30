@@ -13,7 +13,7 @@ module.exports = {
     "./scripts/semantic-release-build.cjs",
     [gitPlugin[0], {
       ...gitPlugin[1],
-      assets: [...gitPlugin[1].assets, "plugins/*/.claude-plugin/plugin.json"],
+      assets: [...gitPlugin[1].assets, "plugin.json", "plugins/*/.claude-plugin/plugin.json"],
     }],
     ...baseConfig.plugins.slice(5),
   ],
