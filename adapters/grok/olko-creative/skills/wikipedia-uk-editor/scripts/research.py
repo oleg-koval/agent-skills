@@ -144,6 +144,20 @@ elif command == "duplicates":
     print("Possible matches for human review:", len(resolved))
     for other in resolved.values():
         describe(other)
+elif command == "link":
+    if (len(args) != 3 or args[0] != "uk" or not args[1].strip() or "|" in args[1]
+            or not re.fullmatch("Q[1-9][0-9]*", args[2])):
+        sys.exit("Usage: link uk TITLE QID")
+    _, title, expected = args
+    page, = fetch("uk.wikipedia", action="query", titles=title, redirects=1,
+                  prop="pageprops", ppprop="wikibase_item|disambiguation")["query"]["pages"]
+    props = page.get("pageprops", {})
+    if "missing" in page or "invalid" in page or "disambiguation" in props:
+        sys.exit("Missing, invalid or ambiguous target: " + title)
+    actual = props.get("wikibase_item")
+    if actual != expected:
+        sys.exit(f"Unverified: {page['title']} expected {expected}, found {actual or 'no item'}")
+    print("MATCH:", page["title"], actual)
 elif command == "verify":
     if len(args) != 3 or args[0] != "uk" or "|" in args[1]:
         sys.exit("Usage: verify uk TITLE QID")
@@ -174,5 +188,7 @@ elif command == "verify":
         if link["ns"] == 0 and not link.get("exists"):
             print("Red link:", link["title"])
     inspect_render(parsed)
+    if reverse is None and cached is None and rendered is None:
+        sys.exit("No ukwiki sitelink or article item detected. Check identity before requesting linkage.")
     if reverse != page["title"] or rendered != item["id"] or cached not in (None, rendered):
         sys.exit("Wikidata mismatch or propagation delay")

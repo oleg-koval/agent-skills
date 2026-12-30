@@ -60,6 +60,8 @@ Resolve redirects before drafting. For a new biography, establish the Ukrainian 
 
 For a red link, run `./scripts/wiki.sh backlinks uk "<requested title>"`. Read the linking passages and compare location, dates and affiliations with sources. For example, The Webb School in Bell Buckle is distinct from schools in Knoxville and California. Backlinks are clues, never sources. Check relevant incoming links after publication and suggest repairs separately.
 
+A backlink may come from a template. Compare the referring page's source with its rendered link before recommending a redirect. A redirect can repair a literal link but cannot create a Wikidata sitelink. Recheck the referring page before claiming a fix.
+
 ### 2. Read before writing
 
 ```sh
@@ -110,6 +112,9 @@ Run every item. Report failures rather than hiding them.
 - [ ] Every template used exists (checked, not assumed)
 - [ ] `{{Перекладена стаття}}` present with the source revision id, if translated
 - [ ] Categories present and non-empty; at least one is a real existing category
+- [ ] Check identity, not just existence. For namesakes, establish the expected QID independently from occupation, dates and sources. Run `./scripts/wiki.sh link uk "Target title" QID` with the resolved QID. Read the lead; if uncertain, leave plain text. The Ukrainian title Леннарт Нільссон can lead to a footballer rather than the photographer.
+- [ ] For award tables, check every year against the organizer, including gaps and shared awards. Do not infer nationality from residence or birthplace. Omit flags unless the source and local convention support the distinction; include country names and explain the criterion.
+- [ ] For missing biography link panels, compare the actual templates and Wikidata identifiers. Verify `Шаблон:Бібліоінформація` and preview its output before recommending it; preserve curated links.
 - [ ] Interwiki handled via Wikidata note, not hardcoded links
 - [ ] Neutral tone (ВП:НТЗ): no promotional adjectives, no unattributed evaluation
 - [ ] No original synthesis (ВП:ОД)
@@ -157,4 +162,5 @@ Run `./scripts/wiki.sh verify uk "Дар'я Бірюк" Q135358437` for the publ
 - On follow-up, run `./scripts/wiki.sh info uk "Published title"` and repeat `sitelink` for the expected item. Compare the resolved title and QID in both directions. Report mismatches or possible propagation delays without overwriting links. Inspect the live rendering against step 5.
 - Compare the live content or revision history with the submitted edit before reporting publication. If the edit was reverted, report the revert. If you cannot verify that the changes remain, mark publication unconfirmed.
 - Report the latest and stable revision IDs. Equal positive IDs confirm the current revision was patrolled. Different positive IDs mean newer edits await review. Missing data or API failures leave patrol unconfirmed. Never promise a review date.
+- If neither side shows a link, report it as absent, not a confirmed cache delay. If the user cannot edit, check live item protection and the current Wikidata request process. Draft a request for the human with the verified QID, language and exact title. Never bypass protection.
 - Keep this skill read-only. A Wikidata change requires a separate explicit request, a verified target and account attribution. Never silently switch to a temporary account. After any authorized change, verify both directions again.

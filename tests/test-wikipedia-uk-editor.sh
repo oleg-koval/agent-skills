@@ -59,6 +59,20 @@ RESPONSE='{"entities":{"Q6473203":{"id":"Q6473203","sitelinks":{"ukwiki":{"title
 "parse":{"title":"The Webb School","revid":8,"text":"","properties":{"wikibase_item":"Q6473203"},
 "categories":[{"category":"hidden","hidden":true},{"category":"Education"}],"links":[{"ns":0,"title":"Missing"}]}}'
 verify() { sh "$wiki" verify uk 'The Webb School' Q6473203; }
+linked=$RESPONSE
+RESPONSE='{"entities":{"Q6473203":{"id":"Q6473203","sitelinks":{}}},"query":{"pages":[{"title":"The Webb School","pageid":1,"lastrevid":8}]},"parse":{"title":"The Webb School","revid":8,"text":"","properties":{},"categories":[],"links":[]}}'
+if report=$(verify 2>&1); then exit 1; fi
+echo "$report" | grep -Fq 'No ukwiki sitelink'
+RESPONSE=$linked
+link() { sh "$wiki" link uk 'The Webb School' Q6473203; }
+if link >/dev/null 2>&1; then exit 1; fi
+RESPONSE='{"query":{"pages":[{"title":"Resolved","pageprops":{"wikibase_item":"Q6473203"}}]}}'
+[ "$(link)" = 'MATCH: Resolved Q6473203' ]
+for props in '"wikibase_item":"Q1"' '"wikibase_item":"Q6473203","disambiguation":""'; do
+    RESPONSE="{\"query\":{\"pages\":[{\"title\":\"Resolved\",\"pageprops\":{$props}}]}}"
+    if link >/dev/null 2>&1; then exit 1; fi
+done
+RESPONSE=$linked
 report=$(verify)
 for field in 'stable: unknown unconfirmed' 'Visible categories: Education' 'Red link: Missing'; do
     echo "$report" | grep -Fq "$field"
