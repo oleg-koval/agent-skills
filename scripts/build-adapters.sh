@@ -60,6 +60,16 @@ for (const plugin of catalog.plugins) {
   })
 }
 
+// Repository URL imports look for a plugin manifest at the selected folder.
+writeJson(join(root, 'plugin.json'), {
+  name: 'agent-skills',
+  description: DESCRIPTION,
+  version: manifestVersion,
+  skills: catalog.plugins
+    .filter((plugin) => plugin.skills.some((skill) => skill.adapters.includes('claude')))
+    .map((plugin) => `./adapters/claude/${plugin.name}/skills`),
+})
+
 // --- marketplace ------------------------------------------------------------
 writeJson(join(root, '.claude-plugin', 'marketplace.json'), {
   name: MARKETPLACE,
