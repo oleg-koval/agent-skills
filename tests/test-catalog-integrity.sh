@@ -12,6 +12,26 @@ fail() { echo "FAIL: $1" >&2; exit 1; }
 # Baseline: the real catalog must pass.
 ./scripts/validate-catalog.sh >/dev/null 2>&1 || fail "real catalog does not validate"
 
+# The repository-root import must expose exactly the Claude-enabled skills.
+node --input-type=module <<'EOF'
+import assert from 'node:assert/strict'
+import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { loadCatalog } from './scripts/lib/catalog.mjs'
+
+const manifest = JSON.parse(readFileSync('plugin.json', 'utf8'))
+assert.equal(manifest.name, 'agent-skills')
+const skills = manifest.skills.flatMap((dir) => {
+  assert.match(dir, /^\.\/adapters\/claude\/[^/]+\/skills$/)
+  const plugin = dir.split('/')[3]
+  return readdirSync(dir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && statSync(`${dir}/${entry.name}/SKILL.md`, { throwIfNoEntry: false })?.isFile())
+    .map((entry) => `${plugin}/${entry.name}`)
+})
+const expected = loadCatalog().skills.filter((skill) => skill.adapters.includes('claude'))
+  .map((skill) => `${skill.plugin.name}/${skill.name}`)
+assert.deepEqual(skills.sort(), expected.sort())
+EOF
+
 # Duplicate a skill entry and assert validation fails.
 BACKUP="$(mktemp)"
 cp catalog/skills.json "$BACKUP"
