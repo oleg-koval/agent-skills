@@ -1,7 +1,7 @@
 {
   "name": "olko-skill-meta",
   "description": "Author and maintain agent skills and the AI toolchain itself.",
-  "version": "1.122.4",
+  "version": "1.122.5",
   "author": {
     "name": "Oleg Koval"
   },

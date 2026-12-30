@@ -1,3 +1,10 @@
+## [1.122.5](https://github.com/oleg-koval/agent-skills/compare/v1.122.4...v1.122.5) (2026-12-30)
+
+
+### 🐛 Bug Fixes
+
+* **wikipedia:** reject namesakes and distinguish missing sitelinks from cache delays ([#319](https://github.com/oleg-koval/agent-skills/issues/319)) ([f6b87ef](https://github.com/oleg-koval/agent-skills/commit/f6b87ef623e777b091b3f33e889649e5e450030a))
+
 ## [1.122.4](https://github.com/oleg-koval/agent-skills/compare/v1.122.3...v1.122.4) (2026-12-28)
 
 
