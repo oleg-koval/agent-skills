@@ -69,6 +69,21 @@ its checkout. Fleet audits the profile against the committed Claude marketplace;
 it does not install or prune skills.
 
 <details>
+<summary><b>Any agent (skills CLI)</b></summary>
+
+```bash
+# List the catalog
+npx skills add oleg-koval/agent-skills --list
+
+# Install one skill
+npx skills add oleg-koval/agent-skills --skill git-commit
+```
+
+The CLI reports installs to skills.sh. See [Install telemetry](#install-telemetry) for what it sends and how to opt out.
+
+</details>
+
+<details>
 <summary><b>Claude Code</b></summary>
 
 The repository includes a generated Claude marketplace manifest at `.claude-plugin/marketplace.json`.
@@ -223,6 +238,24 @@ plugins/{plugin}/skills/{skill}/SKILL.md
 ```
 
 </details>
+
+## Install telemetry
+
+`npx skills add` runs the [skills CLI](https://github.com/vercel-labs/skills), which sends
+anonymous install telemetry to [skills.sh](https://skills.sh) to rank skills on its leaderboard. An install event contains the
+repository name, skill names and file paths, target agents, the agent running the CLI if detected,
+global or project scope, CLI version and whether it ran in CI.
+
+To opt out, set `DISABLE_TELEMETRY=1` when you install:
+
+```sh
+DISABLE_TELEMETRY=1 npx skills add oleg-koval/agent-skills --skill git-commit
+```
+
+`DO_NOT_TRACK=1` works too. Add `export DISABLE_TELEMETRY=1` to your shell profile to opt out of
+every install. Either variable also skips the CLI's security audit lookup.
+
+The plugin, symlink and copy methods above do not use this CLI.
 
 ---
 
