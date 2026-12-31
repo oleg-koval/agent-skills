@@ -48,9 +48,9 @@ jobs:
         run: |
           sudo apt-get update && sudo apt-get install -y shellcheck gitleaks
           shellcheck scripts/*.sh tests/*.sh
-      - uses: oleg-koval/charter@ad76bd1eabb9911612bd2f83e7b92ba82c387fd0 # v0.2.49
+      - uses: oleg-koval/charter@3c46ae3e1a553f4b95dc1018ed3ccf03ef7a2ea7 # v0.2.52
         with:
-          version: v0.2.49
+          version: v0.2.52
           dir: ${{ runner.temp }}/charter-policy
           report: github
 
