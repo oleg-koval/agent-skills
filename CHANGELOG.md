@@ -1,3 +1,10 @@
+## [1.122.6](https://github.com/oleg-koval/agent-skills/compare/v1.122.5...v1.122.6) (2026-12-31)
+
+
+### 📚 Documentation
+
+* disclose install telemetry and how to opt out ([#321](https://github.com/oleg-koval/agent-skills/issues/321)) ([330fb07](https://github.com/oleg-koval/agent-skills/commit/330fb073e50d5961c883f6382418c5aab21bf908))
+
 ## [1.122.5](https://github.com/oleg-koval/agent-skills/compare/v1.122.4...v1.122.5) (2026-12-30)
 
 

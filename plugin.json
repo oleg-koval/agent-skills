@@ -1,7 +1,7 @@
 {
   "name": "agent-skills",
   "description": "Agent-agnostic skill catalog for Codex, Claude, Cursor, Grok, Copilot, Windsurf, Kiro, and other skill-aware tools.",
-  "version": "1.122.5",
+  "version": "1.122.6",
   "skills": [
     "./adapters/claude/olko-github-pr/skills",
     "./adapters/claude/olko-git-tools/skills",
