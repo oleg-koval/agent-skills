@@ -1,3 +1,15 @@
+## [1.122.8](https://github.com/oleg-koval/agent-skills/compare/v1.122.7...v1.122.8) (2026-12-31)
+
+
+### ♻️ Chores
+
+* **ci:** keep compatible weekly action updates ([#318](https://github.com/oleg-koval/agent-skills/issues/318)) ([0827ca4](https://github.com/oleg-koval/agent-skills/commit/0827ca4ed539a1ecd9fd2eaef98bb4553693105d))
+
+
+### 🐛 Bug Fixes
+
+* **gallery:** check for the project scripts before starting ([#324](https://github.com/oleg-koval/agent-skills/issues/324)) ([691e8cf](https://github.com/oleg-koval/agent-skills/commit/691e8cf66e17b7866a71c09390346a6ebc982072))
+
 ## [1.122.7](https://github.com/oleg-koval/agent-skills/compare/v1.122.6...v1.122.7) (2026-12-31)
 
 
