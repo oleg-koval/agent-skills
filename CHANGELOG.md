@@ -1,3 +1,10 @@
+## [1.122.7](https://github.com/oleg-koval/agent-skills/compare/v1.122.6...v1.122.7) (2026-12-31)
+
+
+### ♻️ Chores
+
+* **deps-dev:** bump js-yaml from 4.3.2 to 4.3.3 ([#322](https://github.com/oleg-koval/agent-skills/issues/322)) ([8d34c2c](https://github.com/oleg-koval/agent-skills/commit/8d34c2c1c4ea19c7b0dff9c692328f193c10e7d0))
+
 ## [1.122.6](https://github.com/oleg-koval/agent-skills/compare/v1.122.5...v1.122.6) (2026-12-31)
 
 

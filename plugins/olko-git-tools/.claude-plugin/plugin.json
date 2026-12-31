@@ -1,7 +1,7 @@
 {
   "name": "olko-git-tools",
   "description": "Everyday git and GitHub CLI operations: conventional commits, branch hygiene.",
-  "version": "1.122.6",
+  "version": "1.122.7",
   "author": {
     "name": "Oleg Koval"
   },
