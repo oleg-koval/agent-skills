@@ -72,6 +72,7 @@ human-decision gates).
 ## Step 3: Find every live reference to the donor
 
 ```bash
+[[ ${DONOR:-} =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || { echo "set DONOR to the exact skill name" >&2; exit 1; }
 git grep -n --untracked -F -- "$DONOR" -- . ':!adapters' ':!.windsurf' ':!.kiro' ':!.github/prompts' ':!.cursor-plugin' ':!.grok-plugin' ':!.claude-plugin'
 ```
 
@@ -114,6 +115,7 @@ zero skills, reassign or remove it, since an empty plugin fails validation.
 
 ```bash
 ./scripts/build-adapters.sh && npm test
+[[ ${DONOR:-} =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || { echo "set DONOR to the exact skill name" >&2; exit 1; }
 git grep -n --untracked -F -- "$DONOR"
 ```
 
