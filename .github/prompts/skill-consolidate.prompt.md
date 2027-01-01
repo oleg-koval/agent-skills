@@ -183,6 +183,11 @@ If fixing a reference changed any file, run this whole block again before Step 6
 regenerates the adapter copies from the edited source, the tests recheck them, and the search
 confirms the fix. Repeat until a run changes nothing and leaves no live reference.
 
+After the last edit and before Step 6, repeat the script verification from Step 2 for every
+affected carried-over script, including any whose arguments, working directory or dependency
+paths changed. Use the final invocation and the same safety and static-check rules. Do not
+commit if a check fails or a dependency is unresolved.
+
 ## Step 6: Commit
 
 ```bash
