@@ -38,22 +38,28 @@ accepts `description: Use when: scanning`. Use a real parser, fetched into a tem
 directory so the repository gains no dependency (this step uses the network):
 
 ```bash
-TMP=$(mktemp -d) && npm install --silent --no-audit --no-fund --prefix "$TMP" js-yaml
-NODE_PATH="$TMP/node_modules" node --input-type=module -e '
+(
+  TMP=$(mktemp -d) && trap 'rm -rf "$TMP"' EXIT
+  npm install --silent --no-audit --no-fund --prefix "$TMP" js-yaml &&
+  SCAN_TMP="$TMP" node --input-type=module -e '
 import { readFileSync, globSync } from "node:fs"
 import { createRequire } from "node:module"
-const yaml = createRequire(process.cwd() + "/")("js-yaml")
+import { basename, dirname, join } from "node:path"
+const yaml = createRequire(join(process.env.SCAN_TMP, "resolve.js"))("js-yaml")
 for (const f of globSync("plugins/*/skills/*/SKILL.md")) {
   let text
   try { text = readFileSync(f, "utf8") } catch (e) { console.log(f, "unreadable:", e.code); continue }
   const m = text.match(/^---\r?\n(?:([\s\S]*?)\r?\n)?---[ \t]*(?:\r?\n|$)/)
   if (!m) { console.log(f, "missing frontmatter block: expected opening and closing --- lines"); continue }
-  try { const d = yaml.load(m[1] ?? ""); if (d?.name !== f.split("/").at(-2)) console.log(f, "name mismatch") }
+  try { const d = yaml.load(m[1] ?? ""); if (d?.name !== basename(dirname(f))) console.log(f, "name mismatch") }
   catch (e) { console.log(f, "YAML:", e.reason) }
 }'
+)
 ```
 
-Each file is handled on its own, so one bad file never hides the rest.
+Each file is handled on its own, so one bad file never hides the rest. The parser is loaded
+from the temporary install, so a `js-yaml` already in the checkout cannot shadow it, and the
+subshell removes the directory on success or failure.
 
 The usual cause is an unquoted colon or a value starting with a quote character in
 `description`. Use a folded block (`description: >`).
