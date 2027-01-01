@@ -75,10 +75,12 @@ them to the keeper. Keep the keeper's name, inputs and safety limits (no-push fl
 human-decision gates).
 
 - **Resources:** if a carried-over check uses a script or reference in the donor's
-  directory, copy it into the keeper's directory and update the check's path. Trace the
+  directory, copy it into one of the keeper's `scripts/`, `references/`, `templates/` or `evals/`
+  directories, the only ones the adapter generator copies, and update the check's path and
+  any relative imports to match. If it cannot go in one of those, stop the merge. Trace the
   resource's local dependencies too, including relative imports, links and file reads,
-  since a donor-name search will not find paths like `./helper.mjs`. Copy them with their
-  relative layout intact, or rewrite their paths to files that will remain. Before Step 4,
+  since a donor-name search will not find paths like `./helper.mjs`. Copy them the same way, or rewrite
+  their paths to files that will remain. Before Step 4,
   verify each copied script from its new location without side effects: use its dry-run or
   read-only mode, or run it against a throwaway fixture that keeps the keeper's layout and
   leaves out the donor directory. Never run a script with writes, network calls or publishing
@@ -93,6 +95,7 @@ human-decision gates).
 
 ```bash
 [[ ${DONOR:-} =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || { echo "set DONOR to the exact skill name" >&2; exit 1; }
+[ -z "${KEEPER:-}" ] || [ -n "${keeper_path:-}" ] || { echo "repeat Step 0 to resolve the keeper" >&2; exit 1; }
 git grep -n -F -- "$DONOR" -- . ':!adapters' ':!.windsurf' ':!.kiro' ':!.github/prompts' ':!.cursor-plugin' ':!.grok-plugin' ':!.claude-plugin' || {
   rc=$?; [ "$rc" -eq 1 ] || exit "$rc"
 }
@@ -145,6 +148,7 @@ zero skills, reassign or remove it, since an empty plugin fails validation.
 ./scripts/build-adapters.sh || exit $?
 npm test || exit $?
 [[ ${DONOR:-} =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || { echo "set DONOR to the exact skill name" >&2; exit 1; }
+[ -z "${KEEPER:-}" ] || [ -n "${keeper_path:-}" ] || { echo "repeat Step 0 to resolve the keeper" >&2; exit 1; }
 git grep -n -F -- "$DONOR" || {
   rc=$?; [ "$rc" -eq 1 ] || exit "$rc"
 }
@@ -155,7 +159,10 @@ if [ -n "${keeper_path:-}" ]; then
 fi
 ```
 
-The final grep should return only the historical mentions kept in Step 3.
+Review every match. Fix live references to the retired skill. Historical mentions kept in
+Step 3, and unrelated uses of a common word (a donor named `relay` also matches unrelated
+relay code), need no change. Narrow the search with `olko:$DONOR` or `skills/$DONOR` when the
+name is common.
 
 ## Step 6: Commit
 
