@@ -68,10 +68,11 @@ human-decision gates).
 ## Step 3: Find every live reference to the donor
 
 ```bash
-git grep -n -F -- "$DONOR" -- . ':!adapters' ':!.windsurf' ':!.kiro' ':!.github/prompts' ':!.cursor-plugin' ':!.grok-plugin' ':!.claude-plugin'
+git grep -n --untracked -F -- "$DONOR" -- . ':!adapters' ':!.windsurf' ':!.kiro' ':!.github/prompts' ':!.cursor-plugin' ':!.grok-plugin' ':!.claude-plugin'
 ```
 
-Separate live references from history. Update or remove live ones: other skills'
+`--untracked` also searches resources copied into the keeper in Step 2, which stay untracked
+until Step 6. Separate live references from history. Update or remove live ones: other skills'
 chaining tables, `catalog/skills.json` (entry and `profiles`), `PLUGIN_ASSIGNMENT` in
 `scripts/lib/catalog.mjs`, README rows, and tests. Leave `CHANGELOG.md`, release notes and
 dated design records as they are, since they describe what was true then.
@@ -105,7 +106,7 @@ zero skills, reassign or remove it, since an empty plugin fails validation.
 
 ```bash
 ./scripts/build-adapters.sh && npm test
-git grep -n -F -- "$DONOR"
+git grep -n --untracked -F -- "$DONOR"
 ```
 
 The final grep should return only the historical mentions kept in Step 3.
