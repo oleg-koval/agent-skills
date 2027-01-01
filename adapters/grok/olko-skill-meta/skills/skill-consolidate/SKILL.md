@@ -33,13 +33,30 @@ truth; never hand-edit generated files.
 ## Inputs
 
 - **Keeper** and **donor** (required): skill names. Retiring with no keeper is allowed;
-  skip Step 2.
+  skip Steps 1 and 2 and go to Step 3.
 
-## Step 1: Confirm the overlap
+## Step 0: Resolve names to verified paths
+
+Treat names as data, never as shell syntax. Accept only kebab-case, resolve each one to exactly one tracked
+`SKILL.md` under `plugins/`, and stop if a name is unknown, ambiguous or its file is missing.
 
 ```bash
-diff <(sed -n '/^description/,/^license/p' plugins/*/skills/<keeper>/SKILL.md) \
-     <(sed -n '/^description/,/^license/p' plugins/*/skills/<donor>/SKILL.md)
+resolve() {
+  case "$1" in ''|*[!a-z0-9-]*|-*|*-) echo "invalid skill name" >&2; return 1;; esac
+  set -- "$1" "$(git ls-files -- "plugins/*/skills/$1/SKILL.md")"
+  [ "$(printf '%s\n' "$2" | grep -c .)" -eq 1 ] || { echo "skill not found or ambiguous" >&2; return 1; }
+  printf '%s\n' "$2"
+}
+donor_path=$(resolve "$DONOR") || exit 1
+keeper_path=""
+[ -n "${KEEPER:-}" ] && { keeper_path=$(resolve "$KEEPER") || exit 1; }
+```
+
+## Step 1: Confirm the overlap (merge only)
+
+```bash
+diff <(sed -n '/^description/,/^license/p' -- "$keeper_path") \
+     <(sed -n '/^description/,/^license/p' -- "$donor_path")
 ```
 
 Merge only when one request could plausibly trigger either skill. Otherwise stop and
@@ -54,7 +71,7 @@ human-decision gates). Widen the keeper's description with the donor's trigger p
 ## Step 3: Find every reference to the donor
 
 ```bash
-git grep -n "<donor>" -- . ':!adapters' ':!.windsurf' ':!.kiro' ':!.github/prompts' ':!.cursor-plugin' ':!.grok-plugin' ':!.claude-plugin'
+git grep -n -F -- "$DONOR" -- . ':!adapters' ':!.windsurf' ':!.kiro' ':!.github/prompts' ':!.cursor-plugin' ':!.grok-plugin' ':!.claude-plugin'
 ```
 
 Update or remove each hit: other skills' chaining tables, `catalog/skills.json` (entry and
@@ -63,7 +80,7 @@ Update or remove each hit: other skills' chaining tables, `catalog/skills.json` 
 ## Step 4: Delete and fix counts
 
 ```bash
-git rm -r plugins/olko-<plugin>/skills/<donor>
+git rm -r -- "$(dirname "$donor_path")"
 ```
 
 Lower the total by one in: README skill badge, `All N Skills` heading, the plugin section
@@ -74,7 +91,7 @@ zero skills, reassign or remove it, since an empty plugin fails validation.
 
 ```bash
 ./scripts/build-adapters.sh && npm test
-git grep -n "<donor>"
+git grep -n -F -- "$DONOR"
 ```
 
 The final grep should return nothing outside history. Stale generated files mean the
@@ -87,7 +104,8 @@ git add -A
 git commit -m "refactor(<keeper>): merge <donor> into it"
 ```
 
-The body must say the donor is removed and which skill replaces it.
+The body must say the donor is removed and which skill replaces it. When retiring with
+no keeper, use `refactor(<plugin>): retire <donor>` and say why in the body.
 
 ## Report
 
