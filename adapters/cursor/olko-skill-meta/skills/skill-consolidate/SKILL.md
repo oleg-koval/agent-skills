@@ -206,14 +206,24 @@ entries only show up there.
 Then confirm each carried-over script's dependencies exist under its generated copy, for
 example `adapters/claude/<plugin>/skills/<keeper>/`.
 
+Never edit a generated file directly. If a live reference shows up in a generated adapter, prompt
+or other generated file, fix it in the canonical source or in `catalog/skills.json`, whichever
+supplies that content, or the next rebuild will erase the fix.
+
 If fixing a reference changed any file, run this whole block again before Step 6: the rebuild
-regenerates the adapter copies from the edited source, the tests recheck them, and the search
-confirms the fix. Repeat until a run changes nothing and leaves no live reference.
+regenerates the outputs from the edited source, the tests recheck them, and the search confirms
+the fix. Repeat until a run changes nothing and leaves no live reference.
 
 After the last edit and before Step 6, repeat the script verification from Step 2 for every
 affected carried-over script, including any whose arguments, working directory or dependency
-paths changed. Use the final invocation and the same safety and static-check rules. Do not
-commit if a check fails or a dependency is unresolved.
+paths changed. Use the final invocation and the same isolation, safety and static-check rules.
+
+Then compare each final script and its resolved executable dependencies, including transitive
+ones, with what the user approved in Step 2. A reference fix can change which dependency a script
+loads even when the script itself did not change. If the earlier approval does not clearly cover
+the final code, get the user's explicit approval for that specific code, since a passing check is
+not approval. Do not commit if a check fails, a dependency is unresolved or an approval is
+missing. If another edit changes the invocation or the executable code, repeat this review first.
 
 ## Step 6: Commit
 
