@@ -1064,6 +1064,46 @@
             "codex",
             "hermes"
           ]
+        },
+        {
+          "name": "skill-content-scan",
+          "lookupName": "olko:skill-content-scan",
+          "path": "plugins/olko-skill-meta/skills/skill-content-scan",
+          "description": "Scan every SKILL.md for strict-YAML frontmatter errors, truncated descriptions, dead links, undeclared script capabilities, home paths and pasted secrets.",
+          "tags": [
+            "skills",
+            "quality",
+            "lint",
+            "audit"
+          ],
+          "adapters": [
+            "codex",
+            "claude",
+            "cursor",
+            "copilot",
+            "grok",
+            "hermes"
+          ]
+        },
+        {
+          "name": "skill-consolidate",
+          "lookupName": "olko:skill-consolidate",
+          "path": "plugins/olko-skill-meta/skills/skill-consolidate",
+          "description": "Merge two overlapping skills into one, or retire a skill, without dangling references in the catalog, README, tests or other skills.",
+          "tags": [
+            "skills",
+            "catalog",
+            "refactor",
+            "dedupe"
+          ],
+          "adapters": [
+            "codex",
+            "claude",
+            "cursor",
+            "copilot",
+            "grok",
+            "hermes"
+          ]
         }
       ]
     },

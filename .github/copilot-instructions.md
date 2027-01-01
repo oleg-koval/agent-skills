@@ -48,6 +48,8 @@ Available reusable prompt files:
 - 1password-agent-access: .github/prompts/1password-agent-access.prompt.md
 - ask-experts: .github/prompts/ask-experts.prompt.md
 - skill-catalog-add: .github/prompts/skill-catalog-add.prompt.md
+- skill-content-scan: .github/prompts/skill-content-scan.prompt.md
+- skill-consolidate: .github/prompts/skill-consolidate.prompt.md
 - self-critique: .github/prompts/self-critique.prompt.md
 - review-past-performance: .github/prompts/review-past-performance.prompt.md
 - retro-analysis: .github/prompts/retro-analysis.prompt.md

@@ -3,7 +3,7 @@
   <p><strong>Agent-agnostic skill catalog for Codex, Claude, Cursor, Grok, Copilot, Windsurf, Kiro, Hermes Agent, and other skill-aware tools.</strong></p>
   <p>
     <img src="https://img.shields.io/badge/license-MIT-16a34a" alt="MIT license">
-    <img src="https://img.shields.io/badge/skills-86-2563eb" alt="86 skills">
+    <img src="https://img.shields.io/badge/skills-88-2563eb" alt="88 skills">
     <img src="https://img.shields.io/badge/platforms-Codex%20%7C%20Claude%20%7C%20Cursor%20%7C%20Grok%20%7C%20Copilot%20%7C%20Windsurf%20%7C%20Kiro%20%7C%20Hermes-111827" alt="Codex Claude Cursor Grok Copilot Windsurf Kiro Hermes">
     <img src="https://img.shields.io/badge/status-public%20catalog-16a34a" alt="Public catalog">
   </p>
@@ -260,7 +260,7 @@ The plugin, symlink and copy methods above do not use this CLI.
 
 ---
 
-## All 86 Skills
+## All 88 Skills
 
 Each entry links to its `SKILL.md`. Reference any skill by its `olko:*` lookup name in a new agent session. Skills are grouped by the plugin that owns them.
 
@@ -333,7 +333,7 @@ Take a product idea to a shippable build: MVP passes, full-stack scaffolds, UX/U
 | [inbound-to-product](plugins/olko-product/skills/inbound-to-product/SKILL.md) | Turn a concrete customer enquiry into a testable product change | Run `olko:inbound-to-product` |
 | [viral-launch](plugins/olko-product/skills/viral-launch/SKILL.md) | Sets up a project repository and launch plan for shareable marketing, public launch readiness, and growth loops | Preparing a repo, product, or package for public launch ("prep for Product Hunt", "write the launch post", "make this shareable"); for building the thing itself use mvp-oneshot or product-builder |
 
-### olko-skill-meta (15)
+### olko-skill-meta (17)
 
 Author and maintain agent skills and the AI toolchain itself.
 
@@ -346,6 +346,8 @@ Author and maintain agent skills and the AI toolchain itself.
 | [context-repo](plugins/olko-skill-meta/skills/context-repo/SKILL.md) | Resolves a single durable, private GitHub repository other skills use to persist context they produce, retro snapshots and shared-knowledge notes among them, searching the account for a store that already exists before ever asking to create one | A skill needs a durable, cross-machine store for content it generates, rather than a local scratch directory that does not survive across machines or repos |
 | [add-to-my-skills](plugins/olko-skill-meta/skills/add-to-my-skills/SKILL.md) | Copies a newly created skill from another repo into this catalog, refreshes the README and generated manifests, then commits and pushes | Adding a skill you wrote elsewhere into this catalog |
 | [skill-catalog-add](plugins/olko-skill-meta/skills/skill-catalog-add/SKILL.md) | Adds a skill end to end: SKILL.md, catalog, PLUGIN_ASSIGNMENT, README, adapters, tests, commit | Adding any new skill to this repository |
+| [skill-content-scan](plugins/olko-skill-meta/skills/skill-content-scan/SKILL.md) | Scans skills for YAML errors, truncated descriptions, dead links, undeclared capabilities and secrets | After bulk skill edits or before a release |
+| [skill-consolidate](plugins/olko-skill-meta/skills/skill-consolidate/SKILL.md) | Merges or retires overlapping skills and cleans every reference and count | Two skills compete for the same request |
 | [skill-budget-audit](plugins/olko-skill-meta/skills/skill-budget-audit/SKILL.md) | Diagnoses and fixes Claude Code's skill context budget overflow, identifies heavy plugin bundles that exceed the 2% budget | Skills failing to load or Claude hitting context limits from plugin bundles |
 | [promptctl](plugins/olko-skill-meta/skills/promptctl/SKILL.md) | Uses `promptctl` for reusable prompt templates, scoring, and workflow automation | A project needs prompt conventions, scoring, or reusable prompt templates, or the user names promptctl directly; for bringing a skill into this catalog use add-to-my-skills |
 | [prompt-rewrite-eval](plugins/olko-skill-meta/skills/prompt-rewrite-eval/SKILL.md) | Compares actual answers from matched prompt runs and checks for changed constraints | You need evidence that a prompt rewrite improves results |
