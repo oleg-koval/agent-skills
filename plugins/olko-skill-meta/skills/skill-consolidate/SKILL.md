@@ -213,6 +213,12 @@ If fixing a reference changed any file, run this whole block again before Step 6
 regenerates the outputs from the edited source, the tests recheck them, and the search confirms
 the fix. Repeat until a run changes nothing and leaves no live reference.
 
+After the last edit and rebuild, and before Step 6, repeat the link checks from Step 2 for every
+carried-over Markdown link in each final generated output where it appears, even if the link
+text did not change. Resolve a local link relative to the generated document that contains it,
+and check that its target exists and that each fragment matches an anchor in the final target.
+If a check fails, fix the canonical source, rerun the Step 5 block, and repeat these checks.
+
 After the last edit and before Step 6, repeat the script verification from Step 2 for every
 affected carried-over script, including any whose arguments, working directory or dependency
 paths changed. Use the final invocation and the same isolation, safety and static-check rules.
