@@ -94,7 +94,10 @@ dated design records as they are, since they describe what was true then.
 ## Step 4: Delete the donor and its generated copies
 
 ```bash
+# A fresh shell has no donor_path from Step 0: repeat Step 0 first, then re-check here.
+[ -n "${DONOR:-}" ] && [ -f "${donor_path:-}" ] || { echo "resolve the donor with Step 0 first" >&2; exit 1; }
 donor_dir=$(dirname "$donor_path")
+case "$donor_dir" in plugins/*/skills/"$DONOR") ;; *) echo "refusing to delete $donor_dir" >&2; exit 1;; esac
 git rm -r -- "$donor_dir"
 git rm -r --ignore-unmatch -- \
   "adapters/claude/*/skills/$DONOR" "adapters/cursor/*/skills/$DONOR" "adapters/grok/*/skills/$DONOR" \
