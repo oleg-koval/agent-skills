@@ -83,16 +83,17 @@ dated design records as they are, since they describe what was true then.
 [ -n "${DONOR:-}" ] && [ -f "${donor_path:-}" ] || { echo "resolve the donor with Step 0 first" >&2; exit 1; }
 donor_dir=$(dirname "$donor_path")
 case "$donor_dir" in plugins/*/skills/"$DONOR") ;; *) echo "refusing to delete $donor_dir" >&2; exit 1;; esac
-git rm -r -- "$donor_dir"
+git rm -r -- "$donor_dir" || exit $?
 git rm -r --ignore-unmatch -- \
   ":(glob)adapters/claude/*/skills/$DONOR/**" ":(glob)adapters/cursor/*/skills/$DONOR/**" \
   ":(glob)adapters/grok/*/skills/$DONOR/**" \
-  ".github/prompts/$DONOR.prompt.md" ".windsurf/rules/$DONOR.md" ".kiro/steering/$DONOR.md"
+  ".github/prompts/$DONOR.prompt.md" ".windsurf/rules/$DONOR.md" ".kiro/steering/$DONOR.md" || exit $?
 git ls-files -- ":(glob)adapters/*/*/skills/$DONOR/**" ".github/prompts/$DONOR.prompt.md" \
   ".windsurf/rules/$DONOR.md" ".kiro/steering/$DONOR.md"
 ```
 
-The generator writes current skills but does not remove retired ones, and the catalog
+If the donor has unstaged edits, `git rm` refuses it. Commit or stash them first; the block
+stops before touching the generated copies. The generator writes current skills but does not remove retired ones, and the catalog
 integrity test rejects leftovers, so delete them here and let Step 5 regenerate the rest. The `git ls-files` line must print
 nothing; `--ignore-unmatch` would otherwise hide a pathspec that matched nothing.
 
