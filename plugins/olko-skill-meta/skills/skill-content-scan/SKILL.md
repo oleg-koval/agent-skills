@@ -44,8 +44,8 @@ directory so the repository gains no dependency (this step uses the network):
   SCAN_TMP="$TMP" node --input-type=module -e '
 import { readFileSync, globSync } from "node:fs"
 import { createRequire } from "node:module"
-import { basename, dirname, join } from "node:path"
-const yaml = createRequire(join(process.env.SCAN_TMP, "resolve.js"))("js-yaml")
+import { basename, dirname, resolve } from "node:path"
+const yaml = createRequire(resolve(process.env.SCAN_TMP, "resolve.js"))("js-yaml")
 for (const f of globSync("plugins/*/skills/*/SKILL.md")) {
   let text
   try { text = readFileSync(f, "utf8") } catch (e) { console.log(f, "unreadable:", e.code); continue }

@@ -89,11 +89,12 @@ human-decision gates).
 
 ```bash
 [[ ${DONOR:-} =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || { echo "set DONOR to the exact skill name" >&2; exit 1; }
-git grep -n --untracked -F -- "$DONOR" -- . ':!adapters' ':!.windsurf' ':!.kiro' ':!.github/prompts' ':!.cursor-plugin' ':!.grok-plugin' ':!.claude-plugin'
+git grep -n -F -- "$DONOR" -- . ':!adapters' ':!.windsurf' ':!.kiro' ':!.github/prompts' ':!.cursor-plugin' ':!.grok-plugin' ':!.claude-plugin'
+[ -z "${keeper_path:-}" ] || git grep -n --untracked -F -- "$DONOR" -- "$(dirname "$keeper_path")"
 ```
 
-`--untracked` also searches resources copied into the keeper in Step 2, which stay untracked
-until Step 6. Separate live references from history. Update or remove live ones: other skills'
+The second search adds `--untracked`, limited to the keeper's directory, so resources copied in
+Step 2 (untracked until Step 6) are checked without unrelated scratch files. Separate live references from history. Update or remove live ones: other skills'
 chaining tables, `catalog/skills.json` (entry and `profiles`), `PLUGIN_ASSIGNMENT` in
 `scripts/lib/catalog.mjs`, README rows, and tests. Leave `CHANGELOG.md`, release notes and
 dated design records as they are, since they describe what was true then.
@@ -132,7 +133,8 @@ zero skills, reassign or remove it, since an empty plugin fails validation.
 ```bash
 ./scripts/build-adapters.sh && npm test
 [[ ${DONOR:-} =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || { echo "set DONOR to the exact skill name" >&2; exit 1; }
-git grep -n --untracked -F -- "$DONOR"
+git grep -n -F -- "$DONOR"
+[ -z "${keeper_path:-}" ] || git grep -n --untracked -F -- "$DONOR" -- "$(dirname "$keeper_path")"
 ```
 
 The final grep should return only the historical mentions kept in Step 3.
