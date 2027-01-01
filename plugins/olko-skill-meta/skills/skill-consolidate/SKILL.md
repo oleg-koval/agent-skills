@@ -138,7 +138,8 @@ zero skills, reassign or remove it, since an empty plugin fails validation.
 ## Step 5: Rebuild and verify
 
 ```bash
-./scripts/build-adapters.sh && npm test
+./scripts/build-adapters.sh || exit $?
+npm test || exit $?
 [[ ${DONOR:-} =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || { echo "set DONOR to the exact skill name" >&2; exit 1; }
 git grep -n -F -- "$DONOR"; rc=$?
 [ "$rc" -le 1 ] || exit "$rc"
