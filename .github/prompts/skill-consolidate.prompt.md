@@ -77,15 +77,18 @@ human-decision gates).
 
 ```bash
 [[ ${DONOR:-} =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || { echo "set DONOR to the exact skill name" >&2; exit 1; }
-git grep -n -F -- "$DONOR" -- . ':!adapters' ':!.windsurf' ':!.kiro' ':!.github/prompts' ':!.cursor-plugin' ':!.grok-plugin' ':!.claude-plugin'; rc=$?
-[ "$rc" -le 1 ] || exit "$rc"
+git grep -n -F -- "$DONOR" -- . ':!adapters' ':!.windsurf' ':!.kiro' ':!.github/prompts' ':!.cursor-plugin' ':!.grok-plugin' ':!.claude-plugin' || {
+  rc=$?; [ "$rc" -eq 1 ] || exit "$rc"
+}
 if [ -n "${keeper_path:-}" ]; then
-  git grep -n --untracked -F -- "$DONOR" -- "$(dirname "$keeper_path")"; rc=$?
-  [ "$rc" -le 1 ] || exit "$rc"
+  git grep -n --untracked -F -- "$DONOR" -- "$(dirname "$keeper_path")" || {
+    rc=$?; [ "$rc" -eq 1 ] || exit "$rc"
+  }
 fi
 ```
 
-Exit status 1 means no matches; any status above 1 is a real failure and stops the block. The second search adds `--untracked`, limited to the keeper's directory, so resources copied in
+Exit status 1 means no matches; any other failure stops the block. The `|| { rc=$?; ... }` form
+keeps this correct even if the shell runs with `set -e`. The second search adds `--untracked`, limited to the keeper's directory, so resources copied in
 Step 2 (untracked until Step 6) are checked without unrelated scratch files. Separate live references from history. Update or remove live ones: other skills'
 chaining tables, `catalog/skills.json` (entry and `profiles`), `PLUGIN_ASSIGNMENT` in
 `scripts/lib/catalog.mjs`, README rows, and tests. Leave `CHANGELOG.md`, release notes and
@@ -126,11 +129,13 @@ zero skills, reassign or remove it, since an empty plugin fails validation.
 ./scripts/build-adapters.sh || exit $?
 npm test || exit $?
 [[ ${DONOR:-} =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || { echo "set DONOR to the exact skill name" >&2; exit 1; }
-git grep -n -F -- "$DONOR"; rc=$?
-[ "$rc" -le 1 ] || exit "$rc"
+git grep -n -F -- "$DONOR" || {
+  rc=$?; [ "$rc" -eq 1 ] || exit "$rc"
+}
 if [ -n "${keeper_path:-}" ]; then
-  git grep -n --untracked -F -- "$DONOR" -- "$(dirname "$keeper_path")"; rc=$?
-  [ "$rc" -le 1 ] || exit "$rc"
+  git grep -n --untracked -F -- "$DONOR" -- "$(dirname "$keeper_path")" || {
+    rc=$?; [ "$rc" -eq 1 ] || exit "$rc"
+  }
 fi
 ```
 
