@@ -79,8 +79,12 @@ human-decision gates).
   resource's local dependencies too, including relative imports, links and file reads,
   since a donor-name search will not find paths like `./helper.mjs`. Copy them with their
   relative layout intact, or rewrite their paths to files that will remain. Before Step 4,
-  run each copied script the way the keeper invokes it and confirm its links and paths
-  resolve without the donor directory. Stop if a dependency is unresolved or the run fails.
+  verify each copied script from its new location without side effects: use its dry-run or
+  read-only mode, or run it against a throwaway fixture that keeps the keeper's layout and
+  leaves out the donor directory. Never run a script with writes, network calls or publishing
+  for real just to check it. If no safe run exists, check statically that every relative
+  import, link and file read resolves from the new location, and say that the script was not
+  run. Stop if a dependency is unresolved or a check fails.
 - **Trigger phrases:** widen the keeper's `SKILL.md` description with the donor's, and
   make the same edit to the keeper's `description` in `catalog/skills.json`. The
   Copilot, Windsurf and Kiro files are built from the catalog, not from the frontmatter.
