@@ -94,6 +94,9 @@ human-decision gates).
     `../helper.mjs` in the keeper's root is neither, so it is missing from the adapters. Copy a
     missing dependency into one of the four directories, or rewrite its path to a file that will
     remain.
+    A link with a fragment, such as `../SKILL.md#some-heading`, also needs that heading to exist in
+    the generated target: retarget a link to a donor-only heading at the matching keeper section,
+    and check every fragment in each generated adapter.
   - **Verify, before Step 4:** run each copied script without side effects, using the working
     directory and arguments the keeper's `SKILL.md` gives when it invokes the script. Use its
     dry-run or read-only mode, or a throwaway fixture that keeps the keeper's layout and leaves
