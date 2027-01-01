@@ -79,8 +79,9 @@ human-decision gates).
   directories, the only ones the adapter generator copies, and update the check's path and
   any relative imports to match. If it cannot go in one of those, stop the merge. Trace the
   resource's local dependencies too, including relative imports, links and file reads,
-  since a donor-name search will not find paths like `./helper.mjs`. Copy them the same way, or rewrite
-  their paths to files that will remain. Before Step 4,
+  since a donor-name search will not find paths like `./helper.mjs`. Dependencies must also sit in one of those four directories, since a file outside them, such
+  as a shared `../helper.mjs` in the keeper's root, exists in the keeper but is not copied into the
+  generated adapters. Copy them the same way, or rewrite their paths to files that will remain. Before Step 4,
   verify each copied script from its new location without side effects: use its dry-run or
   read-only mode, or run it against a throwaway fixture that keeps the keeper's layout and
   leaves out the donor directory. Never run a script with writes, network calls or publishing
@@ -161,8 +162,12 @@ fi
 
 Review every match. Fix live references to the retired skill. Historical mentions kept in
 Step 3, and unrelated uses of a common word (a donor named `relay` also matches unrelated
-relay code), need no change. Narrow the search with `olko:$DONOR` or `skills/$DONOR` when the
-name is common.
+relay code), need no change. For a common name, `olko:$DONOR` and `skills/$DONOR` help sort the
+matches, but never replace the full search, since bare names such as the catalog `profiles`
+entries only show up there.
+
+Then confirm each carried-over script's dependencies exist under its generated copy, for
+example `adapters/claude/<plugin>/skills/<keeper>/`.
 
 ## Step 6: Commit
 
