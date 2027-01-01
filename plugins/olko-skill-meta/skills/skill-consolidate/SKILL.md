@@ -79,10 +79,13 @@ human-decision gates).
     `evals/` directories, the only ones the adapter generator copies, and update the check's
     path and any relative imports to match. If it cannot go in one of those, stop the merge.
   - **Dependencies:** trace local dependencies too, including relative imports, links and file
-    reads, since a donor-name search will not find paths like `./helper.mjs`. They must also
-    sit in one of those four directories: a shared `../helper.mjs` in the keeper's root exists
-    in the keeper but is not copied into the generated adapters. Copy them the same way, or
-    rewrite their paths to files that will remain.
+    reads, since a donor-name search will not find paths like `./helper.mjs`. Each one must
+    exist in the generated adapter layout, not only in the keeper. That means it sits in one of
+    those four directories, or it is a file the generator emits on its own, such as the keeper's
+    own `SKILL.md` that a `references/guide.md` links to as `../SKILL.md`. A shared
+    `../helper.mjs` in the keeper's root is neither, so it is missing from the adapters. Copy a
+    missing dependency into one of the four directories, or rewrite its path to a file that will
+    remain.
   - **Verify, before Step 4:** run each copied script without side effects, using the working
     directory and arguments the keeper's `SKILL.md` gives when it invokes the script. Use its
     dry-run or read-only mode, or a throwaway fixture that keeps the keeper's layout and leaves
