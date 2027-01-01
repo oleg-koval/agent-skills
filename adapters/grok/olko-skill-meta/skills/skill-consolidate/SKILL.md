@@ -149,7 +149,15 @@ zero skills, reassign or remove it, since an empty plugin fails validation.
 ./scripts/build-adapters.sh || exit $?
 npm test || exit $?
 [[ ${DONOR:-} =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || { echo "set DONOR to the exact skill name" >&2; exit 1; }
-[ -z "${KEEPER:-}" ] || [ -n "${keeper_path:-}" ] || { echo "repeat Step 0 to resolve the keeper" >&2; exit 1; }
+if [ -n "${KEEPER:-}" ] && [ -z "${keeper_path:-}" ]; then
+  [[ $KEEPER =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || { echo "set KEEPER to the exact skill name" >&2; exit 1; }
+  for candidate in plugins/*/skills/"$KEEPER"/SKILL.md; do
+    [ -f "$candidate" ] || continue
+    [ -z "${keeper_path:-}" ] || { echo "multiple source skills named $KEEPER" >&2; exit 1; }
+    keeper_path=$candidate
+  done
+  [ -n "${keeper_path:-}" ] || { echo "no source skill named $KEEPER under plugins/" >&2; exit 1; }
+fi
 git grep -n -F -- "$DONOR" || {
   rc=$?; [ "$rc" -eq 1 ] || exit "$rc"
 }
@@ -160,6 +168,7 @@ if [ -n "${keeper_path:-}" ]; then
 fi
 ```
 
+Step 5 resolves the keeper on its own, because Step 0 cannot run once the donor is deleted.
 Review every match. Fix live references to the retired skill. Historical mentions kept in
 Step 3, and unrelated uses of a common word (a donor named `relay` also matches unrelated
 relay code), need no change. For a common name, `olko:$DONOR` and `skills/$DONOR` help sort the
