@@ -75,6 +75,11 @@ human-decision gates).
 
 - **Resources:** if a carried-over check uses a script or reference in the donor's directory,
   move it with these rules.
+  - **Approval first:** before copying a script, or adding any instruction that runs donor code,
+    get the user's explicit approval for that specific code and its executable dependencies to
+    run with the keeper's normal permissions. A sandbox run or a static check is not approval,
+    and approval does not waive the isolated verification below. Without approval, stop the
+    merge before carrying the code over or retiring the donor.
   - **Where:** copy it into one of the keeper's `scripts/`, `references/`, `templates/` or
     `evals/` directories, the only ones the adapter generator copies, and update the check's
     path and any relative imports to match. If it cannot go in one of those, stop the merge.
