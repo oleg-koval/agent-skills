@@ -73,22 +73,26 @@ Read both files. List checks, gates and edge cases present only in the donor and
 them to the keeper. Keep the keeper's name, inputs and safety limits (no-push flags,
 human-decision gates).
 
-- **Resources:** if a carried-over check uses a script or reference in the donor's
-  directory, copy it into one of the keeper's `scripts/`, `references/`, `templates/` or `evals/`
-  directories, the only ones the adapter generator copies, and update the check's path and
-  any relative imports to match. If it cannot go in one of those, stop the merge. Trace the
-  resource's local dependencies too, including relative imports, links and file reads,
-  since a donor-name search will not find paths like `./helper.mjs`. Dependencies must also sit in one of those four directories, since a file outside them, such
-  as a shared `../helper.mjs` in the keeper's root, exists in the keeper but is not copied into the
-  generated adapters. Copy them the same way, or rewrite their paths to files that will remain. Before Step 4,
-  verify each copied script from its new location without side effects, using the working
-  directory and arguments the keeper's `SKILL.md` gives when it invokes the script, since a script
-  that passes from its own folder can still read the wrong files from the repository root. Use its
-  dry-run or read-only mode, or a throwaway fixture that keeps the keeper's layout and leaves out
-  the donor directory. Never run a script with writes, network calls or publishing
-  for real just to check it. If no safe run exists, check statically that every relative
-  import, link and file read resolves from that same working directory, and say that the script was not
-  run. Stop if a dependency is unresolved or a check fails.
+- **Resources:** if a carried-over check uses a script or reference in the donor's directory,
+  move it with these rules.
+  - **Where:** copy it into one of the keeper's `scripts/`, `references/`, `templates/` or
+    `evals/` directories, the only ones the adapter generator copies, and update the check's
+    path and any relative imports to match. If it cannot go in one of those, stop the merge.
+  - **Dependencies:** trace local dependencies too, including relative imports, links and file
+    reads, since a donor-name search will not find paths like `./helper.mjs`. They must also
+    sit in one of those four directories: a shared `../helper.mjs` in the keeper's root exists
+    in the keeper but is not copied into the generated adapters. Copy them the same way, or
+    rewrite their paths to files that will remain.
+  - **Verify, before Step 4:** run each copied script without side effects, using the working
+    directory and arguments the keeper's `SKILL.md` gives when it invokes the script. Use its
+    dry-run or read-only mode, or a throwaway fixture that keeps the keeper's layout and leaves
+    out the donor directory. Never run a script with writes, network calls or publishing for
+    real just to check it.
+  - **If no safe run exists:** check statically. Each relative import must resolve from its
+    importing module, each relative link from its linking document, and each file read against
+    the base it actually uses (the invocation directory for working-directory-relative reads).
+    Say that the script was not run.
+  - Stop if a dependency is unresolved or a check fails.
 - **Trigger phrases:** widen the keeper's `SKILL.md` description with the donor's, and
   make the same edit to the keeper's `description` in `catalog/skills.json`. The
   Copilot, Windsurf and Kiro files are built from the catalog, not from the frontmatter.
