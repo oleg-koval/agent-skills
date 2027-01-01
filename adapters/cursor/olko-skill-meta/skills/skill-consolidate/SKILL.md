@@ -79,6 +79,9 @@ human-decision gates).
   - **Where:** copy it into one of the keeper's `scripts/`, `references/`, `templates/` or
     `evals/` directories, the only ones the adapter generator copies, and update the check's
     path and any relative imports to match. If it cannot go in one of those, stop the merge.
+    The destination must be unused: never overwrite a file the keeper already has. On a name
+    clash, pick a distinct name and update only the donor's references to point at it, so the
+    keeper's own check still runs unchanged.
   - **Dependencies:** trace local dependencies too, including relative imports, links and file
     reads, since a donor-name search will not find paths like `./helper.mjs`. Each one must
     exist in the generated adapter layout, not only in the keeper. That means it sits in one of
