@@ -87,8 +87,11 @@ human-decision gates).
     directory and arguments the keeper's `SKILL.md` gives when it invokes the script. Use its
     dry-run or read-only mode, or a throwaway fixture that keeps the keeper's layout and leaves
     out the donor directory. Never run a script with writes, network calls or publishing for
-    real just to check it.
-  - **If no safe run exists:** check statically. Each relative import must resolve from its
+    real just to check it. A dry-run flag or a throwaway directory does not stop a script from
+    reading host credentials, so run a script that is not from your own trusted code only in a
+    sandbox with networking off and no access to credentials through files, environment
+    variables or agent sockets.
+  - **If no sandbox or safe run exists:** do not run it. Check statically. Each relative import must resolve from its
     importing module, each relative link from its linking document, and each file read against
     the base it actually uses (the invocation directory for working-directory-relative reads).
     Say that the script was not run.
