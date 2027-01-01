@@ -31,29 +31,31 @@ truth; never hand-edit generated files.
 
 ## Inputs
 
-- **Keeper** and **donor** (required): skill names. Retiring with no keeper is allowed;
-  skip Steps 1 and 2 and go to Step 3.
+- **Keeper** and **donor** (required for a merge): skill names. Retiring with no keeper
+  is allowed; skip Steps 1 and 2 and go to Step 3.
 
-## Step 0: Resolve names to verified paths
+## Step 0: Resolve names and check the index
 
-Treat names as data, never as shell syntax. Accept only kebab-case, resolve each one to exactly one tracked
-`SKILL.md` under `plugins/`, and stop if a name is unknown, ambiguous or its file is missing.
+Treat names as data, never as shell syntax. Accept only kebab-case, resolve each to
+exactly one tracked `SKILL.md` under `plugins/` that exists on disk, and stop if a name
+is unknown, ambiguous or missing.
 
 ```bash
 resolve() {
   case "$1" in ''|*[!a-z0-9-]*|-*|*-) echo "invalid skill name" >&2; return 1;; esac
   set -- "$1" "$(git ls-files -- "plugins/*/skills/$1/SKILL.md")"
-  [ "$(printf '%s\n' "$2" | grep -c .)" -eq 1 ] || { echo "skill not found or ambiguous" >&2; return 1; }
+  [ "$(printf '%s\n' "$2" | grep -c .)" -eq 1 ] && [ -f "$2" ] || { echo "skill not found, ambiguous or missing on disk" >&2; return 1; }
   printf '%s\n' "$2"
 }
 donor_path=$(resolve "$DONOR") || exit 1
 keeper_path=""
 [ -n "${KEEPER:-}" ] && { keeper_path=$(resolve "$KEEPER") || exit 1; }
 [ "$keeper_path" != "$donor_path" ] || { echo "keeper and donor are the same skill" >&2; exit 1; }
+git diff --cached --quiet || { echo "index already has staged changes; stop and report them" >&2; exit 1; }
 ```
 
-Stop if keeper and donor resolve to the same file, since deleting the donor would then
-delete the only copy.
+Stopping on a same-file pair protects the only copy. Stopping on a dirty index happens
+before any `git rm`, so the index is left unchanged.
 
 ## Step 1: Confirm the overlap (merge only)
 
@@ -65,26 +67,42 @@ diff <(sed -n '/^description/,/^license/p' -- "$keeper_path") \
 Merge only when one request could plausibly trigger either skill. Otherwise stop and
 report that the skills are distinct.
 
-## Step 2: Carry over what the donor does better
+## Step 2: Carry over what the donor does better (merge only)
 
 Read both files. List checks, gates and edge cases present only in the donor and add
 them to the keeper. Keep the keeper's name, inputs and safety limits (no-push flags,
-human-decision gates). Widen the keeper's description with the donor's trigger phrases.
+human-decision gates).
 
-## Step 3: Find every reference to the donor
+- **Resources:** if a carried-over check uses a script or reference in the donor's
+  directory, copy it into the keeper's directory and fix its path before the donor is
+  deleted in Step 4.
+- **Trigger phrases:** widen the keeper's `SKILL.md` description with the donor's, and
+  make the same edit to the keeper's `description` in `catalog/skills.json`. The
+  Copilot, Windsurf and Kiro files are built from the catalog, not from the frontmatter.
+
+## Step 3: Find every live reference to the donor
 
 ```bash
 git grep -n -F -- "$DONOR" -- . ':!adapters' ':!.windsurf' ':!.kiro' ':!.github/prompts' ':!.cursor-plugin' ':!.grok-plugin' ':!.claude-plugin'
 ```
 
-Update or remove each hit: other skills' chaining tables, `catalog/skills.json` (entry and
-`profiles`), `PLUGIN_ASSIGNMENT` in `scripts/lib/catalog.mjs`, README rows, and tests.
+Separate live references from history. Update or remove live ones: other skills'
+chaining tables, `catalog/skills.json` (entry and `profiles`), `PLUGIN_ASSIGNMENT` in
+`scripts/lib/catalog.mjs`, README rows, and tests. Leave `CHANGELOG.md`, release notes and
+dated design records as they are, since they describe what was true then.
 
-## Step 4: Delete and fix counts
+## Step 4: Delete the donor and its generated copies
 
 ```bash
-git rm -r -- "$(dirname "$donor_path")"
+donor_dir=$(dirname "$donor_path")
+git rm -r -- "$donor_dir"
+git rm -r --ignore-unmatch -- \
+  "adapters/claude/*/skills/$DONOR" "adapters/cursor/*/skills/$DONOR" "adapters/grok/*/skills/$DONOR" \
+  ".github/prompts/$DONOR.prompt.md" ".windsurf/rules/$DONOR.md" ".kiro/steering/$DONOR.md"
 ```
+
+The generator writes current skills but does not remove retired ones, and the catalog
+integrity test rejects leftovers, so delete them here and let Step 5 regenerate the rest.
 
 Lower the total by one in: README skill badge, `All N Skills` heading, the plugin section
 count, and `expected` in `tests/test-hermes-symlinks.sh`. If the plugin is left with
@@ -97,8 +115,7 @@ zero skills, reassign or remove it, since an empty plugin fails validation.
 git grep -n -F -- "$DONOR"
 ```
 
-The final grep should return nothing outside history. Stale generated files mean the
-build was skipped.
+The final grep should return only the historical mentions kept in Step 3.
 
 ## Step 6: Commit
 
@@ -107,7 +124,6 @@ git status --short
 git diff --cached --name-only
 ```
 
-If anything unrelated is already staged, stop and report it without changing the index.
 Stage only the reviewed consolidation paths, then confirm the staged diff holds all and
 only those changes:
 
@@ -118,10 +134,9 @@ git commit -m "refactor(<keeper>): merge <donor> into it"
 ```
 
 Use `git add -p -- <path>` for files with mixed edits. If the changes cannot be separated
-safely, stop and report it.
-
-The body must say the donor is removed and which skill replaces it. When retiring with
-no keeper, use `refactor(<plugin>): retire <donor>` and say why in the body.
+safely, stop and report it. The body must say the donor is removed and which skill
+replaces it. When retiring with no keeper, use `refactor(<plugin>): retire <donor>` and say
+why in the body.
 
 ## Report
 

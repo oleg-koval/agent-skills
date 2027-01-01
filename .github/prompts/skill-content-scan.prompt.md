@@ -14,22 +14,25 @@ Find content defects in canonical skills before users hit them. Scans only
 `plugins/*/skills/*/SKILL.md`. Never edit generated files; fix the canonical file, then
 rebuild.
 
-## Step 1: Parse every frontmatter strictly
+## Step 1: Parse every frontmatter with a strict YAML parser
 
-Uses the repository's own dependency-free parser, so no install is needed beyond Node.
+The repository's `check-frontmatter.mjs` only splits lines at the first colon, so it
+accepts `description: Use when: scanning`. Use a real parser, fetched into a temporary
+directory so the repository gains no dependency (this step uses the network):
 
 ```bash
-node .github/scripts/check-frontmatter.mjs plugins
-node --input-type=module -e '
+TMP=$(mktemp -d) && npm install --silent --no-audit --no-fund --prefix "$TMP" js-yaml
+NODE_PATH="$TMP/node_modules" node --input-type=module -e '
 import { readFileSync, globSync } from "node:fs"
-import { parseFrontmatter } from "./.github/scripts/check-frontmatter.mjs"
+import { createRequire } from "node:module"
+const yaml = createRequire(process.cwd() + "/")("js-yaml")
 for (const f of globSync("plugins/*/skills/*/SKILL.md")) {
   let text
   try { text = readFileSync(f, "utf8") } catch (e) { console.log(f, "unreadable:", e.code); continue }
-  const r = parseFrontmatter(text.replace(/\r\n/g, "\n"))
-  if (!r.ok) console.log(f, "frontmatter:", r.reason)
-  else if (!r.fields) console.log(f, "missing frontmatter block")
-  else if (r.fields.name !== f.split("/").at(-2)) console.log(f, "name mismatch")
+  const m = text.match(/^---\r?\n(?:([\s\S]*?)\r?\n)?---[ \t]*(?:\r?\n|$)/)
+  if (!m) { console.log(f, "missing frontmatter block: expected opening and closing --- lines"); continue }
+  try { const d = yaml.load(m[1] ?? ""); if (d?.name !== f.split("/").at(-2)) console.log(f, "name mismatch") }
+  catch (e) { console.log(f, "YAML:", e.reason) }
 }'
 ```
 
@@ -46,8 +49,11 @@ mid-sentence or lacks a trigger. Put the trigger phrases first if the host trunc
 
 ## Step 3: Check links and paths
 
-- Every relative markdown link and every `references/` or `scripts/` path must exist
-  relative to the skill directory. Report the missing target.
+- Every relative Markdown link and every `references/` or `scripts/` path written for the
+  skill must exist relative to the skill directory. Report the missing target.
+- Commands that name their own working directory, such as `./scripts/build-adapters.sh`
+  run from the repository root, resolve from that directory, not the skill's. Do not
+  flag them.
 - Grep for `/Users/`, `/home/` and `~/` that point at one person's folder. Replace
   with an input or an environment variable.
 
