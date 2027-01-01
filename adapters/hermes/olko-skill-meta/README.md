@@ -20,3 +20,5 @@ into the active Hermes profile. The canonical packages are:
 - `plugins/olko-skill-meta/skills/ask-experts/SKILL.md`
 - `plugins/olko-skill-meta/skills/skill-catalog-add/SKILL.md`
 - `plugins/olko-skill-meta/skills/herdr-hub/SKILL.md`
+- `plugins/olko-skill-meta/skills/skill-content-scan/SKILL.md`
+- `plugins/olko-skill-meta/skills/skill-consolidate/SKILL.md`
