@@ -38,7 +38,8 @@ directory so the repository gains no dependency (this step uses the network):
 
 ```bash
 (
-  TMP=$(mktemp -d) && trap 'rm -rf "$TMP"' EXIT
+  TMP=$(mktemp -d) || exit 1
+  trap 'rm -rf "$TMP"' EXIT
   npm install --silent --no-audit --no-fund --prefix "$TMP" js-yaml &&
   SCAN_TMP="$TMP" node --input-type=module -e '
 import { readFileSync, globSync } from "node:fs"

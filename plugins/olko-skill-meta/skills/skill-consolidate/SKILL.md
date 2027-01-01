@@ -74,8 +74,12 @@ them to the keeper. Keep the keeper's name, inputs and safety limits (no-push fl
 human-decision gates).
 
 - **Resources:** if a carried-over check uses a script or reference in the donor's
-  directory, copy it into the keeper's directory and fix its path before the donor is
-  deleted in Step 4.
+  directory, copy it into the keeper's directory and update the check's path. Trace the
+  resource's local dependencies too, including relative imports, links and file reads,
+  since a donor-name search will not find paths like `./helper.mjs`. Copy them with their
+  relative layout intact, or rewrite their paths to files that will remain. Before Step 4,
+  run each copied script the way the keeper invokes it and confirm its links and paths
+  resolve without the donor directory. Stop if a dependency is unresolved or the run fails.
 - **Trigger phrases:** widen the keeper's `SKILL.md` description with the donor's, and
   make the same edit to the keeper's `description` in `catalog/skills.json`. The
   Copilot, Windsurf and Kiro files are built from the catalog, not from the frontmatter.
