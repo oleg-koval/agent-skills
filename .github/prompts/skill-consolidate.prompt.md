@@ -34,7 +34,11 @@ resolve() {
 donor_path=$(resolve "$DONOR") || exit 1
 keeper_path=""
 [ -n "${KEEPER:-}" ] && { keeper_path=$(resolve "$KEEPER") || exit 1; }
+[ "$keeper_path" != "$donor_path" ] || { echo "keeper and donor are the same skill" >&2; exit 1; }
 ```
+
+Stop if keeper and donor resolve to the same file, since deleting the donor would then
+delete the only copy.
 
 ## Step 1: Confirm the overlap (merge only)
 
@@ -84,9 +88,22 @@ build was skipped.
 ## Step 6: Commit
 
 ```bash
-git add -A
+git status --short
+git diff --cached --name-only
+```
+
+If anything unrelated is already staged, stop and report it without changing the index.
+Stage only the reviewed consolidation paths, then confirm the staged diff holds all and
+only those changes:
+
+```bash
+git add -- <exact-file-paths>
+git diff --cached --stat
 git commit -m "refactor(<keeper>): merge <donor> into it"
 ```
+
+Use `git add -p -- <path>` for files with mixed edits. If the changes cannot be separated
+safely, stop and report it.
 
 The body must say the donor is removed and which skill replaces it. When retiring with
 no keeper, use `refactor(<plugin>): retire <donor>` and say why in the body.

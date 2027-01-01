@@ -33,17 +33,24 @@ rebuild.
 
 ## Step 1: Parse every frontmatter strictly
 
+Uses the repository's own dependency-free parser, so no install is needed beyond Node.
+
 ```bash
+node .github/scripts/check-frontmatter.mjs plugins
 node --input-type=module -e '
-import { readFileSync, readdirSync } from "node:fs"
-import yaml from "js-yaml"
-for (const p of readdirSync("plugins")) for (const s of readdirSync(`plugins/${p}/skills`)) {
-  const f = `plugins/${p}/skills/${s}/SKILL.md`
-  const m = readFileSync(f, "utf8").match(/^---\n([\s\S]*?)\n---/)
-  try { const d = yaml.load(m[1]); if (d.name !== s) console.log(f, "name mismatch") }
-  catch (e) { console.log(f, "YAML:", e.reason) }
+import { readFileSync, globSync } from "node:fs"
+import { parseFrontmatter } from "./.github/scripts/check-frontmatter.mjs"
+for (const f of globSync("plugins/*/skills/*/SKILL.md")) {
+  let text
+  try { text = readFileSync(f, "utf8") } catch (e) { console.log(f, "unreadable:", e.code); continue }
+  const r = parseFrontmatter(text.replace(/\r\n/g, "\n"))
+  if (!r.ok) console.log(f, "frontmatter:", r.reason)
+  else if (!r.fields) console.log(f, "missing frontmatter block")
+  else if (r.fields.name !== f.split("/").at(-2)) console.log(f, "name mismatch")
 }'
 ```
+
+Each file is handled on its own, so one bad file never hides the rest.
 
 The usual cause is an unquoted colon or a value starting with a quote character in
 `description`. Use a folded block (`description: >`).
