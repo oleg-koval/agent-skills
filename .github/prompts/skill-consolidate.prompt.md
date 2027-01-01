@@ -85,12 +85,16 @@ donor_dir=$(dirname "$donor_path")
 case "$donor_dir" in plugins/*/skills/"$DONOR") ;; *) echo "refusing to delete $donor_dir" >&2; exit 1;; esac
 git rm -r -- "$donor_dir"
 git rm -r --ignore-unmatch -- \
-  "adapters/claude/*/skills/$DONOR" "adapters/cursor/*/skills/$DONOR" "adapters/grok/*/skills/$DONOR" \
+  ":(glob)adapters/claude/*/skills/$DONOR/**" ":(glob)adapters/cursor/*/skills/$DONOR/**" \
+  ":(glob)adapters/grok/*/skills/$DONOR/**" \
   ".github/prompts/$DONOR.prompt.md" ".windsurf/rules/$DONOR.md" ".kiro/steering/$DONOR.md"
+git ls-files -- ":(glob)adapters/*/*/skills/$DONOR/**" ".github/prompts/$DONOR.prompt.md" \
+  ".windsurf/rules/$DONOR.md" ".kiro/steering/$DONOR.md"
 ```
 
 The generator writes current skills but does not remove retired ones, and the catalog
-integrity test rejects leftovers, so delete them here and let Step 5 regenerate the rest.
+integrity test rejects leftovers, so delete them here and let Step 5 regenerate the rest. The `git ls-files` line must print
+nothing; `--ignore-unmatch` would otherwise hide a pathspec that matched nothing.
 
 Lower the total by one in: README skill badge, `All N Skills` heading, the plugin section
 count, and `expected` in `tests/test-hermes-symlinks.sh`. If the plugin is left with
