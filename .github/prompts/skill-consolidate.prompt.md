@@ -165,6 +165,10 @@ entries only show up there.
 Then confirm each carried-over script's dependencies exist under its generated copy, for
 example `adapters/claude/<plugin>/skills/<keeper>/`.
 
+If fixing a reference changed any file, run this whole block again before Step 6: the rebuild
+regenerates the adapter copies from the edited source, the tests recheck them, and the search
+confirms the fix. Repeat until a run changes nothing and leaves no live reference.
+
 ## Step 6: Commit
 
 ```bash
