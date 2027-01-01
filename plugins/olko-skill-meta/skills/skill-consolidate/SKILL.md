@@ -81,11 +81,13 @@ human-decision gates).
   since a donor-name search will not find paths like `./helper.mjs`. Dependencies must also sit in one of those four directories, since a file outside them, such
   as a shared `../helper.mjs` in the keeper's root, exists in the keeper but is not copied into the
   generated adapters. Copy them the same way, or rewrite their paths to files that will remain. Before Step 4,
-  verify each copied script from its new location without side effects: use its dry-run or
-  read-only mode, or run it against a throwaway fixture that keeps the keeper's layout and
-  leaves out the donor directory. Never run a script with writes, network calls or publishing
+  verify each copied script from its new location without side effects, using the working
+  directory and arguments the keeper's `SKILL.md` gives when it invokes the script, since a script
+  that passes from its own folder can still read the wrong files from the repository root. Use its
+  dry-run or read-only mode, or a throwaway fixture that keeps the keeper's layout and leaves out
+  the donor directory. Never run a script with writes, network calls or publishing
   for real just to check it. If no safe run exists, check statically that every relative
-  import, link and file read resolves from the new location, and say that the script was not
+  import, link and file read resolves from that same working directory, and say that the script was not
   run. Stop if a dependency is unresolved or a check fails.
 - **Trigger phrases:** widen the keeper's `SKILL.md` description with the donor's, and
   make the same edit to the keeper's `description` in `catalog/skills.json`. The
